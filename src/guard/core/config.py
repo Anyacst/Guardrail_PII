@@ -46,6 +46,9 @@ class GuardConfig(BaseModel):
     allow: list[str] = Field(default_factory=list)
     vault: VaultConfig = Field(default_factory=VaultConfig)
     workers: int = Field(default=4, ge=1)
+    # Names and addresses model, used in "standard" and "full" modes.
+    ner_model: str = "LatentAILabs/chitragupta-pii-indic"
+    ner_min_score: float = Field(default=0.6, ge=0, le=1)
 
     def action_for(self, entity_type: str, value: str | None = None) -> Action:
         """Policy for one entity: allow-listed values pass, else the per-type action."""

@@ -2,7 +2,7 @@
   "synthetic": {
     "results": [
       {
-        "system": "guard",
+        "system": "guard (lite)",
         "samples": 450,
         "gold_entities": 516,
         "overall_lenient": {
@@ -156,7 +156,7 @@
         "leak_rate": 0.12790697674418605,
         "leaked": 66,
         "false_mask_rate": 0.0,
-        "ms_per_sample": 0.06893027780784501,
+        "ms_per_sample": 0.06870694445549613,
         "leak_examples": [
           {
             "id": "syn-0008",
@@ -361,6 +361,190 @@
         ]
       },
       {
+        "system": "guard (standard)",
+        "samples": 450,
+        "gold_entities": 516,
+        "overall_lenient": {
+          "tp": 511,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.9903100775193798,
+          "f1": 0.9951314508276533
+        },
+        "overall_strict": {
+          "tp": 511,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.9903100775193798,
+          "f1": 0.9951314508276533
+        },
+        "by_type": {
+          "AADHAAR": {
+            "tp": 58,
+            "fp": 0,
+            "fn": 5,
+            "precision": 1.0,
+            "recall": 0.9206349206349206,
+            "f1": 0.9586776859504132
+          },
+          "ADDRESS": {
+            "tp": 18,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "BANK_ACCOUNT": {
+            "tp": 29,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "CARD": {
+            "tp": 22,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "DOB": {
+            "tp": 36,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "EMAIL": {
+            "tp": 46,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "GSTIN": {
+            "tp": 36,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "IFSC": {
+            "tp": 29,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "PAN": {
+            "tp": 53,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "PERSON": {
+            "tp": 43,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "PHONE": {
+            "tp": 93,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "UPI": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "VEHICLE": {
+            "tp": 16,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "by_language": {
+          "en": {
+            "tp": 217,
+            "fp": 0,
+            "fn": 5,
+            "precision": 1.0,
+            "recall": 0.9774774774774775,
+            "f1": 0.9886104783599089
+          },
+          "hi": {
+            "tp": 112,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "hinglish": {
+            "tp": 182,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "leak_rate": 0.009689922480620155,
+        "leaked": 5,
+        "false_mask_rate": 0.0,
+        "ms_per_sample": 44.800950648883976,
+        "leak_examples": [
+          {
+            "id": "syn-0065",
+            "type": "AADHAAR",
+            "text": "674537838300"
+          },
+          {
+            "id": "syn-0176",
+            "type": "AADHAAR",
+            "text": "204870125037"
+          },
+          {
+            "id": "syn-0304",
+            "type": "AADHAAR",
+            "text": "654347187130"
+          },
+          {
+            "id": "syn-0317",
+            "type": "AADHAAR",
+            "text": "250816950433"
+          },
+          {
+            "id": "syn-0330",
+            "type": "AADHAAR",
+            "text": "284534683231"
+          }
+        ]
+      },
+      {
         "system": "presidio (threshold 0.5)",
         "samples": 450,
         "gold_entities": 516,
@@ -523,7 +707,7 @@
         "leak_rate": 0.2441860465116279,
         "leaked": 126,
         "false_mask_rate": 0.8191489361702128,
-        "ms_per_sample": 2.9128887044498697,
+        "ms_per_sample": 3.3232398133259267,
         "leak_examples": [
           {
             "id": "syn-0000",
@@ -733,7 +917,7 @@
   "handwritten": {
     "results": [
       {
-        "system": "guard",
+        "system": "guard (lite)",
         "samples": 50,
         "gold_entities": 49,
         "overall_lenient": {
@@ -895,7 +1079,7 @@
         "leak_rate": 0.14285714285714285,
         "leaked": 7,
         "false_mask_rate": 0.08333333333333333,
-        "ms_per_sample": 0.05907668033614755,
+        "ms_per_sample": 0.06397082004696131,
         "leak_examples": [
           {
             "id": "hw-011",
@@ -933,6 +1117,172 @@
             "text": "राहुल वर्मा"
           }
         ]
+      },
+      {
+        "system": "guard (standard)",
+        "samples": 50,
+        "gold_entities": 49,
+        "overall_lenient": {
+          "tp": 49,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.98,
+          "recall": 1.0,
+          "f1": 0.98989898989899
+        },
+        "overall_strict": {
+          "tp": 49,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.98,
+          "recall": 1.0,
+          "f1": 0.98989898989899
+        },
+        "by_type": {
+          "AADHAAR": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "ADDRESS": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "BANK_ACCOUNT": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "CARD": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "DOB": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "EMAIL": {
+            "tp": 3,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571
+          },
+          "GSTIN": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "IFSC": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "PAN": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "PERSON": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "PHONE": {
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "UPI": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "VEHICLE": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "by_language": {
+          "en": {
+            "tp": 25,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "hi": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "hinglish": {
+            "tp": 17,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "negative": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": null,
+            "f1": null
+          }
+        },
+        "leak_rate": 0.0,
+        "leaked": 0,
+        "false_mask_rate": 0.08333333333333333,
+        "ms_per_sample": 32.65173666004557,
+        "leak_examples": []
       },
       {
         "system": "presidio (threshold 0.5)",
@@ -1097,7 +1447,7 @@
         "leak_rate": 0.32653061224489793,
         "leaked": 16,
         "false_mask_rate": 0.9166666666666666,
-        "ms_per_sample": 2.444983320310712,
+        "ms_per_sample": 2.946684160269797,
         "leak_examples": [
           {
             "id": "hw-003",

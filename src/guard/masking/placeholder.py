@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 
 from guard.core.rail import Entity
+from guard.detect.names import gender_of
 from guard.detect.validators import digits_only, normalize
 from guard.masking.vault import Vault
 
@@ -35,7 +36,10 @@ def normalize_value(entity_type: str, value: str) -> str:
 
 
 def _label(entity: Entity) -> str:
-    """Placeholder label. Persons get a gender slot later (PERSON_F / PERSON_M, Phase 5)."""
+    """Placeholder label. Persons get a gender tag when the first name is known."""
+    if entity.type == "PERSON":
+        gender = gender_of(entity.value)
+        return f"PERSON_{gender}" if gender else "PERSON"
     return entity.type
 
 
@@ -49,7 +53,9 @@ class PlaceholderFactory:
         existing = self.vault.find(session, key)
         if existing is not None:
             return existing
-        used = sum(1 for p in self.vault.items(session) if p.startswith(f"<{label}_"))
+        # Exact label: <PERSON_F_1> must not count towards <PERSON_N>.
+        same = re.compile(rf"<{re.escape(label)}_\d+>")
+        used = sum(1 for p in self.vault.items(session) if same.fullmatch(p))
         placeholder = f"<{label}_{used + 1}>"
         self.vault.put(session, placeholder, entity.value, key=key)
         return placeholder

@@ -4,6 +4,13 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | Names and addresses model: Chitragupta (XLM-RoBERTa-large), not GLiNER multi-PII | Trained on Indian languages incl. Devanagari and Hinglish; GLiNER's card names no Hindi support |
+| 2026-12-04 | Load the model with the standard `transformers` pipeline only | The model repo also ships Python files; not running third-party code |
+| 2026-12-04 | Take only PERSON and ADDRESS from the model; PIN codes only as address anchors | Regex rules already own the IDs with checksums; mixing would add false positives |
+| 2026-12-04 | Address completion rules on top of the model | The model often tags only the PIN code of a short informal address; rules close that gap (handwritten address recall 0% to 100%) |
+| 2026-12-04 | `lite` stays the default mode; `standard` adds the 2.2 GB model | Zero-config install stays small and offline; the model is opt-in |
+| 2026-12-04 | No ONNX/INT8 conversion for now | On the M1 the model uses 1.7 GB RAM and 34-48 ms per message: fast enough |
+| 2026-12-04 | Gender tag only from first-name lists; unisex names (Kiran, Sunny) stay untagged | A wrong gender is worse than none |
 | 2026-12-04 | Main eval match rule: same type and overlapping span; exact-span numbers reported too | Overlap is what matters for hiding data; exact spans show boundary quality |
 | 2026-12-04 | Leak rate counts any gold value not fully hidden, whatever type it was given | A mislabelled but hidden value did not leak; this is the privacy number |
 | 2026-12-04 | Presidio baseline at score threshold 0.5 with all its Indian recognizers on, `en_core_web_sm` | Fair, documented setup; its unmapped types still count as hiding text |

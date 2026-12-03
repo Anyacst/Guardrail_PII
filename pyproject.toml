@@ -12,6 +12,10 @@ dependencies = [
 [project.optional-dependencies]
 anthropic = ["anthropic>=1.0"]
 openai = ["openai>=1.0"]
+standard = [
+    "torch>=2.3",
+    "transformers>=4.44",
+]
 
 [project.scripts]
 guard = "guard.cli:main"

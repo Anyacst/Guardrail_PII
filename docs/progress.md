@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** Phase 4 done on branch `phase-4-eval` (awaiting review and commit). Next: Phase 5 (names and addresses).
+**Current:** Phase 5 done on branch `phase-5-ner` (awaiting review and commit). Next: Phase 6 (files and long-context flow).
 
 ## Phases
 
@@ -12,8 +12,8 @@ What is done and what is being worked on. Update at the end of every phase.
 | 1 | ID detection with validators | All IDs caught in English, Hinglish and Hindi test sentences; known negatives not flagged | Done (commit 7213ffc) | 87 tests pass; 100 pages with 10,000 entities in 0.30 s |
 | 2 | Mask, vault, restore | Mask then restore returns the original exactly; changed placeholders still restored | Done (commit 0e58040) | 141 tests pass; round trip exact on 25 random mixes; mask 100 pages 0.35 s |
 | 3 | SDK and LLM adapters | Real LLM call works end to end with a Hinglish prompt | Done (commit ce3f061), live check pending | 159 tests pass (fake LLMs, real SDK objects) |
-| 4 | Evaluation | Results table generated, with Presidio baseline | Done | guard F1 93.2% / 91.3%, Presidio 48.8% / 43.5% (synthetic / handwritten); 166 tests |
-| 5 | Names and addresses (NER) | Measured recall gain in the eval | Not started | |
+| 4 | Evaluation | Results table generated, with Presidio baseline | Done (commit 4e3ca9f) | guard F1 93.2% / 91.3%, Presidio 48.8% / 43.5% (synthetic / handwritten); 166 tests |
+| 5 | Names and addresses (NER) | Measured recall gain in the eval | Done | standard F1 99.5% / 99.0%, leak 1.0% / 0%; 190 tests |
 | 6 | Files and long-context flow | `chat_with_document("x.pdf")` works on all test documents | Not started | |
 | 7 | Output leak check and receipt | Reply PII caught; receipt shown | Not started | |
 | 8 | Demo and CLI | Demo ready for presentation | Not started | |
@@ -86,12 +86,29 @@ What is done and what is being worked on. Update at the end of every phase.
 - Caveat for the report: the same author wrote the detectors, templates and hand-written set, so these numbers are optimistic. An independent test set is still needed.
 
 ### Phase 5: Names and addresses (NER)
-- [ ] Compare Chitragupta and GLiNER on the eval set; pick one
-- [ ] ONNX export and INT8 quantization; download only when the rail is on
-- [ ] Chunker: about 400 tokens, about 50 overlap, offsets mapped back
-- [ ] One model process with batching
-- [ ] Gender tag for person placeholders (name lists; unknown falls back to a neutral tag)
-- [ ] Re-run eval; record recall gain
+- [x] Model chosen: Chitragupta (`LatentAILabs/chitragupta-pii-indic`, Apache-2.0, XLM-RoBERTa-large, Indian languages incl. Devanagari and Hinglish). GLiNER multi-PII not tested: its card names no Hindi support
+- [x] Loaded through the standard `transformers` pipeline only (no code from the model repo runs); lazy load; M1 GPU (MPS, float16)
+- [x] Long texts split with overlap by the pipeline (`stride`); batching supported
+- [ ] ONNX export and INT8 quantization: deferred, not needed (1.7 GB RAM, 13 s load, 34-48 ms per message on the M1)
+- [x] Address completion rules (`detect/address.py`): grow model addresses forward and backward over address words, anchor short addresses on PIN codes
+- [x] Gender tag for persons (`<PERSON_F_1>`, `<PERSON_M_1>`, `<PERSON_1>` when unknown); Hinglish words like "Isko" never count as names
+- [x] Modes: `lite` = rules only (default, no download); `standard` = rules + model
+- [x] Eval re-run; tests use a fake model (no download in CI)
+
+**Results with the model (`standard`)**
+
+| Set | System | Precision | Recall | F1 | Leak rate |
+| --- | --- | --- | --- | --- | --- |
+| synthetic (450) | guard lite | 100.0% | 87.2% | 93.2% | 12.8% |
+| synthetic (450) | guard standard | 100.0% | 99.0% | 99.5% | 1.0% |
+| synthetic (450) | Presidio | 39.2% | 64.5% | 48.8% | 24.4% |
+| handwritten (50) | guard lite | 97.7% | 85.7% | 91.3% | 14.3% |
+| handwritten (50) | guard standard | 98.0% | 100.0% | 99.0% | 0.0% |
+| handwritten (50) | Presidio | 37.9% | 51.0% | 43.5% | 32.7% |
+
+- Names: 100% recall on both sets. Addresses: 100% fully hidden after the address rules (model alone left PIN codes or whole informal addresses visible).
+- Remaining leak: 5 unlabelled, ungrouped 12-digit Aadhaar numbers (by design).
+- Caveat: the address rules and the not-a-name list were written after looking at this eval set, so these numbers are optimistic. An independent test set is needed before claiming them.
 
 ### Phase 6: Files and long-context flow
 - [ ] Synthetic test document generator (WeasyPrint, qrcode, Pillow) with ground-truth files
@@ -127,7 +144,8 @@ What is done and what is being worked on. Update at the end of every phase.
 - 2026-12-04: Phase 1 built: validators (Verhoeff, Luhn, PAN, GSTIN, IFSC), 11 detectors with English/Hinglish/Devanagari context words, Devanagari digit support, overlap resolution, `PiiRail` on by default; 87 tests. Committed and merged to `main` (7213ffc).
 - 2026-12-04: Phase 2 built: `guard.mask()` / `guard.restore()`, typed consistent placeholders, value normalisation, known-value sweep, tolerant restore with miss reporting, `GuardBlocked`; 141 tests. Committed and merged to `main` (0e58040).
 - 2026-12-04: Phase 3 built: `guard.chat()`, Anthropic and OpenAI adapters, `wrap()`, `@guarded`, CLI; 159 tests. Live API check pending. Committed and merged to `main` (ce3f061).
-- 2026-12-04: Phase 4 built: 500-sample eval set, scorer, Presidio baseline; eval found and fixed 2 bugs and 3 gaps; 166 tests.
+- 2026-12-04: Phase 4 built: 500-sample eval set, scorer, Presidio baseline; eval found and fixed 2 bugs and 3 gaps; 166 tests. Committed and merged to `main` (4e3ca9f).
+- 2026-12-04: Phase 5 built: Chitragupta NER rail, address completion rules, gendered person placeholders, lite/standard modes; recall 99-100%; 190 tests.
 
 ## Open questions
 
@@ -137,4 +155,3 @@ What is done and what is being worked on. Update at the end of every phase.
 
 - Keep the prompt-injection rail in v1, or drop it until after the core?
 - Publish to PyPI as `guard-pii`, or install from GitHub only?
-- Which NER model for names and addresses: Chitragupta or GLiNER? Decide in Phase 5 by eval.

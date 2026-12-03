@@ -83,7 +83,9 @@ employee_id = "acme_rails:EmployeeIdRail"
 | Regex + validators | Aadhaar (Verhoeff), PAN, GSTIN, IFSC, UPI, phone (+91 and bare 10-digit starting 6 to 9), email, vehicle number, card (Luhn) | Patterns plus nearby context words | Microseconds |
 | NER model | Names, addresses | Small quantized ONNX model on CPU, chunks in batches | About 100 to 300 MB RAM, free, local |
 
-Modes: `lite` (regex only), `standard` (+NER), `full` (+injection classifier). A model downloads only when its rail is on.
+Modes: `lite` (regex only, the default), `standard` (+NER), `full` (+injection classifier). A model downloads only when its rail is on.
+
+**Names and addresses (standard mode).** The NER rail runs Chitragupta through the standard `transformers` pipeline and keeps only PERSON and ADDRESS. Address rules (`detect/address.py`) then grow each address over neighbouring address words and attach PIN codes; a PIN code the model tags alone becomes an address only when address words precede it. Person spans made only of Hinglish words ("Isko", "janamdin") are dropped.
 
 **Hindi scope.** Limited to three things: names and addresses in Devanagari and Roman-script Hinglish; `eng+hin` OCR; gendered person placeholders so Hindi verbs agree.
 

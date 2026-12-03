@@ -20,10 +20,19 @@ from guard.masking.vault import MemoryVault, Vault
 
 
 def default_rails(config: GuardConfig) -> list[Rail]:
-    """Rails enabled for a mode. Every mode has the PII rail; NER and injection come later."""
+    """Rails for a mode: `lite` = ID rules only; `standard` / `full` add the names model."""
     from guard.detect.pii_rail import PiiRail
 
-    return [PiiRail()]
+    rails: list[Rail] = [PiiRail()]
+    if config.mode in ("standard", "full"):
+        from guard.detect.ner import NerRail
+
+        if not NerRail.available():
+            raise ImportError(
+                f"mode {config.mode!r} needs the names model: pip install 'guard-pii[standard]'"
+            )
+        rails.append(NerRail(model=config.ner_model, min_score=config.ner_min_score))
+    return rails
 
 
 @dataclass(slots=True)

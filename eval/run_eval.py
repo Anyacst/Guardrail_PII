@@ -39,14 +39,24 @@ def load(names: list[str]) -> list[dict]:
 # --- systems -----------------------------------------------------------------------------
 
 
-def guard_system() -> tuple[str, Callable[[str], list[Span]]]:
-    from guard import Guard
+LOCAL_MODEL = Path(__file__).parent.parent / "models" / "chitragupta-pii-indic"
+
+
+def guard_system(mode: str = "lite") -> tuple[str, Callable[[str], list[Span]]]:
+    from guard import Guard, GuardConfig
+    from guard.sdk import default_rails
+
+    cfg = {"mode": mode}
+    if mode != "lite" and (LOCAL_MODEL / "model.safetensors").exists():
+        cfg["ner_model"] = str(LOCAL_MODEL)
+    config = GuardConfig.from_dict(cfg)
+    rails = default_rails(config)  # built once: the model loads once, not per sample
 
     def predict(text: str) -> list[Span]:
-        m = Guard().mask(text, "eval")  # fresh guard: no memory between samples
+        m = Guard(config, rails=rails).mask(text, "eval")  # fresh vault per sample
         return [(e.type, e.start, e.end) for e in m.entities]
 
-    return "guard", predict
+    return f"guard ({mode})", predict
 
 
 PRESIDIO_MAP = {
@@ -246,9 +256,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--baseline", choices=["presidio"], action="append", default=[])
     ap.add_argument("--sets", nargs="+", default=["synthetic", "handwritten"])
+    ap.add_argument("--mode", nargs="+", default=["lite"], choices=["lite", "standard"])
     args = ap.parse_args()
 
-    systems = [guard_system()]
+    systems = [guard_system(m) for m in args.mode]
     if "presidio" in args.baseline:
         systems.append(presidio_system())
 
