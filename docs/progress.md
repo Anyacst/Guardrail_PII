@@ -2,15 +2,15 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** Phase 1 done on branch `phase-1-id-detection` (awaiting review and commit). Next: Phase 2 (mask, vault, restore).
+**Current:** Phase 2 done on branch `phase-2-mask-restore` (awaiting review and commit). Next: Phase 3 (SDK and LLM adapters).
 
 ## Phases
 
 | # | Phase | Done when | Status | Eval numbers |
 | --- | --- | --- | --- | --- |
 | 0 | Setup and core interfaces | pytest passes; `Guard()` runs with zero config | Done (commit e9b12cb) | 32 tests pass; no eval yet |
-| 1 | ID detection with validators | All IDs caught in English, Hinglish and Hindi test sentences; known negatives not flagged | Done | 87 tests pass; 100 pages with 10,000 entities in 0.30 s |
-| 2 | Mask, vault, restore | Mask then restore returns the original exactly; changed placeholders still restored | Not started | |
+| 1 | ID detection with validators | All IDs caught in English, Hinglish and Hindi test sentences; known negatives not flagged | Done (commit 7213ffc) | 87 tests pass; 100 pages with 10,000 entities in 0.30 s |
+| 2 | Mask, vault, restore | Mask then restore returns the original exactly; changed placeholders still restored | Done | 141 tests pass; round trip exact on 25 random mixes; mask 100 pages 0.35 s |
 | 3 | SDK and LLM adapters | Real LLM call works end to end with a Hinglish prompt | Not started | |
 | 4 | Evaluation | Results table generated, with Presidio baseline | Not started | |
 | 5 | Names and addresses (NER) | Measured recall gain in the eval | Not started | |
@@ -43,12 +43,14 @@ What is done and what is being worked on. Update at the end of every phase.
 - [x] Tests: positive sentences in all three languages, negatives (revenue figures, invoice numbers, dates)
 
 ### Phase 2: Mask, vault, restore
-- [ ] Value normalisation so the same value in different formats gets one placeholder
-- [ ] Placeholder generator: typed, counter per session (`<AADHAAR_1>`), slot for gender on persons
-- [ ] `guard.mask(text, session)` returning masked text plus receipt
-- [ ] `guard.restore(text, session)`: exact match plus tolerant variants ("Person 1", "PERSON_1's", lower case); `restore_miss` event
-- [ ] Per-entity actions: `mask`, `block` (raise `GuardBlocked`), `allow`; `allow` list; monitor mode
-- [ ] Round-trip tests: `restore(mask(x)) == x`
+- [x] Value normalisation so the same value in different formats gets one placeholder
+- [x] Placeholder generator: typed, counter per session (`<AADHAAR_1>`), slot for gender on persons
+- [x] `guard.mask(text, session)` returning masked text plus receipt
+- [x] `guard.restore(text, session)`: exact match plus tolerant variants ("Person 1", "PERSON_1's", lower case); `restore_miss` event
+- [x] Per-entity actions: `mask`, `block` (raise `GuardBlocked`), `allow`; `allow` list; monitor mode
+- [x] Round-trip tests: `restore(mask(x)) == x`
+- [x] Known-value sweep: unlabelled copies of a found value, in this message or earlier ones in the session, are masked too
+- [x] Speed: 100 pages mask in 0.35 s, 2,000 placeholders restore in under 0.01 s
 
 ### Phase 3: SDK and LLM adapters
 - [ ] Adapter interface; Anthropic, OpenAI and Gemini adapters as optional extras
@@ -103,7 +105,8 @@ What is done and what is being worked on. Update at the end of every phase.
 - 2026-12-03: Documentation written (`docs/`, `CLAUDE.md`, online doc).
 - 2026-12-03: Phases broken down into tasks.
 - 2026-12-03: Phase 0 built: core interfaces, pipeline (fail closed, monitor mode), config, events, receipt, MemoryVault, `Guard()`; 32 tests, ruff clean. Committed to `main` (e9b12cb).
-- 2026-12-04: Phase 1 built: validators (Verhoeff, Luhn, PAN, GSTIN, IFSC), 11 detectors with English/Hinglish/Devanagari context words, Devanagari digit support, overlap resolution, `PiiRail` on by default; 87 tests.
+- 2026-12-04: Phase 1 built: validators (Verhoeff, Luhn, PAN, GSTIN, IFSC), 11 detectors with English/Hinglish/Devanagari context words, Devanagari digit support, overlap resolution, `PiiRail` on by default; 87 tests. Committed and merged to `main` (7213ffc).
+- 2026-12-04: Phase 2 built: `guard.mask()` / `guard.restore()`, typed consistent placeholders, value normalisation, known-value sweep, tolerant restore with miss reporting, `GuardBlocked`; 141 tests.
 
 ## Open questions
 

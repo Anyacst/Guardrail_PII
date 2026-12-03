@@ -4,6 +4,11 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | Known-value sweep: once a value is confirmed PII, every copy is masked, including unlabelled copies and copies in later messages of the same session | The second copy has no clue for detectors but is the same personal data; without this it leaks |
+| 2026-12-04 | One placeholder per value; repeats written differently restore in the first spelling | Consistent placeholders matter more to the LLM than preserving each spelling |
+| 2026-12-04 | Restore accepts changed placeholders (`PAN_1`, `pan 1`, `[PAN_1]`, `PAN-1`, `PAN1`) but never `PAN_12` or `SPAN_1` | LLMs rewrite placeholders; exact boundaries prevent wrong values |
+| 2026-12-04 | Unknown or expired placeholders are left in place and reported as misses (names only) | Never guess a value; the app decides what to do |
+| 2026-12-04 | `mask()` raises `GuardBlocked` on block; its message holds reasons only | The caller must not send blocked text; the error must not leak the text |
 | 2026-12-04 | Unlabelled 12-digit Aadhaar shape is flagged only if grouped 4-4-4 and checksum-valid | An ungrouped random number passes Verhoeff 1 time in 10; grouping plus checksum is a strong signal |
 | 2026-12-04 | Aadhaar with a label but a failed checksum is still masked (score 0.75) | A typo in a real Aadhaar is still personal data; recall first |
 | 2026-12-04 | Bank account numbers need a bank word nearby (account, a/c, khata, खाता, IFSC) | They have no fixed shape or checksum |

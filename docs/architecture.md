@@ -91,7 +91,9 @@ Modes: `lite` (regex only), `standard` (+NER), `full` (+injection classifier). A
 
 - Typed and consistent per session or document: `<PERSON_F_1>`, `<PERSON_M_1>`, `<AADHAAR_1>`, `<UPI_1>`.
 - Same normalized value maps to the same placeholder everywhere (page 3, page 90, metadata).
-- Restore tolerates LLM changes: "Person 1", "PERSON_1's", lower case. Unrestored placeholders are flagged in the receipt.
+- Restore tolerates LLM changes: `PAN_1`, `pan 1`, `[PAN_1]`, `PAN-1`, `PAN1`, `PAN_1's`. Unknown or expired placeholders stay in place and are reported as misses (`restore_miss` event).
+- Known-value sweep: once a value is found, every other copy of it is masked too, in any spelling, including copies in later messages of the same session.
+- A blocked request raises `GuardBlocked`; its message carries reasons only, never the text.
 
 ## Public API (planned)
 
@@ -103,8 +105,8 @@ reply = guard.chat(messages=[...], llm=Anthropic(), model="claude-sonnet-5-5")
 reply.text, reply.receipt
 
 client = Guard().wrap(OpenAI())  # existing code unchanged
-safe = guard.mask(text, session="u42")
-final = guard.restore(answer, session="u42")
+safe = guard.mask(text, session="u42")       # MaskResult: .text, .receipt, .placeholders
+final = guard.restore(answer, session="u42")  # RestoreResult: .text, .restored, .misses
 guard.chat_with_document("loan.pdf", question="...", llm=..., model=...)
 guard.on("mask", fn)
 guard.on("block", fn)  # event hooks
