@@ -13,8 +13,10 @@ from guard.masking.vault import MemoryVault, Vault
 
 
 def default_rails(config: GuardConfig) -> list[Rail]:
-    """Rails enabled for a mode. Filled in by later phases (PII rail in Phase 1)."""
-    return []
+    """Rails enabled for a mode. Every mode has the PII rail; NER and injection come later."""
+    from guard.detect.pii_rail import PiiRail
+
+    return [PiiRail()]
 
 
 class Guard:

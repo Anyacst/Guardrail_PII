@@ -7,7 +7,8 @@ from guard.core.events import EventBus
 def test_guard_runs_with_zero_config():
     g = Guard()
     result = g.scan("Mera naam Priya Sharma hai")
-    assert result.action is Action.ALLOW  # no detection rails yet (Phase 1)
+    assert result.action is Action.ALLOW  # names need the NER model (Phase 5)
+    assert result.receipt.rails_run == ["pii"]
     assert g.config.mode == "lite"
 
 

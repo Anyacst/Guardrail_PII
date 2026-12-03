@@ -2,14 +2,14 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** Phase 0 done (awaiting review and commit). Next: Phase 1 (ID detection).
+**Current:** Phase 1 done on branch `phase-1-id-detection` (awaiting review and commit). Next: Phase 2 (mask, vault, restore).
 
 ## Phases
 
 | # | Phase | Done when | Status | Eval numbers |
 | --- | --- | --- | --- | --- |
-| 0 | Setup and core interfaces | pytest passes; `Guard()` runs with zero config | Done | 32 tests pass; no eval yet |
-| 1 | ID detection with validators | All IDs caught in English, Hinglish and Hindi test sentences; known negatives not flagged | Not started | |
+| 0 | Setup and core interfaces | pytest passes; `Guard()` runs with zero config | Done (commit e9b12cb) | 32 tests pass; no eval yet |
+| 1 | ID detection with validators | All IDs caught in English, Hinglish and Hindi test sentences; known negatives not flagged | Done | 87 tests pass; 100 pages with 10,000 entities in 0.30 s |
 | 2 | Mask, vault, restore | Mask then restore returns the original exactly; changed placeholders still restored | Not started | |
 | 3 | SDK and LLM adapters | Real LLM call works end to end with a Hinglish prompt | Not started | |
 | 4 | Evaluation | Results table generated, with Presidio baseline | Not started | |
@@ -34,13 +34,13 @@ What is done and what is being worked on. Update at the end of every phase.
 - [x] Tests for all of the above
 
 ### Phase 1: ID detection
-- [ ] Validators: Verhoeff (Aadhaar), Luhn (cards), PAN structure, GSTIN check character, IFSC shape
-- [ ] Normalise Devanagari digits (०-९) and mixed separators before matching
-- [ ] Patterns: Aadhaar, PAN, GSTIN, IFSC, UPI, phone (+91, 0-prefix, bare 10-digit 6-9, 5+5 spaced), email, vehicle number, card
-- [ ] Context words in English, Hinglish and Devanagari ("aadhaar", "आधार", "UPI", "phone", "mobile no", ...)
-- [ ] Fix known traps: trailing punctuation on UPI, 12-digit non-Aadhaar numbers, dates and amounts
-- [ ] `PiiRail` combining all patterns, with overlap resolution by priority
-- [ ] Tests: positive sentences in all three languages, negatives (revenue figures, invoice numbers, dates)
+- [x] Validators: Verhoeff (Aadhaar), Luhn (cards), PAN structure, GSTIN check character, IFSC shape
+- [x] Normalise Devanagari digits (०-९) and mixed separators before matching
+- [x] Patterns: Aadhaar, PAN, GSTIN, IFSC, UPI, phone (+91, 0-prefix, bare 10-digit 6-9, 5+5 spaced), email, vehicle number, card
+- [x] Context words in English, Hinglish and Devanagari ("aadhaar", "आधार", "UPI", "phone", "mobile no", ...)
+- [x] Fix known traps: trailing punctuation on UPI, 12-digit non-Aadhaar numbers, dates and amounts
+- [x] `PiiRail` combining all patterns, with overlap resolution by priority
+- [x] Tests: positive sentences in all three languages, negatives (revenue figures, invoice numbers, dates)
 
 ### Phase 2: Mask, vault, restore
 - [ ] Value normalisation so the same value in different formats gets one placeholder
@@ -102,9 +102,12 @@ What is done and what is being worked on. Update at the end of every phase.
 - 2026-12-03: Laptop checked for parallel processing (M1, 8 cores, 8 GB; 4 workers best).
 - 2026-12-03: Documentation written (`docs/`, `CLAUDE.md`, online doc).
 - 2026-12-03: Phases broken down into tasks.
-- 2026-12-03: Phase 0 built: core interfaces, pipeline (fail closed, monitor mode), config, events, receipt, MemoryVault, `Guard()`; 32 tests, ruff clean.
+- 2026-12-03: Phase 0 built: core interfaces, pipeline (fail closed, monitor mode), config, events, receipt, MemoryVault, `Guard()`; 32 tests, ruff clean. Committed to `main` (e9b12cb).
+- 2026-12-04: Phase 1 built: validators (Verhoeff, Luhn, PAN, GSTIN, IFSC), 11 detectors with English/Hinglish/Devanagari context words, Devanagari digit support, overlap resolution, `PiiRail` on by default; 87 tests.
 
 ## Open questions
+
+- Add a `strict` mode (mask any unknown 8+ digit number)? Discussed, not yet decided.
 
 - Keep the prompt-injection rail in v1, or drop it until after the core?
 - Publish to PyPI as `guard-pii`, or install from GitHub only?

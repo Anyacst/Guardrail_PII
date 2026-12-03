@@ -4,6 +4,12 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | Unlabelled 12-digit Aadhaar shape is flagged only if grouped 4-4-4 and checksum-valid | An ungrouped random number passes Verhoeff 1 time in 10; grouping plus checksum is a strong signal |
+| 2026-12-04 | Aadhaar with a label but a failed checksum is still masked (score 0.75) | A typo in a real Aadhaar is still personal data; recall first |
+| 2026-12-04 | Bank account numbers need a bank word nearby (account, a/c, khata, खाता, IFSC) | They have no fixed shape or checksum |
+| 2026-12-04 | Overlaps resolved by score, then length, then type priority | A bank label beats an unlabelled Aadhaar shape; GSTIN beats the PAN inside it |
+| 2026-12-04 | Devanagari digits normalised one-for-one before matching | Keeps positions identical, so masks land on the user's original text |
+| 2026-12-04 | Phase work on a branch per phase; Phase 0 committed to `main` as the first commit | Keeps `main` working |
 | 2026-12-03 | Docs split into architecture, development, decisions and progress files | Keeps design, setup, reasoning and status separate and easy to update |
 | 2026-12-03 | Name: `guard` (import name). Publish as `guard-pii` if needed | `guard`, `guardrail` and `guardrails` are taken on PyPI |
 | 2026-12-03 | Toxicity rail deferred | Weakest and most crowded part; time goes to PII instead |
@@ -25,4 +31,4 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 | 2026-12-03 | Synthetic test data only | Real Aadhaar or PAN scans are personal data |
 | 2026-12-03 | Recall is the main metric | A missed Aadhaar is a leak; an extra mask only costs a little answer quality |
 | 2026-12-03 | Position as an integrated India-first PII guardrail, not "the first" | MaskFlow, kavach-pii, Presidio and LLM Guard already do parts of this |
-| 2026-12-03 | Started from scratch; earlier repo (swastikxojha/PII-Redaction-Tools) not reused | It was DOCX-only and English-only, with no vault, restore or LLM layer |
+| 2026-12-03 | Started from scratch; earlier repo (swastikxojha/PII-Redaction-Tools, the author's own second GitHub account) not used as the base. Its DOCX and image-redaction code may be ported in Phase 6, its UI ideas in Phase 8 | It was DOCX-only and English-only, with no vault, restore or LLM layer |
