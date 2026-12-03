@@ -32,6 +32,7 @@ class MaskResult:
     session: str
     receipt: Receipt
     placeholders: list[str] = field(default_factory=list)  # placeholder names used, in order
+    entities: list[Entity] = field(default_factory=list)  # what was masked, original spans
 
     def __str__(self) -> str:
         return self.text
@@ -118,7 +119,7 @@ class Guard:
         if to_mask:
             counts = Counter(e.type for e in to_mask)
             self.events.emit("mask", {"session": session, "counts": dict(counts)})
-        return MaskResult(out, session, result.receipt, names)
+        return MaskResult(out, session, result.receipt, names, to_mask)
 
     def restore(self, text: str, session: str = "default") -> RestoreResult:
         """Put the real values back. Unknown or expired placeholders are reported as misses."""

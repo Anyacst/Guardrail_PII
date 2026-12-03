@@ -1,0 +1,50 @@
+{"id": "hw-000", "lang": "en", "source": "handwritten", "text": "hi my aadhar no is 491827364507 pls update", "entities": [{"type": "AADHAAR", "start": 19, "end": 31, "value": "491827364507"}]}
+{"id": "hw-001", "lang": "en", "source": "handwritten", "text": "PAN- abcpe1234f", "entities": [{"type": "PAN", "start": 5, "end": 15, "value": "abcpe1234f"}]}
+{"id": "hw-002", "lang": "en", "source": "handwritten", "text": "my no. is 98765 43210, call after 6", "entities": [{"type": "PHONE", "start": 10, "end": 21, "value": "98765 43210"}]}
+{"id": "hw-003", "lang": "en", "source": "handwritten", "text": "Contact: +91-9123456780 / rahul.verma@Gmail.com", "entities": [{"type": "PHONE", "start": 9, "end": 23, "value": "+91-9123456780"}, {"type": "EMAIL", "start": 26, "end": 47, "value": "rahul.verma@Gmail.com"}]}
+{"id": "hw-004", "lang": "en", "source": "handwritten", "text": "pay me on 9876543210@ybl", "entities": [{"type": "UPI", "start": 10, "end": 24, "value": "9876543210@ybl"}]}
+{"id": "hw-005", "lang": "en", "source": "handwritten", "text": "Landline (022) 2345 6789, extension 12", "entities": [{"type": "PHONE", "start": 9, "end": 24, "value": "(022) 2345 6789"}]}
+{"id": "hw-006", "lang": "en", "source": "handwritten", "text": "Card ending 4111 1111 1111 1111 got declined", "entities": [{"type": "CARD", "start": 12, "end": 31, "value": "4111 1111 1111 1111"}]}
+{"id": "hw-007", "lang": "en", "source": "handwritten", "text": "acct 001234567890 ifsc SBIN0004321", "entities": [{"type": "BANK_ACCOUNT", "start": 5, "end": 17, "value": "001234567890"}, {"type": "IFSC", "start": 23, "end": 34, "value": "SBIN0004321"}]}
+{"id": "hw-008", "lang": "en", "source": "handwritten", "text": "GST: 27AAPFU0939F1ZV", "entities": [{"type": "GSTIN", "start": 5, "end": 20, "value": "27AAPFU0939F1ZV"}]}
+{"id": "hw-009", "lang": "en", "source": "handwritten", "text": "car no mh 12 ab 4567 hit my bike", "entities": [{"type": "VEHICLE", "start": 7, "end": 20, "value": "mh 12 ab 4567"}]}
+{"id": "hw-010", "lang": "en", "source": "handwritten", "text": "born on 14th August 1994", "entities": [{"type": "DOB", "start": 8, "end": 24, "value": "14th August 1994"}]}
+{"id": "hw-011", "lang": "en", "source": "handwritten", "text": "I'm Vikram Iyer, flat 7B Lake View Towers, Indiranagar, Bengaluru 560038", "entities": [{"type": "PERSON", "start": 4, "end": 15, "value": "Vikram Iyer"}, {"type": "ADDRESS", "start": 17, "end": 72, "value": "flat 7B Lake View Towers, Indiranagar, Bengaluru 560038"}]}
+{"id": "hw-012", "lang": "en", "source": "handwritten", "text": "adhaar 3057-1928-3648 and pan QWEPR5678T", "entities": [{"type": "AADHAAR", "start": 7, "end": 21, "value": "3057-1928-3648"}, {"type": "PAN", "start": 30, "end": 40, "value": "QWEPR5678T"}]}
+{"id": "hw-013", "lang": "en", "source": "handwritten", "text": "Sending UPI to priya.sharma@okaxis now", "entities": [{"type": "UPI", "start": 15, "end": 34, "value": "priya.sharma@okaxis"}]}
+{"id": "hw-014", "lang": "en", "source": "handwritten", "text": "Visa 4012 8888 8888 1881 exp 09/28", "entities": [{"type": "CARD", "start": 5, "end": 24, "value": "4012 8888 8888 1881"}]}
+{"id": "hw-015", "lang": "en", "source": "handwritten", "text": "Mail anjali_p@yahoo.co.in or call 8800112233", "entities": [{"type": "EMAIL", "start": 5, "end": 25, "value": "anjali_p@yahoo.co.in"}, {"type": "PHONE", "start": 34, "end": 44, "value": "8800112233"}]}
+{"id": "hw-016", "lang": "en", "source": "handwritten", "text": "The aadhaar on file is 8172 6354 0911, the old one was 8172 6354 0911 too", "entities": [{"type": "AADHAAR", "start": 23, "end": 37, "value": "8172 6354 0911"}, {"type": "AADHAAR", "start": 55, "end": 69, "value": "8172 6354 0911"}]}
+{"id": "hw-017", "lang": "en", "source": "handwritten", "text": "Please call Sneha Reddy at 7012345678", "entities": [{"type": "PERSON", "start": 12, "end": 23, "value": "Sneha Reddy"}, {"type": "PHONE", "start": 27, "end": 37, "value": "7012345678"}]}
+{"id": "hw-018", "lang": "hinglish", "source": "handwritten", "text": "bhai mera adhar 5647 3829 1027 hai, link kar do", "entities": [{"type": "AADHAAR", "start": 16, "end": 30, "value": "5647 3829 1027"}]}
+{"id": "hw-019", "lang": "hinglish", "source": "handwritten", "text": "mera paytm 9988776655 hai usi pe bhejo", "entities": [{"type": "PHONE", "start": 11, "end": 21, "value": "9988776655"}]}
+{"id": "hw-020", "lang": "hinglish", "source": "handwritten", "text": "paise rohit.k@oksbi pe daal do yaar", "entities": [{"type": "UPI", "start": 6, "end": 19, "value": "rohit.k@oksbi"}]}
+{"id": "hw-021", "lang": "hinglish", "source": "handwritten", "text": "khata no. 50100987654321 hai HDFC0001234 branch", "entities": [{"type": "BANK_ACCOUNT", "start": 10, "end": 24, "value": "50100987654321"}, {"type": "IFSC", "start": 29, "end": 40, "value": "HDFC0001234"}]}
+{"id": "hw-022", "lang": "hinglish", "source": "handwritten", "text": "pan card abcpe1234f wala hai mera", "entities": [{"type": "PAN", "start": 9, "end": 19, "value": "abcpe1234f"}]}
+{"id": "hw-023", "lang": "hinglish", "source": "handwritten", "text": "gaadi ka number DL-3C-AB-1234 hai", "entities": [{"type": "VEHICLE", "start": 16, "end": 29, "value": "DL-3C-AB-1234"}]}
+{"id": "hw-024", "lang": "hinglish", "source": "handwritten", "text": "Mera naam Pooja Gupta hai aur main Lajpat Nagar, Delhi 110024 mein rehti hoon", "entities": [{"type": "PERSON", "start": 10, "end": 21, "value": "Pooja Gupta"}, {"type": "ADDRESS", "start": 35, "end": 61, "value": "Lajpat Nagar, Delhi 110024"}]}
+{"id": "hw-025", "lang": "hinglish", "source": "handwritten", "text": "janamdin 03/11/1998 hai mera", "entities": [{"type": "DOB", "start": 9, "end": 19, "value": "03/11/1998"}]}
+{"id": "hw-026", "lang": "hinglish", "source": "handwritten", "text": "is number pe whatsapp karo +91 98111 22334", "entities": [{"type": "PHONE", "start": 27, "end": 42, "value": "+91 98111 22334"}]}
+{"id": "hw-027", "lang": "hinglish", "source": "handwritten", "text": "card 5555 5555 5555 4444 se payment fail hua", "entities": [{"type": "CARD", "start": 5, "end": 24, "value": "5555 5555 5555 4444"}]}
+{"id": "hw-028", "lang": "hinglish", "source": "handwritten", "text": "aadhaar 7291 0384 7562 aur phone 9090909090 dono same account se linked", "entities": [{"type": "AADHAAR", "start": 8, "end": 22, "value": "7291 0384 7562"}, {"type": "PHONE", "start": 33, "end": 43, "value": "9090909090"}]}
+{"id": "hw-029", "lang": "hinglish", "source": "handwritten", "text": "email kar do arjun.nair@outlook.com pe", "entities": [{"type": "EMAIL", "start": 13, "end": 35, "value": "arjun.nair@outlook.com"}]}
+{"id": "hw-030", "lang": "hinglish", "source": "handwritten", "text": "Amit bhai ka number 9812345670 hai", "entities": [{"type": "PERSON", "start": 0, "end": 4, "value": "Amit"}, {"type": "PHONE", "start": 20, "end": 30, "value": "9812345670"}]}
+{"id": "hw-031", "lang": "hi", "source": "handwritten", "text": "मेरा आधार ४९१८ २७३६ ४५०७ है", "entities": [{"type": "AADHAAR", "start": 10, "end": 24, "value": "४९१८ २७३६ ४५०७"}]}
+{"id": "hw-032", "lang": "hi", "source": "handwritten", "text": "मेरा मोबाइल नंबर ९८७६५४३२१० है", "entities": [{"type": "PHONE", "start": 17, "end": 27, "value": "९८७६५४३२१०"}]}
+{"id": "hw-033", "lang": "hi", "source": "handwritten", "text": "मेरा नाम राहुल वर्मा है", "entities": [{"type": "PERSON", "start": 9, "end": 20, "value": "राहुल वर्मा"}]}
+{"id": "hw-034", "lang": "hi", "source": "handwritten", "text": "खाता संख्या 123456789012 है", "entities": [{"type": "BANK_ACCOUNT", "start": 12, "end": 24, "value": "123456789012"}]}
+{"id": "hw-035", "lang": "hi", "source": "handwritten", "text": "पैन कार्ड ABCPE1234F है", "entities": [{"type": "PAN", "start": 10, "end": 20, "value": "ABCPE1234F"}]}
+{"id": "hw-036", "lang": "hi", "source": "handwritten", "text": "यूपीआई आईडी sneha@ybl है", "entities": [{"type": "UPI", "start": 12, "end": 21, "value": "sneha@ybl"}]}
+{"id": "hw-037", "lang": "hi", "source": "handwritten", "text": "जन्म तिथि 05/06/1990", "entities": [{"type": "DOB", "start": 10, "end": 20, "value": "05/06/1990"}]}
+{"id": "hw-038", "lang": "negative", "source": "handwritten", "text": "PIN code 411001 and OTP 482913, do not share the OTP", "entities": []}
+{"id": "hw-039", "lang": "negative", "source": "handwritten", "text": "Order #234567890123 will arrive Monday", "entities": []}
+{"id": "hw-040", "lang": "negative", "source": "handwritten", "text": "Salary credited Rs 1,25,000 on 01/04/2025", "entities": []}
+{"id": "hw-041", "lang": "negative", "source": "handwritten", "text": "Version 2.3.4.5 fixes the login bug", "entities": []}
+{"id": "hw-042", "lang": "negative", "source": "handwritten", "text": "ISBN 9780306406157 is the book code", "entities": []}
+{"id": "hw-043", "lang": "negative", "source": "handwritten", "text": "Call the toll free number 1800 425 3800", "entities": []}
+{"id": "hw-044", "lang": "negative", "source": "handwritten", "text": "Team size grew from 1234 to 5678 people", "entities": []}
+{"id": "hw-045", "lang": "negative", "source": "handwritten", "text": "Mail support@ourbank.com for help", "entities": []}
+{"id": "hw-046", "lang": "negative", "source": "handwritten", "text": "Pancake recipe: 2 eggs, 1 cup flour", "entities": []}
+{"id": "hw-047", "lang": "negative", "source": "handwritten", "text": "invoice 7890123456 ka payment pending hai", "entities": []}
+{"id": "hw-048", "lang": "negative", "source": "handwritten", "text": "Room 1204, floor 12 pe meeting hai", "entities": []}
+{"id": "hw-049", "lang": "negative", "source": "handwritten", "text": "UTR 123456789012 for the transfer", "entities": []}

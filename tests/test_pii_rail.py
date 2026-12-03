@@ -143,3 +143,28 @@ def test_guard_block_policy():
 
 def test_guard_plain_text_allowed():
     assert Guard().scan("Hello, how are you?").action is Action.ALLOW
+
+
+# --- Regressions found by the Phase 4 eval -------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (
+            f"My Aadhaar number is {AADHAAR[:4]}-{AADHAAR[4:8]}-{AADHAAR[8:]}.",
+            ("AADHAAR", f"{AADHAAR[:4]}-{AADHAAR[4:8]}-{AADHAAR[8:]}"),
+        ),  # full stop after number
+        ("Charged on credit card 4111 1111 1111 1111.", ("CARD", "4111 1111 1111 1111")),
+        ("Send the OTP to 78737 16786, thanks", ("PHONE", "78737 16786")),  # "OTP" nearby
+        ("Landline (022) 2345 6789, extension 12", ("PHONE", "(022) 2345 6789")),
+        ("gaadi ka number DL-3C-AB-1234 hai", ("VEHICLE", "DL-3C-AB-1234")),  # Delhi district
+        ("janamdin 03/11/1998 hai mera", ("DOB", "03/11/1998")),
+    ],
+)
+def test_eval_regressions(text, expected):
+    assert expected in found(text)
+
+
+def test_decimal_numbers_still_ignored():
+    assert found("value 2345.6789.0124 and 12.5") == []

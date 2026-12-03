@@ -33,7 +33,10 @@ uv run pytest                                        # all tests
 uv run pytest tests/path/test_file.py::test_name     # one test
 uv run ruff check .                                  # lint
 uv run ruff format .                                 # format
-uv run python eval/run_eval.py                       # precision / recall / F1
+uv run python eval/generate.py                       # rebuild synthetic set (450, seed 7)
+uv run python eval/handwritten.py                    # rebuild hand-written set (50)
+uv run python eval/run_eval.py                       # score guard
+uv run --group eval python eval/run_eval.py --baseline presidio   # + Presidio baseline
 uv run guard scan notes.txt                          # CLI: counts of PII found
 uv run guard mask notes.txt -o clean.txt             # CLI: masked copy (- = stdin)
 uv run python scripts/live_chat.py                   # one real, billed Anthropic call

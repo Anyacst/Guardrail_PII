@@ -41,6 +41,10 @@ CONTEXT: dict[str, tuple[str, ...]] = {
         "ph",
         "tel",
         "telephone",
+        "landline",
+        "ext",
+        "extension",
+        "office",
         "number",
         "no",
         "फ़ोन",
@@ -74,7 +78,10 @@ CONTEXT: dict[str, tuple[str, ...]] = {
         "birthday",
         "janm",
         "janam",
+        "janamdin",
+        "janmdin",
         "जन्म",
+        "जन्मदिन",
     ),
     "IFSC": ("ifsc",),
 }
@@ -99,7 +106,6 @@ NEGATIVE = (
     "page",
     "pin",
     "pincode",
-    "otp",
     "tracking",
     "awb",
     "bill",
@@ -139,7 +145,7 @@ def _ent(text: str, etype: str, start: int, end: int, score: float, source: str)
 # --- Detectors ----------------------------------------------------------------------------
 # Each takes (normalised text, lower-cased normalised text) and returns entities.
 
-_AADHAAR = re.compile(r"(?<![\d.])([2-9]\d{3})([ -]?)(\d{4})\2(\d{4})(?![\d.])")
+_AADHAAR = re.compile(r"(?<!\d)(?<!\d\.)([2-9]\d{3})([ -]?)(\d{4})\2(\d{4})(?!\d|\.\d)")
 
 
 def find_aadhaar(t: str, low: str) -> list[Entity]:
@@ -273,7 +279,8 @@ def find_phone(t: str, low: str) -> list[Entity]:
 
 
 _VEHICLE = re.compile(
-    r"(?<![A-Za-z0-9])([A-Za-z]{2})[ -]?(\d{1,2})[ -]?([A-Za-z]{1,3})[ -]?(\d{4})(?![A-Za-z0-9])"
+    r"(?<![A-Za-z0-9])([A-Za-z]{2})[ -]?(\d{1,2}[A-Za-z]?)[ -]?([A-Za-z]{1,3})[ -]?(\d{4})"
+    r"(?![A-Za-z0-9])"
 )
 _VEHICLE_BH = re.compile(
     r"(?<![A-Za-z0-9])(\d{2})[ -]?BH[ -]?(\d{4})[ -]?([A-Z]{1,2})(?![A-Za-z0-9])", re.I
@@ -293,7 +300,7 @@ def find_vehicle(t: str, low: str) -> list[Entity]:
     return out
 
 
-_CARD = re.compile(r"(?<![\d.])(\d{4}(?:[ -]?\d{4}){2}[ -]?\d{1,7})(?![\d.])")
+_CARD = re.compile(r"(?<!\d)(?<!\d\.)(\d{4}(?:[ -]?\d{4}){2}[ -]?\d{1,7})(?!\d|\.\d)")
 
 
 def find_card(t: str, low: str) -> list[Entity]:
@@ -315,7 +322,7 @@ def find_card(t: str, low: str) -> list[Entity]:
     return out
 
 
-_ACCOUNT = re.compile(r"(?<![\d.])(\d(?:[ -]?\d){8,17})(?![\d.])")
+_ACCOUNT = re.compile(r"(?<!\d)(?<!\d\.)(\d(?:[ -]?\d){8,17})(?!\d|\.\d)")
 
 
 def find_bank_account(t: str, low: str) -> list[Entity]:

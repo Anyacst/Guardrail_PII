@@ -4,6 +4,11 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | Main eval match rule: same type and overlapping span; exact-span numbers reported too | Overlap is what matters for hiding data; exact spans show boundary quality |
+| 2026-12-04 | Leak rate counts any gold value not fully hidden, whatever type it was given | A mislabelled but hidden value did not leak; this is the privacy number |
+| 2026-12-04 | Presidio baseline at score threshold 0.5 with all its Indian recognizers on, `en_core_web_sm` | Fair, documented setup; its unmapped types still count as hiding text |
+| 2026-12-04 | Keep masking role emails like support@company.com (counted as a false positive) | Masking costs little; deciding which emails are personal is error-prone. Allow list exists |
+| 2026-12-04 | First eval results kept as `results_v1_before_fixes.md` | Report shows before and after honestly |
 | 2026-12-04 | `chat()` re-masks the whole history, assistant turns included | Earlier replies were restored and contain real values; sending them raw would leak |
 | 2026-12-04 | A system note tells the LLM to keep placeholders exactly as written | Fewer changed placeholders; tolerant restore covers the rest |
 | 2026-12-04 | Anthropic default model `claude-opus-5-5` with the server-side refusal fallback on | Current default model; a policy decline is retried on a fallback model in the same call. Pass `fallbacks=None` to turn off |

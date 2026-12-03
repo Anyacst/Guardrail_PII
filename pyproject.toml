@@ -23,6 +23,10 @@ dev = [
     "anthropic>=1.0",
     "openai>=1.0",
 ]
+eval = [
+    "en-core-web-sm",
+    "presidio-analyzer>=2.2.366",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -41,3 +45,6 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }

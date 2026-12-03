@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** Phase 3 done on branch `phase-3-sdk-llm` (awaiting review, live check and commit). Next: Phase 4 (evaluation).
+**Current:** Phase 4 done on branch `phase-4-eval` (awaiting review and commit). Next: Phase 5 (names and addresses).
 
 ## Phases
 
@@ -11,8 +11,8 @@ What is done and what is being worked on. Update at the end of every phase.
 | 0 | Setup and core interfaces | pytest passes; `Guard()` runs with zero config | Done (commit e9b12cb) | 32 tests pass; no eval yet |
 | 1 | ID detection with validators | All IDs caught in English, Hinglish and Hindi test sentences; known negatives not flagged | Done (commit 7213ffc) | 87 tests pass; 100 pages with 10,000 entities in 0.30 s |
 | 2 | Mask, vault, restore | Mask then restore returns the original exactly; changed placeholders still restored | Done (commit 0e58040) | 141 tests pass; round trip exact on 25 random mixes; mask 100 pages 0.35 s |
-| 3 | SDK and LLM adapters | Real LLM call works end to end with a Hinglish prompt | Done, live check pending | 159 tests pass (fake LLMs, real SDK objects) |
-| 4 | Evaluation | Results table generated, with Presidio baseline | Not started | |
+| 3 | SDK and LLM adapters | Real LLM call works end to end with a Hinglish prompt | Done (commit ce3f061), live check pending | 159 tests pass (fake LLMs, real SDK objects) |
+| 4 | Evaluation | Results table generated, with Presidio baseline | Done | guard F1 93.2% / 91.3%, Presidio 48.8% / 43.5% (synthetic / handwritten); 166 tests |
 | 5 | Names and addresses (NER) | Measured recall gain in the eval | Not started | |
 | 6 | Files and long-context flow | `chat_with_document("x.pdf")` works on all test documents | Not started | |
 | 7 | Output leak check and receipt | Reply PII caught; receipt shown | Not started | |
@@ -63,11 +63,27 @@ What is done and what is being worked on. Update at the end of every phase.
 - [ ] Manual real-call check: `scripts/live_chat.py` written; not run yet (needs credentials, makes one billed call)
 
 ### Phase 4: Evaluation
-- [ ] Dataset format: JSONL with text, language and gold spans
-- [ ] 300 to 500 samples: templated plus hand-written, English / Hinglish / Devanagari, with negatives
-- [ ] `eval/run_eval.py`: precision, recall, F1 per entity and language; leak rate; restore accuracy
-- [ ] Presidio baseline (optional dependency)
-- [ ] Results written to `eval/results/` and copied into this file
+- [x] Dataset format: JSONL with id, language, source, text and gold spans (`eval/data/`)
+- [x] 450 template samples (`eval/generate.py`, seed 7) + 50 hand-written messy messages (`eval/handwritten.py`); English / Hinglish / Devanagari plus negatives; gold includes names and addresses
+- [x] `eval/run_eval.py`: precision, recall, F1 per type and language (overlap and exact span), leak rate, false-mask rate, round trip, speed
+- [x] Presidio baseline (spaCy `en_core_web_sm`, all 6 Indian recognizers switched on, score threshold 0.5) in the `eval` dependency group
+- [x] Results in `eval/results/results.md`; first run kept as `results_v1_before_fixes.md`
+- [x] Fixed what the eval found: full stop after a number blocked detection; "OTP" wrongly listed as a not-personal word; missing words (landline, janamdin); Delhi plate format. Regression tests added.
+
+**Results (after fixes)**
+
+| Set | System | Precision | Recall | F1 | Leak rate | False-mask rate |
+| --- | --- | --- | --- | --- | --- | --- |
+| synthetic (450) | guard | 100.0% | 87.2% | 93.2% | 12.8% | 0.0% |
+| synthetic (450) | Presidio | 39.2% | 64.5% | 48.8% | 24.4% | 81.9% |
+| handwritten (50) | guard | 97.7% | 85.7% | 91.3% | 14.3% | 8.3% |
+| handwritten (50) | Presidio | 37.9% | 51.0% | 43.5% | 32.7% | 91.7% |
+
+- IDs only (no names/addresses): guard recall 98.9% (synthetic) and 100% (handwritten); Presidio 64.2% and 54.8%.
+- Names and addresses: guard 0% (no NER until Phase 5); Presidio 67.2% and 28.6%. This is guard's whole remaining leak, except 2 unlabelled ungrouped 12-digit Aadhaar numbers (missed by design).
+- Before fixes: synthetic recall 84.5%, handwritten 79.6%.
+- Round trip `restore(mask(x)) == x`: 100% on both sets. Speed: 0.1 ms per sample (Presidio 2.9 ms).
+- Caveat for the report: the same author wrote the detectors, templates and hand-written set, so these numbers are optimistic. An independent test set is still needed.
 
 ### Phase 5: Names and addresses (NER)
 - [ ] Compare Chitragupta and GLiNER on the eval set; pick one
@@ -110,9 +126,12 @@ What is done and what is being worked on. Update at the end of every phase.
 - 2026-12-03: Phase 0 built: core interfaces, pipeline (fail closed, monitor mode), config, events, receipt, MemoryVault, `Guard()`; 32 tests, ruff clean. Committed to `main` (e9b12cb).
 - 2026-12-04: Phase 1 built: validators (Verhoeff, Luhn, PAN, GSTIN, IFSC), 11 detectors with English/Hinglish/Devanagari context words, Devanagari digit support, overlap resolution, `PiiRail` on by default; 87 tests. Committed and merged to `main` (7213ffc).
 - 2026-12-04: Phase 2 built: `guard.mask()` / `guard.restore()`, typed consistent placeholders, value normalisation, known-value sweep, tolerant restore with miss reporting, `GuardBlocked`; 141 tests. Committed and merged to `main` (0e58040).
-- 2026-12-04: Phase 3 built: `guard.chat()`, Anthropic and OpenAI adapters, `wrap()`, `@guarded`, CLI; 159 tests. Live API check pending.
+- 2026-12-04: Phase 3 built: `guard.chat()`, Anthropic and OpenAI adapters, `wrap()`, `@guarded`, CLI; 159 tests. Live API check pending. Committed and merged to `main` (ce3f061).
+- 2026-12-04: Phase 4 built: 500-sample eval set, scorer, Presidio baseline; eval found and fixed 2 bugs and 3 gaps; 166 tests.
 
 ## Open questions
+
+- Independent test set: ask classmates to write 50-100 messages with their own (fake) data, so the report has numbers not shaped by the author.
 
 - Add a `strict` mode (mask any unknown 8+ digit number)? Discussed, not yet decided.
 
