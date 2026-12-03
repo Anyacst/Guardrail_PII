@@ -1,0 +1,111 @@
+# Progress
+
+What is done and what is being worked on. Update at the end of every phase.
+
+**Current:** Phase 0 done (awaiting review and commit). Next: Phase 1 (ID detection).
+
+## Phases
+
+| # | Phase | Done when | Status | Eval numbers |
+| --- | --- | --- | --- | --- |
+| 0 | Setup and core interfaces | pytest passes; `Guard()` runs with zero config | Done | 32 tests pass; no eval yet |
+| 1 | ID detection with validators | All IDs caught in English, Hinglish and Hindi test sentences; known negatives not flagged | Not started | |
+| 2 | Mask, vault, restore | Mask then restore returns the original exactly; changed placeholders still restored | Not started | |
+| 3 | SDK and LLM adapters | Real LLM call works end to end with a Hinglish prompt | Not started | |
+| 4 | Evaluation | Results table generated, with Presidio baseline | Not started | |
+| 5 | Names and addresses (NER) | Measured recall gain in the eval | Not started | |
+| 6 | Files and long-context flow | `chat_with_document("x.pdf")` works on all test documents | Not started | |
+| 7 | Output leak check and receipt | Reply PII caught; receipt shown | Not started | |
+| 8 | Demo and CLI | Demo ready for presentation | Not started | |
+| 9 | Injection rail (optional) | Hinglish attacks blocked | Not started | |
+
+## Phase breakdown
+
+### Phase 0: Setup and core interfaces
+- [x] git repo, `.gitignore`
+- [x] `pyproject.toml`: uv, Python 3.12, src layout, pytest, ruff
+- [x] `core/rail.py`: `Action`, `Entity`, `Context`, `RailResult`, `Rail` interface
+- [x] `core/config.py`: `GuardConfig` with zero-config India defaults, YAML/dict loading, validation
+- [x] `core/events.py`: `on()` / `emit()` event bus; a failing handler never breaks the pipeline
+- [x] `core/pipeline.py`: runs rails in order, stops on `block`, fails closed on rail errors, monitor mode
+- [x] `core/receipt.py`: per-request counts only, never raw values
+- [x] `masking/vault.py`: `Vault` interface, `MemoryVault` with TTL and session isolation
+- [x] `sdk.py`: `Guard()` with zero config, `scan()`, `on()`, `register()`
+- [x] Tests for all of the above
+
+### Phase 1: ID detection
+- [ ] Validators: Verhoeff (Aadhaar), Luhn (cards), PAN structure, GSTIN check character, IFSC shape
+- [ ] Normalise Devanagari digits (०-९) and mixed separators before matching
+- [ ] Patterns: Aadhaar, PAN, GSTIN, IFSC, UPI, phone (+91, 0-prefix, bare 10-digit 6-9, 5+5 spaced), email, vehicle number, card
+- [ ] Context words in English, Hinglish and Devanagari ("aadhaar", "आधार", "UPI", "phone", "mobile no", ...)
+- [ ] Fix known traps: trailing punctuation on UPI, 12-digit non-Aadhaar numbers, dates and amounts
+- [ ] `PiiRail` combining all patterns, with overlap resolution by priority
+- [ ] Tests: positive sentences in all three languages, negatives (revenue figures, invoice numbers, dates)
+
+### Phase 2: Mask, vault, restore
+- [ ] Value normalisation so the same value in different formats gets one placeholder
+- [ ] Placeholder generator: typed, counter per session (`<AADHAAR_1>`), slot for gender on persons
+- [ ] `guard.mask(text, session)` returning masked text plus receipt
+- [ ] `guard.restore(text, session)`: exact match plus tolerant variants ("Person 1", "PERSON_1's", lower case); `restore_miss` event
+- [ ] Per-entity actions: `mask`, `block` (raise `GuardBlocked`), `allow`; `allow` list; monitor mode
+- [ ] Round-trip tests: `restore(mask(x)) == x`
+
+### Phase 3: SDK and LLM adapters
+- [ ] Adapter interface; Anthropic, OpenAI and Gemini adapters as optional extras
+- [ ] `guard.chat(messages, llm, model)`: mask every user message, add a system note to keep placeholders unchanged, restore reply
+- [ ] `guard.wrap(client)` for existing code; `@guarded` decorator
+- [ ] CLI skeleton: `guard mask file.txt`
+- [ ] Tests with a fake LLM; one manual real-call script (needs an API key)
+
+### Phase 4: Evaluation
+- [ ] Dataset format: JSONL with text, language and gold spans
+- [ ] 300 to 500 samples: templated plus hand-written, English / Hinglish / Devanagari, with negatives
+- [ ] `eval/run_eval.py`: precision, recall, F1 per entity and language; leak rate; restore accuracy
+- [ ] Presidio baseline (optional dependency)
+- [ ] Results written to `eval/results/` and copied into this file
+
+### Phase 5: Names and addresses (NER)
+- [ ] Compare Chitragupta and GLiNER on the eval set; pick one
+- [ ] ONNX export and INT8 quantization; download only when the rail is on
+- [ ] Chunker: about 400 tokens, about 50 overlap, offsets mapped back
+- [ ] One model process with batching
+- [ ] Gender tag for person placeholders (name lists; unknown falls back to a neutral tag)
+- [ ] Re-run eval; record recall gain
+
+### Phase 6: Files and long-context flow
+- [ ] Synthetic test document generator (WeasyPrint, qrcode, Pillow) with ground-truth files
+- [ ] PDF extraction: text layer, metadata, annotations, form fields, attachments, incremental versions, hidden and covered text
+- [ ] Scanned-page detection and OCR (`eng+hin`), 4 parallel workers
+- [ ] Images: OCR, QR decoding, EXIF; ID-card detection and whole-image block
+- [ ] Page-tagged text; cache by file hash
+- [ ] `guard.chat_with_document()`: whole masked document to a long-context LLM with prompt caching
+- [ ] Background job with progress for large files
+
+### Phase 7: Output leak check and receipt
+- [ ] Scan LLM replies for real PII that did not come from the user's placeholders
+- [ ] Mask or block per config
+- [ ] Final receipt format; readable "privacy receipt" output
+
+### Phase 8: Demo and CLI
+- [ ] Streamlit demo: user text, what the LLM saw, final answer, receipt; file upload
+- [ ] CLI: `guard scan`, `guard mask`, `guard demo`, `guard explain`
+- [ ] README with install and quick start
+
+### Phase 9: Injection rail (optional)
+- [ ] Hinglish and Hindi injection classifier using the published dataset plus own samples
+- [ ] Eval and integration as a `Rail`
+
+## Done
+
+- 2026-12-03: Scope, features and architecture decided.
+- 2026-12-03: Related-work check (MaskFlow, kavach-pii, Presidio, LLM Guard, Chitragupta).
+- 2026-12-03: Laptop checked for parallel processing (M1, 8 cores, 8 GB; 4 workers best).
+- 2026-12-03: Documentation written (`docs/`, `CLAUDE.md`, online doc).
+- 2026-12-03: Phases broken down into tasks.
+- 2026-12-03: Phase 0 built: core interfaces, pipeline (fail closed, monitor mode), config, events, receipt, MemoryVault, `Guard()`; 32 tests, ruff clean.
+
+## Open questions
+
+- Keep the prompt-injection rail in v1, or drop it until after the core?
+- Publish to PyPI as `guard-pii`, or install from GitHub only?
+- Which NER model for names and addresses: Chitragupta or GLiNER? Decide in Phase 5 by eval.

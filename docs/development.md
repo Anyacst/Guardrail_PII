@@ -1,0 +1,76 @@
+# Development
+
+How to set up, run and develop guard. Setup, test and lint commands work now. `eval`, CLI and demo commands arrive in later phases.
+
+## Requirements
+
+| Tool | Version / note |
+| --- | --- |
+| Python | 3.12 through `uv`. The system `python3` is 3.15 and may lack wheels for onnxruntime and transformers. |
+| uv | Installed at `~/.local/bin/uv` |
+| git | Installed |
+| Tesseract | Installed (`/opt/homebrew/bin/tesseract`); English only. Hindi pack must be added. |
+| poppler (`pdftoppm`) | Installed; used to render PDFs to images for scanned test docs |
+
+## Setup
+
+```bash
+cd /Users/neerajkahal/Documents/majorProjectr
+uv python install 3.12
+uv sync                       # core (lite mode)
+uv sync --extra standard      # + NER model (extra added in Phase 5)
+uv sync --extra full          # + injection classifier (extra added in Phase 9)
+
+# Hindi OCR language pack
+curl -L -o /opt/homebrew/share/tessdata/hin.traineddata \
+  https://github.com/tesseract-ocr/tessdata/raw/main/hin.traineddata
+```
+
+## Everyday commands
+
+```bash
+uv run pytest                                        # all tests
+uv run pytest tests/path/test_file.py::test_name     # one test
+uv run ruff check .                                  # lint
+uv run ruff format .                                 # format
+uv run python eval/run_eval.py                       # precision / recall / F1
+uv run guard scan file.pdf                           # CLI
+uv run guard demo                                    # Streamlit demo
+```
+
+## Work loop (every phase)
+
+1. Write the code and its tests.
+2. Run the tests and the eval; record the numbers in [progress.md](progress.md).
+3. Review and try it.
+4. Commit to git (ask first).
+5. Update [progress.md](progress.md), then move to the next phase.
+
+## Libraries
+
+| Area | Use | Avoid |
+| --- | --- | --- |
+| Config, results | pydantic, PyYAML | |
+| Models | transformers, onnxruntime (quantized, CPU) | PyTorch in the default install |
+| PDF | pypdf, pdfplumber | PyMuPDF (AGPL) |
+| OCR, QR | pytesseract (`eng+hin`), pyzbar | |
+| Test document generation | WeasyPrint (correct Devanagari shaping), qrcode, Pillow | reportlab for Hindi (breaks matras) |
+| Demo | Streamlit | |
+| Later | FastAPI, Redis | |
+
+## Test data
+
+- Synthetic only. No real person's documents.
+- ID-card images: marked SPECIMEN / SYNTHETIC, no government emblem, no UIDAI logo, no real card layout.
+- Aadhaar numbers pass the checksum but are never paired with names or addresses.
+- Every test document has a ground-truth file listing each PII value and its position.
+
+Planned test documents: loan application (English), KYC form (Hindi + English), bank statement (tables), Hinglish support chat, hidden-data PDF, scanned copies, ID-card-style image with QR, 150 to 200 page document, clean document with no PII.
+
+## Hardware settings
+
+Dev laptop: Apple M1, 8 cores (4 performance + 4 efficiency), 8 GB RAM.
+
+- Default `workers: 4`. Measured: 1 worker 3.97 s, 4 workers 1.08 s, 8 workers 0.88 s on a 32-task regex job.
+- Load the NER model in one process and send it batches. Copying it into 4 workers uses about 1.2 GB and can cause swapping.
+- GPU via the ONNX CoreML provider is optional.
