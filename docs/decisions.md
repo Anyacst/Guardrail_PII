@@ -4,6 +4,12 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | `chat()` re-masks the whole history, assistant turns included | Earlier replies were restored and contain real values; sending them raw would leak |
+| 2026-12-04 | A system note tells the LLM to keep placeholders exactly as written | Fewer changed placeholders; tolerant restore covers the rest |
+| 2026-12-04 | Anthropic default model `claude-opus-5-5` with the server-side refusal fallback on | Current default model; a policy decline is retried on a fallback model in the same call. Pass `fallbacks=None` to turn off |
+| 2026-12-04 | OpenAI adapter requires an explicit model name | No safe default to assume |
+| 2026-12-04 | No Gemini adapter yet; any function `(messages, system) -> str` works as an LLM | Its SDK was not verified; avoids guessing an API |
+| 2026-12-04 | Non-text content blocks (images, files) raise `TypeError` in Phase 3 | Unmasked files must never pass through; file support is Phase 6 |
 | 2026-12-04 | Known-value sweep: once a value is confirmed PII, every copy is masked, including unlabelled copies and copies in later messages of the same session | The second copy has no clue for detectors but is the same personal data; without this it leaks |
 | 2026-12-04 | One placeholder per value; repeats written differently restore in the first spelling | Consistent placeholders matter more to the LLM than preserving each spelling |
 | 2026-12-04 | Restore accepts changed placeholders (`PAN_1`, `pan 1`, `[PAN_1]`, `PAN-1`, `PAN1`) but never `PAN_12` or `SPAN_1` | LLMs rewrite placeholders; exact boundaries prevent wrong values |

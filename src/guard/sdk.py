@@ -37,6 +37,25 @@ class MaskResult:
         return self.text
 
 
+PLACEHOLDER_NOTE = (
+    "Some personal data in this conversation was replaced with placeholders such as "
+    "<PAN_1> or <PHONE_2>. When you refer to that data, write the placeholder exactly as it "
+    "appears, including the angle brackets. Do not guess, invent or ask for the real values."
+)
+
+
+@dataclass(slots=True)
+class ChatResult:
+    text: str  # final answer with real values restored
+    reply_masked: str  # what the LLM actually wrote (placeholders, no real values)
+    messages_masked: list[dict[str, Any]]  # what was sent to the LLM
+    receipt: Receipt
+    restore_misses: list[str] = field(default_factory=list)
+
+    def __str__(self) -> str:
+        return self.text
+
+
 class Guard:
     """Works with zero config: `Guard()`. Pass a dict, a GuardConfig or a path to guard.yaml."""
 
@@ -107,6 +126,46 @@ class Guard:
         if result.misses:
             self.events.emit("restore_miss", {"session": session, "placeholders": result.misses})
         return result
+
+    def chat(
+        self,
+        messages: list[dict[str, Any]],
+        llm: Any,
+        model: str | None = None,
+        *,
+        session: str = "default",
+        system: str | None = None,
+        **llm_kwargs: Any,
+    ) -> ChatResult:
+        """Mask every message, call the LLM, check and restore its reply.
+
+        `llm` is an Anthropic or OpenAI client, an `LLMAdapter`, or a function
+        `(messages, system) -> str`. Raises GuardBlocked before any call if policy blocks.
+        """
+        from guard.integrations import mask_content, mask_messages
+        from guard.llm.base import as_adapter
+
+        adapter = as_adapter(llm, model)
+        receipt = Receipt()
+        masked = mask_messages(self, messages, session, receipt)
+        user_system = mask_content(self, system, session, receipt) if system else ""
+        full_system = f"{user_system}\n\n{PLACEHOLDER_NOTE}".strip()
+
+        reply = adapter.complete(masked, full_system, **llm_kwargs)
+        restored = self.restore(reply, session)
+        return ChatResult(restored.text, reply, masked, receipt, restored.misses)
+
+    def wrap(self, client: Any, session: str = "default") -> Any:
+        """Guard an existing Anthropic or OpenAI client without changing the calling code."""
+        from guard.integrations import GuardedClient
+
+        return GuardedClient(self, client, session)
+
+    def guarded(self, session: str = "default"):
+        """Decorator using this guard: `@guard.guarded()`."""
+        from guard.integrations import guarded
+
+        return guarded(self, session)
 
 
 def _non_overlapping(entities: list[Entity]) -> list[Entity]:

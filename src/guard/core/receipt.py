@@ -23,6 +23,16 @@ class Receipt:
     def count(self, entity_type: str, action: Action) -> None:
         self.counts[f"{entity_type}:{action.value}"] += 1
 
+    def merge(self, other: Receipt) -> Receipt:
+        """Combine another request's receipt into this one (e.g. every message of a chat)."""
+        self.action = Action.strongest([self.action, other.action])
+        self.monitor = self.monitor or other.monitor
+        self.counts.update(other.counts)
+        self.rails_run += [r for r in other.rails_run if r not in self.rails_run]
+        self.block_reasons += other.block_reasons
+        self.errors += other.errors
+        return self
+
     def to_dict(self) -> dict[str, Any]:
         by_action: dict[str, dict[str, int]] = {}
         for key, n in sorted(self.counts.items()):

@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** Phase 2 done on branch `phase-2-mask-restore` (awaiting review and commit). Next: Phase 3 (SDK and LLM adapters).
+**Current:** Phase 3 done on branch `phase-3-sdk-llm` (awaiting review, live check and commit). Next: Phase 4 (evaluation).
 
 ## Phases
 
@@ -10,8 +10,8 @@ What is done and what is being worked on. Update at the end of every phase.
 | --- | --- | --- | --- | --- |
 | 0 | Setup and core interfaces | pytest passes; `Guard()` runs with zero config | Done (commit e9b12cb) | 32 tests pass; no eval yet |
 | 1 | ID detection with validators | All IDs caught in English, Hinglish and Hindi test sentences; known negatives not flagged | Done (commit 7213ffc) | 87 tests pass; 100 pages with 10,000 entities in 0.30 s |
-| 2 | Mask, vault, restore | Mask then restore returns the original exactly; changed placeholders still restored | Done | 141 tests pass; round trip exact on 25 random mixes; mask 100 pages 0.35 s |
-| 3 | SDK and LLM adapters | Real LLM call works end to end with a Hinglish prompt | Not started | |
+| 2 | Mask, vault, restore | Mask then restore returns the original exactly; changed placeholders still restored | Done (commit 0e58040) | 141 tests pass; round trip exact on 25 random mixes; mask 100 pages 0.35 s |
+| 3 | SDK and LLM adapters | Real LLM call works end to end with a Hinglish prompt | Done, live check pending | 159 tests pass (fake LLMs, real SDK objects) |
 | 4 | Evaluation | Results table generated, with Presidio baseline | Not started | |
 | 5 | Names and addresses (NER) | Measured recall gain in the eval | Not started | |
 | 6 | Files and long-context flow | `chat_with_document("x.pdf")` works on all test documents | Not started | |
@@ -53,11 +53,14 @@ What is done and what is being worked on. Update at the end of every phase.
 - [x] Speed: 100 pages mask in 0.35 s, 2,000 placeholders restore in under 0.01 s
 
 ### Phase 3: SDK and LLM adapters
-- [ ] Adapter interface; Anthropic, OpenAI and Gemini adapters as optional extras
-- [ ] `guard.chat(messages, llm, model)`: mask every user message, add a system note to keep placeholders unchanged, restore reply
-- [ ] `guard.wrap(client)` for existing code; `@guarded` decorator
-- [ ] CLI skeleton: `guard mask file.txt`
-- [ ] Tests with a fake LLM; one manual real-call script (needs an API key)
+- [x] Adapter interface; Anthropic and OpenAI adapters as optional extras; any function `(messages, system) -> str` also works
+- [ ] Gemini adapter (deferred: its SDK was not verified; a function adapter covers it meanwhile)
+- [x] `guard.chat(messages, llm, model)`: masks every message (assistant history too) and the system prompt, adds a note to keep placeholders unchanged, restores the reply
+- [x] Anthropic: default model `claude-opus-5-5`, server-side refusal fallback on by default, thinking blocks skipped, refusal raises `LLMRefusal`
+- [x] `guard.wrap(client)` for existing Anthropic / OpenAI code; `@guard.guarded()` and `@guarded()` decorators
+- [x] CLI: `guard scan FILE`, `guard mask FILE [-o OUT]` (`-` = stdin)
+- [x] Tests with fake LLMs and real SDK objects (no network)
+- [ ] Manual real-call check: `scripts/live_chat.py` written; not run yet (needs credentials, makes one billed call)
 
 ### Phase 4: Evaluation
 - [ ] Dataset format: JSONL with text, language and gold spans
@@ -106,7 +109,8 @@ What is done and what is being worked on. Update at the end of every phase.
 - 2026-12-03: Phases broken down into tasks.
 - 2026-12-03: Phase 0 built: core interfaces, pipeline (fail closed, monitor mode), config, events, receipt, MemoryVault, `Guard()`; 32 tests, ruff clean. Committed to `main` (e9b12cb).
 - 2026-12-04: Phase 1 built: validators (Verhoeff, Luhn, PAN, GSTIN, IFSC), 11 detectors with English/Hinglish/Devanagari context words, Devanagari digit support, overlap resolution, `PiiRail` on by default; 87 tests. Committed and merged to `main` (7213ffc).
-- 2026-12-04: Phase 2 built: `guard.mask()` / `guard.restore()`, typed consistent placeholders, value normalisation, known-value sweep, tolerant restore with miss reporting, `GuardBlocked`; 141 tests.
+- 2026-12-04: Phase 2 built: `guard.mask()` / `guard.restore()`, typed consistent placeholders, value normalisation, known-value sweep, tolerant restore with miss reporting, `GuardBlocked`; 141 tests. Committed and merged to `main` (0e58040).
+- 2026-12-04: Phase 3 built: `guard.chat()`, Anthropic and OpenAI adapters, `wrap()`, `@guarded`, CLI; 159 tests. Live API check pending.
 
 ## Open questions
 

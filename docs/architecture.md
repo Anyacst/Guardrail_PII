@@ -105,7 +105,7 @@ reply = guard.chat(messages=[...], llm=Anthropic(), model="claude-sonnet-5-5")
 reply.text, reply.receipt
 
 client = Guard().wrap(OpenAI())  # existing code unchanged
-safe = guard.mask(text, session="u42")       # MaskResult: .text, .receipt, .placeholders
+safe = guard.mask(text, session="u42")  # MaskResult: .text, .receipt, .placeholders
 final = guard.restore(answer, session="u42")  # RestoreResult: .text, .restored, .misses
 guard.chat_with_document("loan.pdf", question="...", llm=..., model=...)
 guard.on("mask", fn)

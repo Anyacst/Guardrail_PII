@@ -9,10 +9,19 @@ dependencies = [
     "pyyaml>=6.0",
 ]
 
+[project.optional-dependencies]
+anthropic = ["anthropic>=1.0"]
+openai = ["openai>=1.0"]
+
+[project.scripts]
+guard = "guard.cli:main"
+
 [dependency-groups]
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",
+    "anthropic>=1.0",
+    "openai>=1.0",
 ]
 
 [build-system]

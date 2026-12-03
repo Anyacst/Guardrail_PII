@@ -1,0 +1,51 @@
+"""Command line: `guard scan FILE` and `guard mask FILE` (use `-` for stdin)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from guard.core.errors import GuardBlocked
+from guard.sdk import Guard
+
+
+def _read(path: str) -> str:
+    return sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="guard", description="India-first PII guardrail")
+    parser.add_argument("--config", help="path to guard.yaml")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    scan = sub.add_parser("scan", help="report personal data found (counts only)")
+    scan.add_argument("file", help="text file, or - for stdin")
+
+    mask = sub.add_parser("mask", help="print the text with personal data masked")
+    mask.add_argument("file", help="text file, or - for stdin")
+    mask.add_argument("-o", "--output", help="write to this file instead of stdout")
+
+    args = parser.parse_args(argv)
+    guard = Guard(args.config)
+    text = _read(args.file)
+
+    if args.command == "scan":
+        print(json.dumps(guard.scan(text).receipt.to_dict(), indent=2))
+        return 0
+
+    try:
+        masked = guard.mask(text).text
+    except GuardBlocked as exc:
+        print(f"guard: {exc}", file=sys.stderr)
+        return 2
+    if args.output:
+        Path(args.output).write_text(masked, encoding="utf-8")
+    else:
+        sys.stdout.write(masked)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
