@@ -20,6 +20,7 @@ from guard.demo.demo_ai import DemoAI
 ROOT = Path.cwd()
 LOCAL_MODEL = ROOT / "models" / "chitragupta-pii-indic"
 LOCAL_TESSDATA = ROOT / "models" / "tessdata"
+LOCAL_INJECTION = ROOT / "models" / "llm-firewall-xlmr"
 
 EXAMPLE = (
     "Mera naam Priya Sharma hai, Aadhaar 4918 2736 4507, PAN ABCPE1234F, UPI priya@okhdfc. "
@@ -82,10 +83,12 @@ def get_guard(mode: str, output_leak: str, monitor: bool) -> Guard:
     cfg: dict = {"mode": mode, "output_leak": output_leak, "monitor": monitor}
     if LOCAL_TESSDATA.exists():
         cfg["tessdata_dir"] = str(LOCAL_TESSDATA)
-    if mode == "standard" and (LOCAL_MODEL / "model.safetensors").exists():
+    if mode in ("standard", "full") and (LOCAL_MODEL / "model.safetensors").exists():
         cfg["ner_model"] = str(LOCAL_MODEL)
+    if mode == "full" and (LOCAL_INJECTION / "model.safetensors").exists():
+        cfg["injection_model"] = str(LOCAL_INJECTION)
     g = Guard(cfg)
-    if mode == "standard":
+    if mode in ("standard", "full"):
         g.scan("warm up")  # load the model now, not on the first message
     return g
 
@@ -128,11 +131,12 @@ def main() -> None:
             names_ok = False
         mode = st.radio(
             "Detection",
-            ["lite", "standard"],
+            ["lite", "standard", "full"],
             index=1 if names_ok else 0,
             format_func=lambda m: {
                 "lite": "lite: ID rules only",
                 "standard": "standard: + names & addresses model",
+                "full": "full: + prompt-injection check",
             }[m],
         )
         provider = st.selectbox("AI", ["Demo AI (offline, no key)", "Anthropic (Claude)", "OpenAI"])

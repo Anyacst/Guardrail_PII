@@ -4,6 +4,12 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | Injection: rule hit blocks, model hit alone only warns | guard's masking already keeps real data from the AI, so injection is a second line of defence; the model wrongly flags look-alike safe messages at ~1.0 confidence |
+| 2026-12-04 | Injection found inside an uploaded document warns, not blocks | Real files can contain such text without the user meaning harm |
+| 2026-12-04 | Classifier runs on the original text; rules run on normalised text | Normalising IDs made the model see attacks in ordinary messages |
+| 2026-12-04 | Normalisation never changes words with a run of 3+ digits | Keeps IDs and numbers intact (PAN, phone) |
+| 2026-12-04 | Classifier `raj625/llm-firewall-xlmr` used as-is, not modified or redistributed | Its licence is CC BY-SA 3.0 (from its training data); share-alike applies to adapted versions |
+| 2026-12-04 | Own injection test set, written before the rules | The Nature paper's dataset was not reachable; rule numbers are still optimistic (same author) |
 | 2026-12-04 | Demo ships an offline Demo AI | The presentation must work without an API key or internet; real Claude/OpenAI selectable when available |
 | 2026-12-04 | Demo tested with Streamlit's AppTest, not browser screenshots | Headless Chrome captures only Streamlit's loading skeleton; AppTest drives the real script |
 | 2026-12-04 | `guard explain` prints detected values | Developer tool for one's own machine; documented as local use |

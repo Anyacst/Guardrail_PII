@@ -19,13 +19,14 @@ College major project. Status, results and design: see [docs/](docs/).
 - **Checks replies**: a real ID the LLM writes on its own becomes `[PHONE removed]`.
 - **Files**: PDFs and images, including hidden parts (metadata, white text, text under black boxes, old saved versions, EXIF, QR codes). Only what a reader sees is sent. ID-card images are blocked.
 - **Privacy receipt**: what was hidden, found and removed, as counts, never values.
+- **Prompt injection** (`full` mode): known attack phrasings in English, Hinglish and Devanagari are blocked, even when disguised (`1gn0re`, `i g n o r e`); a classifier adds warnings.
 - Runs locally. Fails closed: if a check crashes, the request is blocked.
 
 ## Install
 
 ```bash
 uv sync                      # core: ID rules (lite mode)
-uv sync --extra standard     # + names and addresses model (2.2 GB download on first use)
+uv sync --extra standard     # + names/addresses model (2.2 GB), also needed for "full" mode (+1.1 GB)
 uv sync --extra anthropic    # or --extra openai: LLM clients
 uv sync --extra demo         # Streamlit demo
 ```
@@ -38,17 +39,19 @@ OCR for scanned files needs Tesseract (`brew install tesseract`) and, for Hindi,
 from guard import Guard
 import anthropic
 
-guard = Guard()                                   # lite: ID rules, no download
+guard = Guard()  # lite: ID rules, no download
 # guard = Guard({"mode": "standard"})             # + names and addresses
 
 reply = guard.chat(
     [{"role": "user", "content": "Mera PAN ABCPE1234F hai, refund nahi aaya. Complaint likh do."}],
     llm=anthropic.Anthropic(),
 )
-print(reply.text)                 # answer with real values
-print(reply.receipt.to_text())    # privacy receipt
+print(reply.text)  # answer with real values
+print(reply.receipt.to_text())  # privacy receipt
 
-answer = guard.chat_with_document("loan.pdf", "Summarise the loan history", llm=anthropic.Anthropic())
+answer = guard.chat_with_document(
+    "loan.pdf", "Summarise the loan history", llm=anthropic.Anthropic()
+)
 ```
 
 Other ways in: `guard.mask()` / `guard.restore()` around your own LLM call, `guard.wrap(client)` for existing Anthropic or OpenAI code, the `@guarded()` decorator, or any function `(messages, system) -> str` as the LLM.

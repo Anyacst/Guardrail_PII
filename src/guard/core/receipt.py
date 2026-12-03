@@ -48,6 +48,7 @@ class Receipt:
     rails_run: list[str] = field(default_factory=list)
     block_reasons: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)  # "rail_name:ExceptionType"
+    warnings: list[str] = field(default_factory=list)  # e.g. possible prompt injection
     document: dict[str, Any] = field(default_factory=dict)  # file findings, counts only
     output: dict[str, Any] = field(default_factory=dict)  # reply check, counts only
 
@@ -62,6 +63,7 @@ class Receipt:
         self.rails_run += [r for r in other.rails_run if r not in self.rails_run]
         self.block_reasons += other.block_reasons
         self.errors += other.errors
+        self.warnings += [w for w in other.warnings if w not in self.warnings]
         self.document = self.document or dict(other.document)
         self.output = self.output or dict(other.output)
         return self
@@ -115,6 +117,8 @@ class Receipt:
                     else ""
                 )
             )
+        for w in self.warnings:
+            lines.append(f"Warning: {w}")
         if self.errors:
             lines.append(f"Checks that failed (request blocked to be safe): {len(self.errors)}")
         return "\n".join(lines)
@@ -132,6 +136,7 @@ class Receipt:
             "rails_run": list(self.rails_run),
             "block_reasons": list(self.block_reasons),
             "errors": list(self.errors),
+            "warnings": list(self.warnings),
             **({"document": dict(self.document)} if self.document else {}),
             **({"output": dict(self.output)} if self.output else {}),
         }

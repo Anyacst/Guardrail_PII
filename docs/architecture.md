@@ -74,7 +74,7 @@ Every check is a `Rail` that returns a `RailResult` with an action: `mask`, `blo
 | --- | --- | --- |
 | PII | input | yes |
 | Output leak | output | yes |
-| Prompt injection | input | optional, after the core |
+| Prompt injection | input | `full` mode: rules (block) + classifier (warn); in documents: warn |
 | Toxicity | input and output | deferred |
 | Topic policy | input | deferred |
 

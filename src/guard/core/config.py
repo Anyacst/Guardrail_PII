@@ -49,6 +49,11 @@ class GuardConfig(BaseModel):
     # Names and addresses model, used in "standard" and "full" modes.
     ner_model: str = "LatentAILabs/chitragupta-pii-indic"
     ner_min_score: float = Field(default=0.6, ge=0, le=1)
+    # Prompt injection ("full" mode). Rule hits block; a model hit alone warns by default.
+    injection_model: str = "raj625/llm-firewall-xlmr"
+    injection_threshold: float = Field(default=0.5, ge=0, le=1)
+    injection_model_only: Action = Action.WARN
+    injection_in_documents: Action = Action.WARN
     # OCR for scanned pages and images. Missing language packs are skipped, not fatal.
     # Real IDs the LLM writes on its own (it only ever saw placeholders): mask, block or allow.
     output_leak: Action = Action.MASK

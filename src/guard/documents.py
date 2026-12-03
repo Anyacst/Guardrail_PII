@@ -95,7 +95,8 @@ def prepare_document(
     ocr = OcrConfig(languages=cfg.ocr_languages, tessdata_dir=cfg.tessdata_dir)
     doc = extract_bytes(data, name, ocr, cfg.workers, progress)
 
-    masked = guard.mask(doc.llm_text(), session)  # raises GuardBlocked if policy blocks
+    # raises GuardBlocked if policy blocks; an injection inside the file only warns
+    masked = guard.mask(doc.llm_text(), session, source="document")
     receipt = copy.deepcopy(masked.receipt)
     # PII in hidden parts is not sent, but counted so the receipt shows what the file held.
     hidden = guard.scan(doc.hidden_text(), session) if doc.hidden_text() else None

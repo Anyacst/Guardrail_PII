@@ -63,6 +63,9 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/fixtures/*" = ["E501"]  # HTML templates for fixture images
+"src/guard/detect/injection.py" = ["E501"]  # long regex alternations read better unsplit
+"eval/injection.py" = ["E501"]  # test sentences
+"eval/run_injection.py" = ["E501"]
 
 [tool.uv.sources]
 en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }

@@ -33,6 +33,16 @@ def default_rails(config: GuardConfig) -> list[Rail]:
                 f"mode {config.mode!r} needs the names model: pip install 'guard-pii[standard]'"
             )
         rails.append(NerRail(model=config.ner_model, min_score=config.ner_min_score))
+    if config.mode == "full":
+        from guard.detect.injection import InjectionRail
+
+        injection = InjectionRail(
+            model=config.injection_model,
+            threshold=config.injection_threshold,
+            model_only=config.injection_model_only,
+            in_documents=config.injection_in_documents,
+        )
+        rails.insert(0, injection)  # first: an attack is stopped before other checks run
     return rails
 
 
@@ -94,17 +104,20 @@ class Guard:
     def register(self, rail: Rail) -> None:
         self.pipeline.register(rail)
 
-    def scan(self, text: str, session: str = "default") -> PipelineResult:
-        """Run the input rails and report findings. Does not change the text."""
-        return self.pipeline.run(text, Context(session_id=session, side="input"))
+    def scan(self, text: str, session: str = "default", source: str = "message") -> PipelineResult:
+        """Run the input rails and report findings. Does not change the text.
 
-    def mask(self, text: str, session: str = "default") -> MaskResult:
+        `source` is "message" or "document" (an attack inside a document only warns)."""
+        ctx = Context(session_id=session, side="input", metadata={"source": source})
+        return self.pipeline.run(text, ctx)
+
+    def mask(self, text: str, session: str = "default", source: str = "message") -> MaskResult:
         """Replace personal data with placeholders and remember the real values.
 
         Raises GuardBlocked if policy blocks the text. In monitor mode the text is returned
         unchanged and the receipt shows what would have happened.
         """
-        result = self.scan(text, session)
+        result = self.scan(text, session, source)
         if result.blocked:
             raise GuardBlocked(result.receipt)
         if self.config.monitor:

@@ -25,7 +25,7 @@ Build follows the phase table in `docs/progress.md`. Do not skip ahead: each pha
 - Tests: `uv run pytest`; a single test: `uv run pytest tests/test_masking.py::test_restore_exact`. Tests need no network; OCR tests skip without `tesseract`.
 - Lint / format: `uv run ruff check .` and `uv run ruff format .`
 - Eval: `uv run python eval/run_eval.py`; with the model and baseline: `uv run --group eval --extra standard python eval/run_eval.py --mode lite standard --baseline presidio`
-- Local, git-ignored assets: names model in `models/chitragupta-pii-indic/`, OCR packs (eng, hin) in `models/tessdata/`. Pass them via config (`ner_model`, `tessdata_dir`).
+- Local, git-ignored assets: names model in `models/chitragupta-pii-indic/`, injection classifier in `models/llm-firewall-xlmr/`, OCR packs (eng, hin) in `models/tessdata/`. Pass them via config (`ner_model`, `injection_model`, `tessdata_dir`).
 - Demo: `uv run guard demo` (Streamlit; `GUARD_DEMO_MODE=lite` skips the model). CLI: `guard scan|mask|explain`.
 
 ## Architecture (the big picture)
@@ -43,7 +43,8 @@ Core flow: **extract → detect → mask (vault) → LLM → output leak check �
 
 ## Constraints
 
-- v1 scope is the PII flow only. Toxicity, topic rail, gateway, RAG and streaming are deferred. The injection rail is optional, after the core.
+- v1 scope is the PII flow plus the injection rail (`full` mode). Toxicity, topic rail, gateway, RAG and streaming are deferred.
+- Injection: rule hits block, model-only hits warn, hits inside documents warn. The classifier must see original text, never normalised or masked text (both cause false alarms).
 - Receipts and logs hold counts only, never raw PII values.
 - Test data must be synthetic. ID-card images are marked SPECIMEN, with no government emblems or real layouts.
 - PDF libraries: `pypdf` and `pdfplumber`. Avoid PyMuPDF (AGPL). Devanagari test images are rendered with Chrome (`tests/fixtures/make_fixtures.py`); reportlab and this Pillow build cannot shape Devanagari.

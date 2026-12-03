@@ -83,9 +83,13 @@ class Pipeline:
                 break
 
             results.append(result)
-            rail_action = Action.BLOCK if result.action is Action.BLOCK else Action.ALLOW
+            rail_action = (
+                result.action if result.action in (Action.BLOCK, Action.WARN) else Action.ALLOW
+            )
             if rail_action is Action.BLOCK:
                 receipt.block_reasons.append(result.reason or f"blocked by {rail.name!r}")
+            elif rail_action is Action.WARN:
+                receipt.warnings.append(result.reason or f"warning from {rail.name!r}")
 
             for ent in result.entities:
                 act = policy(ent) if policy else self.config.action_for(ent.type, ent.value)

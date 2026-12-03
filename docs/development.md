@@ -15,7 +15,7 @@ How to set up, run and develop guard. Setup, test and lint commands work now. `e
 ## Setup
 
 ```bash
-cd /Users/neerajkahal/Documents/majorProjectr
+# run from the repository root
 uv python install 3.12
 uv sync --all-extras          # everything (what the tests expect)
 uv sync                       # core only (lite mode)
@@ -29,6 +29,8 @@ for f in config.json tokenizer.json tokenizer_config.json model.safetensors; do
   curl -L -C - -o $f https://huggingface.co/LatentAILabs/chitragupta-pii-indic/resolve/main/$f
 done; cd -
 # then: Guard({"mode": "standard", "ner_model": "models/chitragupta-pii-indic"})
+# Injection classifier (1.1 GB, "full" mode): same steps with raj625/llm-firewall-xlmr
+# (files: config.json tokenizer.json tokenizer_config.json model.safetensors) into models/llm-firewall-xlmr
 
 # OCR language packs, kept in the project (git-ignored), not in Homebrew's folder
 mkdir -p models/tessdata
@@ -52,6 +54,7 @@ uv run python eval/generate.py                       # rebuild synthetic set (45
 uv run python eval/handwritten.py                    # rebuild hand-written set (50)
 uv run python eval/run_eval.py                       # score guard (lite)
 uv run --group eval --extra standard python eval/run_eval.py --mode lite standard --baseline presidio
+uv run python eval/injection.py && uv run --extra standard python eval/run_injection.py   # injection
 uv run guard scan notes.txt                          # CLI: counts of PII found
 uv run guard mask notes.txt -o clean.txt             # CLI: masked copy (- = stdin)
 uv run python scripts/live_chat.py                   # one real, billed Anthropic call
