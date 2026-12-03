@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** Phase 9 done on branch `phase-9-injection` (awaiting review and commit). All planned phases built; next: wrap-up (independent test sets, DOCX, report).
+**Current:** all 9 phases on `main` (Phase 9: commit 7b45fe3). Wrap-up: DOCX support built on branch `wrapup-docx` (awaiting review and commit); next: independent test sets, report summary.
 
 ## Phases
 
@@ -14,7 +14,7 @@ What is done and what is being worked on. Update at the end of every phase.
 | 3 | SDK and LLM adapters | Real LLM call works end to end with a Hinglish prompt | Done (commit ce3f061), live check pending | 159 tests pass (fake LLMs, real SDK objects) |
 | 4 | Evaluation | Results table generated, with Presidio baseline | Done (commit 4e3ca9f) | guard F1 93.2% / 91.3%, Presidio 48.8% / 43.5% (synthetic / handwritten); 166 tests |
 | 5 | Names and addresses (NER) | Measured recall gain in the eval | Done (commit ecc82a7) | standard F1 99.5% / 99.0%, leak 1.0% / 0%; 190 tests |
-| 6 | Files and long-context flow | `chat_with_document("x.pdf")` works on all test documents | Done, commit 823a002 (DOCX pending) | 11 hidden-content kinds found; 110 pages: lite 8.3 s, standard 54 s; 217 tests |
+| 6 | Files and long-context flow | `chat_with_document("x.pdf")` works on all test documents | Done, commit 823a002; DOCX added in wrap-up | 11 hidden-content kinds found; 110 pages: lite 8.3 s, standard 54 s; 217 tests |
 | 7 | Output leak check and receipt | Reply PII caught; receipt shown | Done (commit ac7371c) | new IDs in replies removed; readable receipt; 231 tests |
 | 8 | Demo and CLI | Demo ready for presentation | Done (commit 8e1893c) | offline demo AI; AppTest checks; 236 tests |
 | 9 | Injection rail (optional) | Hinglish attacks blocked | Done | model 35/45, rules 45/45 (optimistic); 0 safe blocked; 262 tests |
@@ -119,7 +119,7 @@ What is done and what is being worked on. Update at the end of every phase.
 - [x] `guard.prepare_document()` (cached per session + file hash, refreshed if the vault expired), `guard.submit_document()` (background, progress callback), `guard.chat_with_document()` (whole masked document, page-tagged; Anthropic prompt caching on the document block)
 - [x] Receipt `document` section: pages, hidden content found, PII inside hidden parts (counts only)
 - [x] CLI: `guard scan` / `guard mask` accept PDFs and images
-- [ ] DOCX support: not built yet (port from the earlier repo later)
+- [x] DOCX support (`extract/docx.py`, wrap-up): body, tables, headers, footers, footnotes, comments sent; metadata, hidden-formatted text, tracked deletions and images (ID card / QR / EXIF) found and not sent; zip-bomb guard
 - [ ] Document-level eval with ground truth per file: only unit tests so far
 
 **Measured (M1, 8 GB)**
@@ -178,7 +178,8 @@ What is done and what is being worked on. Update at the end of every phase.
 - 2026-12-04: Phase 6 built: PDF/image extraction incl. 11 kinds of hidden content, OCR eng+hin, QR, EXIF, ID-card blocking, chat_with_document with prompt caching, background preparation; 217 tests. Committed and merged to `main` (823a002).
 - 2026-12-04: Phase 7 built: output leak check on replies, `check_reply()`, receipt `output` section, readable `to_text()` receipt; 231 tests. Committed and merged to `main` (ac7371c).
 - 2026-12-04: Phase 8 built: Streamlit demo with offline demo AI, CLI explain/demo, README; 236 tests. Committed and merged to `main` (8e1893c).
-- 2026-12-04: Phase 9 built: injection rail (rules + classifier), warnings in receipts, `full` mode; 262 tests.
+- 2026-12-04: Phase 9 built: injection rail (rules + classifier), warnings in receipts, `full` mode; 262 tests. Committed and merged to `main` (7b45fe3).
+- 2026-12-04: Wrap-up: DOCX support (visible vs hidden content incl. tracked deletions), DOCX-aware receipt wording; 267 tests.
 
 ## Open questions
 

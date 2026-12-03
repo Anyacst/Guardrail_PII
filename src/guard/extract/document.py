@@ -49,7 +49,7 @@ class Document:
                 continue
             where = f"Page {s.page}" if s.page else s.kind.capitalize()
             head = {
-                "page": f"[{where}]",
+                "page": f"[Page {s.page}]" if s.page else f"[{s.label or 'Document text'}]",
                 "ocr": f"[{where}, scanned]",
                 "form": f"[Form field {s.label}]" if s.label else "[Form field]",
                 "annotation": f"[Comment, page {s.page}]" if s.page else "[Comment]",

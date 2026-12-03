@@ -213,7 +213,8 @@ def main() -> None:
 
     with doc_tab:
         up = st.file_uploader(
-            "PDF, image or text file", type=["pdf", "png", "jpg", "jpeg", "txt", "md"]
+            "PDF, Word (DOCX), image or text file",
+            type=["pdf", "docx", "png", "jpg", "jpeg", "txt", "md"],
         )
         if up is not None:
             bar = st.progress(0.0, text="Reading the file...")

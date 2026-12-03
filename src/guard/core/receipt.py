@@ -26,9 +26,9 @@ NAMES = {
 }
 DOC_PARTS = {
     "metadata": "file metadata (author, title)",
-    "hidden_text": "hidden text (white, tiny or off-page)",
+    "hidden_text": "hidden text (white, tiny, off-page or formatted as hidden)",
     "covered_text": "text under black boxes",
-    "old_version": "older saved versions",
+    "old_version": "older versions or tracked deletions",
     "exif": "photo details (EXIF, GPS)",
     "qr": "QR codes",
     "blocked_image": "ID card images (blocked)",
@@ -92,10 +92,9 @@ class Receipt:
         doc = self.document
         if doc:
             not_sent = [f"{doc[k]} {label}" for k, label in DOC_PARTS.items() if doc.get(k)]
-            lines.append(
-                f"File: {doc.get('pages', 0)} page(s)"
-                + (f"; {doc['ocr']} read by OCR" if doc.get("ocr") else "")
-            )
+            pages = f"{doc['pages']} page(s)" if doc.get("pages") else "read"
+            ocr_part = f"; {doc['ocr']} read by OCR" if doc.get("ocr") else ""
+            lines.append(f"File: {pages}{ocr_part}")
             if not_sent:
                 lines.append("Found in the file but not sent: " + "; ".join(not_sent))
             if doc.get("hidden_pii"):

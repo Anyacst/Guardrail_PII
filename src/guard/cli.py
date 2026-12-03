@@ -1,4 +1,4 @@
-"""Command line: `guard scan FILE` and `guard mask FILE` (text, PDF or image; `-` = stdin)."""
+"""Command line: `guard scan FILE` and `guard mask FILE` (text, PDF, DOCX or image; `-` = stdin)."""
 
 from __future__ import annotations
 

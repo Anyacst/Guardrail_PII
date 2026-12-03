@@ -48,7 +48,7 @@ answer.text, answer.receipt.to_dict()["document"]
 | `core/` | `Rail` interface and `RailResult`, pipeline (runs rails from config, fails closed, monitor mode), YAML config with zero-config defaults, events, receipt |
 | `detect/` | Regex patterns, validators (Verhoeff, Luhn, PAN/GSTIN shape), NER model wrapper |
 | `masking/` | Placeholder generator, `Vault` interface (`MemoryVault` now, `RedisVault` later), restore |
-| `extract/` | PDF, image, OCR, QR, EXIF, chunker |
+| `extract/` | PDF, DOCX, image, OCR, QR, EXIF |
 | `llm/` | Adapters for OpenAI, Anthropic, Gemini |
 | `sdk.py` | `Guard().chat()`, `chat_with_document()`, `wrap()`, `mask()`, `restore()` |
 | `cli.py` | `guard scan`, `guard mask`, `guard demo` |

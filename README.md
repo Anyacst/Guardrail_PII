@@ -17,7 +17,7 @@ College major project. Status, results and design: see [docs/](docs/).
 - **Masks** with typed placeholders, the same value always gets the same placeholder; every copy of a found value is hidden.
 - **Restores** the real values in the reply, even when the LLM changes `<PAN_1>` to `PAN_1` or `pan 1`.
 - **Checks replies**: a real ID the LLM writes on its own becomes `[PHONE removed]`.
-- **Files**: PDFs and images, including hidden parts (metadata, white text, text under black boxes, old saved versions, EXIF, QR codes). Only what a reader sees is sent. ID-card images are blocked.
+- **Files**: PDFs, Word (DOCX) and images, including hidden parts (metadata, white or hidden text, text under black boxes, old saved versions and tracked deletions, EXIF, QR codes). Only what a reader sees is sent. ID-card images are blocked.
 - **Privacy receipt**: what was hidden, found and removed, as counts, never values.
 - **Prompt injection** (`full` mode): known attack phrasings in English, Hinglish and Devanagari are blocked, even when disguised (`1gn0re`, `i g n o r e`); a classifier adds warnings.
 - Runs locally. Fails closed: if a check crashes, the request is blocked.
@@ -59,7 +59,7 @@ Other ways in: `guard.mask()` / `guard.restore()` around your own LLM call, `gua
 ## Command line
 
 ```bash
-guard scan notes.txt --text        # privacy receipt for a file (txt, pdf, image)
+guard scan notes.txt --text        # privacy receipt for a file (txt, pdf, docx, image)
 guard mask loan.pdf -o clean.txt   # masked copy, safe to paste into any AI tool
 guard explain "PAN ABCPE1234F"     # what was detected and why (shows values: local use)
 guard demo                         # Streamlit demo, works offline with a built-in demo AI

@@ -6,6 +6,7 @@ import hashlib
 from pathlib import Path
 
 from guard.extract.document import Document
+from guard.extract.docx import extract_docx, is_docx
 from guard.extract.image import OcrConfig, analyze_image, open_image
 from guard.extract.pdf import Progress, extract_pdf
 
@@ -20,12 +21,14 @@ class UnsupportedFile(ValueError):
 def _kind(data: bytes, name: str) -> str:
     if data[:5] == b"%PDF-":
         return "pdf"
+    if is_docx(data):
+        return "docx"
     suffix = Path(name).suffix.lower()
     if suffix in IMAGE_TYPES or data[:8] == b"\x89PNG\r\n\x1a\n" or data[:3] == b"\xff\xd8\xff":
         return "image"
     if suffix in TEXT_TYPES:
         return "text"
-    raise UnsupportedFile(f"{name}: unsupported file type (PDF, images and text files only)")
+    raise UnsupportedFile(f"{name}: unsupported file type (PDF, DOCX, images and text files only)")
 
 
 def extract_bytes(
@@ -41,6 +44,11 @@ def extract_bytes(
     kind = _kind(data, name)
     if kind == "pdf":
         return extract_pdf(data, name, sha, ocr, workers, progress, depth)
+    if kind == "docx":
+        doc = extract_docx(data, name, sha, ocr, workers)
+        if progress:
+            progress("read", 1, 1)
+        return doc
     doc = Document(name=name, sha256=sha, pages=1)
     if kind == "text":
         doc.add("page", data.decode("utf-8", errors="replace"), 1)

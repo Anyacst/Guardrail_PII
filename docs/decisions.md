@@ -4,6 +4,10 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | DOCX read straight from its XML (zipfile + ElementTree); python-docx only builds test files | No new runtime dependency; full control over hidden runs and tracked changes |
+| 2026-12-04 | DOCX comments, headers, footers and footnotes are sent (masked); tracked deletions and hidden-formatted text are not | Same rule as PDFs: send what a reader sees. Deleted text is still stored in the file but was meant to be removed |
+| 2026-12-04 | DOCX parts larger than 50 MB uncompressed are refused | Guards against zip bombs |
+| 2026-12-04 | Earlier repo's DOCX code not ported | It rewrote DOCX files; guard only extracts text, which needs different code |
 | 2026-12-04 | Injection: rule hit blocks, model hit alone only warns | guard's masking already keeps real data from the AI, so injection is a second line of defence; the model wrongly flags look-alike safe messages at ~1.0 confidence |
 | 2026-12-04 | Injection found inside an uploaded document warns, not blocks | Real files can contain such text without the user meaning harm |
 | 2026-12-04 | Classifier runs on the original text; rules run on normalised text | Normalising IDs made the model see attacks in ordinary messages |
