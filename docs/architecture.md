@@ -32,6 +32,14 @@ If any rail returns `block`, the pipeline stops and returns a safe message. If a
 
 The original file is never forwarded. Upload runs as a background job because OCR is slow; later questions reuse the cached masked text.
 
+Only what a reader sees is sent: page text, OCR of scanned pages, filled form fields, comments and attachments. Metadata, white or tiny text, text under black boxes, older saved versions, EXIF and QR payloads are scanned and counted in the receipt's `document` section, never sent. ID-card images are replaced by a "removed" note.
+
+```python
+prepared = guard.prepare_document("loan.pdf", session="u42")      # or submit_document(...) in the background
+answer = guard.chat_with_document(prepared, "Summarise the loan history", llm=Anthropic())
+answer.text, answer.receipt.to_dict()["document"]
+```
+
 ## Components
 
 | Component | Job |

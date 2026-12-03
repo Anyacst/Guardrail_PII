@@ -1,4 +1,4 @@
-"""Command line: `guard scan FILE` and `guard mask FILE` (use `-` for stdin)."""
+"""Command line: `guard scan FILE` and `guard mask FILE` (text, PDF or image; `-` = stdin)."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from guard.core.errors import GuardBlocked
+from guard.extract.loader import TEXT_TYPES
 from guard.sdk import Guard
 
 
@@ -29,17 +30,26 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     guard = Guard(args.config)
-    text = _read(args.file)
-
-    if args.command == "scan":
-        print(json.dumps(guard.scan(text).receipt.to_dict(), indent=2))
-        return 0
+    is_file_doc = args.file != "-" and Path(args.file).suffix.lower() not in TEXT_TYPES
 
     try:
-        masked = guard.mask(text).text
+        if is_file_doc:  # PDF or image: extract (incl. hidden parts), then mask
+            prepared = guard.prepare_document(args.file)
+            receipt, masked = prepared.receipt, prepared.masked_text
+        else:
+            text = _read(args.file)
+            if args.command == "scan":
+                print(json.dumps(guard.scan(text).receipt.to_dict(), indent=2))
+                return 0
+            m = guard.mask(text)
+            receipt, masked = m.receipt, m.text
     except GuardBlocked as exc:
         print(f"guard: {exc}", file=sys.stderr)
         return 2
+
+    if args.command == "scan":
+        print(json.dumps(receipt.to_dict(), indent=2))
+        return 0
     if args.output:
         Path(args.output).write_text(masked, encoding="utf-8")
     else:

@@ -80,6 +80,10 @@ class Guard:
         self.events = EventBus()
         self.vault = vault or MemoryVault(ttl_seconds=self.config.vault.ttl_minutes * 60)
         self.placeholders = PlaceholderFactory(self.vault)
+        from guard.documents import DocumentCache
+
+        self.documents = DocumentCache()
+        self._doc_executor = None
         rails = default_rails(self.config) if rails is None else rails
         self.pipeline = Pipeline(rails, self.config, self.events)
 
@@ -176,6 +180,36 @@ class Guard:
         from guard.integrations import guarded
 
         return guarded(self, session)
+
+    def prepare_document(self, source, session: str = "default", name=None, progress=None):
+        """Extract and mask a file (PDF, image, text) once; cached per session and file."""
+        from guard.documents import prepare_document
+
+        return prepare_document(self, source, session, name, progress)
+
+    def submit_document(self, source, session: str = "default", name=None, progress=None):
+        """Same as prepare_document, in the background: returns a Future."""
+        from guard.documents import submit_document
+
+        return submit_document(self, source, session, name, progress)
+
+    def chat_with_document(
+        self,
+        source,
+        question: str,
+        llm: Any,
+        model: str | None = None,
+        *,
+        session: str = "default",
+        system: str | None = None,
+        **llm_kwargs: Any,
+    ) -> ChatResult:
+        """Ask an LLM about a file. Only masked, visible content is sent; the answer is restored."""
+        from guard.documents import chat_with_document
+
+        return chat_with_document(
+            self, source, question, llm, model, session=session, system=system, **llm_kwargs
+        )
 
 
 def _non_overlapping(entities: list[Entity]) -> list[Entity]:

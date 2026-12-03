@@ -5,6 +5,7 @@ from guard.core.errors import GuardBlocked
 from guard.core.pipeline import PipelineResult
 from guard.core.rail import Action, Context, Entity, Rail, RailResult
 from guard.core.receipt import Receipt
+from guard.documents import PreparedDocument
 from guard.integrations import guarded
 from guard.llm.base import LLMAdapter, LLMRefusal
 from guard.masking.restore import RestoreResult
@@ -22,6 +23,7 @@ __all__ = [
     "LLMRefusal",
     "MaskResult",
     "PipelineResult",
+    "PreparedDocument",
     "Rail",
     "RailResult",
     "Receipt",

@@ -4,6 +4,14 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | Only what a reader sees goes to the LLM; hidden content is scanned and reported, never sent | Hidden parts (metadata, white text, covered text, old versions, EXIF) are not meant to be read; sending them would leak what the author tried to remove |
+| 2026-12-04 | ID-card images: block when there is an Aadhaar QR, or 2+ card markers in short OCR text (< 600 chars) | A scanned form that merely mentions "Aadhaar" must not be blocked; real cards have several markers and little text |
+| 2026-12-04 | Scanned page = less than 20 characters of text layer and at least one image | Simple and reliable for digital vs scanned PDFs |
+| 2026-12-04 | Test images rendered with Chrome, not WeasyPrint | Chrome is installed and shapes Devanagari correctly; WeasyPrint needs extra system libraries; Pillow here has no raqm |
+| 2026-12-04 | QR with OpenCV, not pyzbar | pip-only; no system library. Multi-code decoder falls back to single-code decoding |
+| 2026-12-04 | Hindi tessdata kept in project `models/tessdata/` (git-ignored) | No change to the Homebrew install |
+| 2026-12-04 | Prepared documents cached per session and file hash, valid only while the vault holds their values | Repeat questions skip OCR and masking; placeholders always restorable |
+| 2026-12-04 | Anthropic: the masked document is its own content block with `cache_control`, the question comes after | Follow-up questions reuse the cached document prefix |
 | 2026-12-04 | Names and addresses model: Chitragupta (XLM-RoBERTa-large), not GLiNER multi-PII | Trained on Indian languages incl. Devanagari and Hinglish; GLiNER's card names no Hindi support |
 | 2026-12-04 | Load the model with the standard `transformers` pipeline only | The model repo also ships Python files; not running third-party code |
 | 2026-12-04 | Take only PERSON and ADDRESS from the model; PIN codes only as address anchors | Regex rules already own the IDs with checksums; mixing would add false positives |

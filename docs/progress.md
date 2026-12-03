@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** Phase 5 done on branch `phase-5-ner` (awaiting review and commit). Next: Phase 6 (files and long-context flow).
+**Current:** Phase 6 done on branch `phase-6-files` (awaiting review and commit). Next: Phase 7 (output leak check and receipt).
 
 ## Phases
 
@@ -13,8 +13,8 @@ What is done and what is being worked on. Update at the end of every phase.
 | 2 | Mask, vault, restore | Mask then restore returns the original exactly; changed placeholders still restored | Done (commit 0e58040) | 141 tests pass; round trip exact on 25 random mixes; mask 100 pages 0.35 s |
 | 3 | SDK and LLM adapters | Real LLM call works end to end with a Hinglish prompt | Done (commit ce3f061), live check pending | 159 tests pass (fake LLMs, real SDK objects) |
 | 4 | Evaluation | Results table generated, with Presidio baseline | Done (commit 4e3ca9f) | guard F1 93.2% / 91.3%, Presidio 48.8% / 43.5% (synthetic / handwritten); 166 tests |
-| 5 | Names and addresses (NER) | Measured recall gain in the eval | Done | standard F1 99.5% / 99.0%, leak 1.0% / 0%; 190 tests |
-| 6 | Files and long-context flow | `chat_with_document("x.pdf")` works on all test documents | Not started | |
+| 5 | Names and addresses (NER) | Measured recall gain in the eval | Done (commit ecc82a7) | standard F1 99.5% / 99.0%, leak 1.0% / 0%; 190 tests |
+| 6 | Files and long-context flow | `chat_with_document("x.pdf")` works on all test documents | Done (DOCX pending) | 11 hidden-content kinds found; 110 pages: lite 8.3 s, standard 54 s; 217 tests |
 | 7 | Output leak check and receipt | Reply PII caught; receipt shown | Not started | |
 | 8 | Demo and CLI | Demo ready for presentation | Not started | |
 | 9 | Injection rail (optional) | Hinglish attacks blocked | Not started | |
@@ -111,13 +111,21 @@ What is done and what is being worked on. Update at the end of every phase.
 - Caveat: the address rules and the not-a-name list were written after looking at this eval set, so these numbers are optimistic. An independent test set is needed before claiming them.
 
 ### Phase 6: Files and long-context flow
-- [ ] Synthetic test document generator (WeasyPrint, qrcode, Pillow) with ground-truth files
-- [ ] PDF extraction: text layer, metadata, annotations, form fields, attachments, incremental versions, hidden and covered text
-- [ ] Scanned-page detection and OCR (`eng+hin`), 4 parallel workers
-- [ ] Images: OCR, QR decoding, EXIF; ID-card detection and whole-image block
-- [ ] Page-tagged text; cache by file hash
-- [ ] `guard.chat_with_document()`: whole masked document to a long-context LLM with prompt caching
-- [ ] Background job with progress for large files
+- [x] Test files: PDFs built in tests with reportlab + pypdf (`tests/pdf_builder.py`); Hindi scan and SPECIMEN ID card rendered once with Chrome (correct Devanagari) + scan noise (`tests/fixtures/make_fixtures.py`)
+- [x] PDF extraction (`extract/pdf.py`): page text, filled form fields, comments, attachments (recursive), metadata + XMP, white / tiny / off-page text, text under black boxes, older saved versions
+- [x] Scanned pages: detected by missing text layer, rendered at 300 dpi, OCR `eng+hin` with 4 parallel workers; Hindi pack in local `models/tessdata/`
+- [x] Images: OCR, QR (OpenCV), EXIF incl. GPS; ID-card images blocked whole (Aadhaar QR, or 2+ card markers in short text)
+- [x] Rule: only what a reader sees goes to the LLM (pages, OCR, forms, comments, attachments); hidden content is scanned and reported as counts, never sent
+- [x] `guard.prepare_document()` (cached per session + file hash, refreshed if the vault expired), `guard.submit_document()` (background, progress callback), `guard.chat_with_document()` (whole masked document, page-tagged; Anthropic prompt caching on the document block)
+- [x] Receipt `document` section: pages, hidden content found, PII inside hidden parts (counts only)
+- [x] CLI: `guard scan` / `guard mask` accept PDFs and images
+- [ ] DOCX support: not built yet (port from the earlier repo later)
+- [ ] Document-level eval with ground truth per file: only unit tests so far
+
+**Measured (M1, 8 GB)**
+- Test PDF with all 11 kinds of content: everything found; no hidden value reached the LLM (tests check 10 secret values).
+- Hindi scanned letter: OCR read name, Aadhaar and phone correctly; one word misread.
+- 110-page PDF (100 dense text pages + 10 scanned): `lite` 8.3 s, `standard` 54 s (model about 0.4 s per dense page; batching did not help). Repeat on the same file: cached, under 5 ms.
 
 ### Phase 7: Output leak check and receipt
 - [ ] Scan LLM replies for real PII that did not come from the user's placeholders
@@ -145,9 +153,12 @@ What is done and what is being worked on. Update at the end of every phase.
 - 2026-12-04: Phase 2 built: `guard.mask()` / `guard.restore()`, typed consistent placeholders, value normalisation, known-value sweep, tolerant restore with miss reporting, `GuardBlocked`; 141 tests. Committed and merged to `main` (0e58040).
 - 2026-12-04: Phase 3 built: `guard.chat()`, Anthropic and OpenAI adapters, `wrap()`, `@guarded`, CLI; 159 tests. Live API check pending. Committed and merged to `main` (ce3f061).
 - 2026-12-04: Phase 4 built: 500-sample eval set, scorer, Presidio baseline; eval found and fixed 2 bugs and 3 gaps; 166 tests. Committed and merged to `main` (4e3ca9f).
-- 2026-12-04: Phase 5 built: Chitragupta NER rail, address completion rules, gendered person placeholders, lite/standard modes; recall 99-100%; 190 tests.
+- 2026-12-04: Phase 5 built: Chitragupta NER rail, address completion rules, gendered person placeholders, lite/standard modes; recall 99-100%; 190 tests. Committed and merged to `main` (ecc82a7).
+- 2026-12-04: Phase 6 built: PDF/image extraction incl. 11 kinds of hidden content, OCR eng+hin, QR, EXIF, ID-card blocking, chat_with_document with prompt caching, background preparation; 217 tests.
 
 ## Open questions
+
+- `standard` mode is about 0.4 s per dense page. Try INT8 quantization or a smaller model if large files matter for the demo.
 
 - Independent test set: ask classmates to write 50-100 messages with their own (fake) data, so the report has numbers not shaped by the author.
 

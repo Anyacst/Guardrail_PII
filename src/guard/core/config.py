@@ -49,6 +49,9 @@ class GuardConfig(BaseModel):
     # Names and addresses model, used in "standard" and "full" modes.
     ner_model: str = "LatentAILabs/chitragupta-pii-indic"
     ner_min_score: float = Field(default=0.6, ge=0, le=1)
+    # OCR for scanned pages and images. Missing language packs are skipped, not fatal.
+    ocr_languages: str = "eng+hin"
+    tessdata_dir: str | None = None
 
     def action_for(self, entity_type: str, value: str | None = None) -> Action:
         """Policy for one entity: allow-listed values pass, else the per-type action."""

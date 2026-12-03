@@ -9,7 +9,7 @@ How to set up, run and develop guard. Setup, test and lint commands work now. `e
 | Python | 3.12 through `uv`. The system `python3` is 3.15 and may lack wheels for onnxruntime and transformers. |
 | uv | Installed at `~/.local/bin/uv` |
 | git | Installed |
-| Tesseract | Installed (`/opt/homebrew/bin/tesseract`); English only. Hindi pack must be added. |
+| Tesseract | Installed (`/opt/homebrew/bin/tesseract`); Hindi pack in `models/tessdata/` |
 | poppler (`pdftoppm`) | Installed; used to render PDFs to images for scanned test docs |
 
 ## Setup
@@ -29,9 +29,15 @@ for f in config.json tokenizer.json tokenizer_config.json model.safetensors; do
 done; cd -
 # then: Guard({"mode": "standard", "ner_model": "models/chitragupta-pii-indic"})
 
-# Hindi OCR language pack
-curl -L -o /opt/homebrew/share/tessdata/hin.traineddata \
+# OCR language packs, kept in the project (git-ignored), not in Homebrew's folder
+mkdir -p models/tessdata
+cp /opt/homebrew/share/tessdata/{eng,osd}.traineddata models/tessdata/
+curl -L -o models/tessdata/hin.traineddata \
   https://github.com/tesseract-ocr/tessdata/raw/main/hin.traineddata
+# then: Guard({"tessdata_dir": "models/tessdata"})
+
+# Rebuild image test fixtures (needs Google Chrome):
+uv run python tests/fixtures/make_fixtures.py
 ```
 
 ## Everyday commands
@@ -65,9 +71,9 @@ uv run guard demo                                    # Streamlit demo
 | --- | --- | --- |
 | Config, results | pydantic, PyYAML | |
 | Models | transformers, onnxruntime (quantized, CPU) | PyTorch in the default install |
-| PDF | pypdf, pdfplumber | PyMuPDF (AGPL) |
-| OCR, QR | pytesseract (`eng+hin`), pyzbar | |
-| Test document generation | WeasyPrint (correct Devanagari shaping), qrcode, Pillow | reportlab for Hindi (breaks matras) |
+| PDF | pypdf, pdfplumber (pypdfium2 for rendering) | PyMuPDF (AGPL) |
+| OCR, QR | pytesseract (`eng+hin`), OpenCV QR detector | pyzbar (needs a system library) |
+| Test document generation | reportlab + pypdf (PDFs), Chrome headless (Devanagari images), qrcode, Pillow | reportlab or Pillow for Hindi text (no shaping) |
 | Demo | Streamlit | |
 | Later | FastAPI, Redis | |
 

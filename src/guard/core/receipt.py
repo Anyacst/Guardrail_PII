@@ -19,6 +19,7 @@ class Receipt:
     rails_run: list[str] = field(default_factory=list)
     block_reasons: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)  # "rail_name:ExceptionType"
+    document: dict[str, Any] = field(default_factory=dict)  # file findings, counts only
 
     def count(self, entity_type: str, action: Action) -> None:
         self.counts[f"{entity_type}:{action.value}"] += 1
@@ -31,6 +32,7 @@ class Receipt:
         self.rails_run += [r for r in other.rails_run if r not in self.rails_run]
         self.block_reasons += other.block_reasons
         self.errors += other.errors
+        self.document = self.document or dict(other.document)
         return self
 
     def to_dict(self) -> dict[str, Any]:
@@ -46,4 +48,5 @@ class Receipt:
             "rails_run": list(self.rails_run),
             "block_reasons": list(self.block_reasons),
             "errors": list(self.errors),
+            **({"document": dict(self.document)} if self.document else {}),
         }
