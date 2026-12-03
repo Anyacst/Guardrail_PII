@@ -4,6 +4,10 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | Reply check covers IDs only, not names or addresses | The LLM only saw placeholders, so a real ID in its reply is new; names in answers are often public figures |
+| 2026-12-04 | Default for new IDs in a reply: replace with `[TYPE removed]` | Keeps the answer usable; `block` and `allow` available via `output_leak` |
+| 2026-12-04 | Removed values never go into the vault | Otherwise restore would put them back |
+| 2026-12-04 | Readable receipt is counts only, in plain words | Safe to show, log or store; explains what happened to a non-technical user |
 | 2026-12-04 | Only what a reader sees goes to the LLM; hidden content is scanned and reported, never sent | Hidden parts (metadata, white text, covered text, old versions, EXIF) are not meant to be read; sending them would leak what the author tried to remove |
 | 2026-12-04 | ID-card images: block when there is an Aadhaar QR, or 2+ card markers in short OCR text (< 600 chars) | A scanned form that merely mentions "Aadhaar" must not be blocked; real cards have several markers and little text |
 | 2026-12-04 | Scanned page = less than 20 characters of text layer and at least one image | Simple and reliable for digital vs scanned PDFs |

@@ -32,6 +32,8 @@ class RestoreResult:
     text: str
     restored: int = 0
     misses: list[str] = field(default_factory=list)  # placeholder names only, never values
+    removed: dict[str, int] = field(default_factory=dict)  # new IDs the LLM wrote, by type
+    output: dict = field(default_factory=dict)  # receipt section for the reply (counts only)
 
     def __str__(self) -> str:
         return self.text

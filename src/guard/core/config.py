@@ -50,6 +50,8 @@ class GuardConfig(BaseModel):
     ner_model: str = "LatentAILabs/chitragupta-pii-indic"
     ner_min_score: float = Field(default=0.6, ge=0, le=1)
     # OCR for scanned pages and images. Missing language packs are skipped, not fatal.
+    # Real IDs the LLM writes on its own (it only ever saw placeholders): mask, block or allow.
+    output_leak: Action = Action.MASK
     ocr_languages: str = "eng+hin"
     tessdata_dir: str | None = None
 
@@ -58,6 +60,9 @@ class GuardConfig(BaseModel):
         if value is not None and value.strip().casefold() in self._allow_set:
             return Action.ALLOW
         return self.actions.get(entity_type, self.default_action)
+
+    def is_allowed(self, value: str) -> bool:
+        return value.strip().casefold() in self._allow_set
 
     @property
     def _allow_set(self) -> set[str]:

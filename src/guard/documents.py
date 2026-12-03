@@ -166,5 +166,6 @@ def chat_with_document(
     messages = [{"role": "user", "content": content}]
 
     reply = adapter.complete(messages, full_system, **llm_kwargs)
-    restored = guard.restore(reply, prepared.session)
+    restored = guard.check_reply(reply, prepared.session)
+    receipt.output = restored.output
     return ChatResult(restored.text, reply, messages, receipt, restored.misses)

@@ -13,9 +13,9 @@ Only masked text leaves the machine. The vault that maps placeholders to real va
 1. **Detect**: find PII in the prompt (regex + validators, then the NER model).
 2. **Mask**: replace each value with a typed placeholder; save the mapping in the vault.
 3. **LLM**: receives placeholders only.
-4. **Leak check**: scan the reply for real PII that did not come from the user.
+4. **Leak check**: the LLM only saw placeholders, so a real ID in its raw reply (phone, PAN, Aadhaar, card, email…) is new. It becomes `[PHONE removed]`, or the reply is blocked (`output_leak: block`). Names are not checked here.
 5. **Restore**: put real values back from the vault.
-6. **Receipt**: record what was masked or blocked, as counts only.
+6. **Receipt**: record what was masked, blocked, found in files and removed from the reply, as counts only. `receipt.to_text()` gives a plain-language version (CLI: `guard scan --text`).
 
 If any rail returns `block`, the pipeline stops and returns a safe message. If a detector raises, the pipeline blocks (fails closed).
 
@@ -35,7 +35,8 @@ The original file is never forwarded. Upload runs as a background job because OC
 Only what a reader sees is sent: page text, OCR of scanned pages, filled form fields, comments and attachments. Metadata, white or tiny text, text under black boxes, older saved versions, EXIF and QR payloads are scanned and counted in the receipt's `document` section, never sent. ID-card images are replaced by a "removed" note.
 
 ```python
-prepared = guard.prepare_document("loan.pdf", session="u42")      # or submit_document(...) in the background
+# or guard.submit_document(...) to prepare in the background
+prepared = guard.prepare_document("loan.pdf", session="u42")
 answer = guard.chat_with_document(prepared, "Summarise the loan history", llm=Anthropic())
 answer.text, answer.receipt.to_dict()["document"]
 ```

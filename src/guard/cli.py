@@ -23,6 +23,7 @@ def main(argv: list[str] | None = None) -> int:
 
     scan = sub.add_parser("scan", help="report personal data found (counts only)")
     scan.add_argument("file", help="text file, or - for stdin")
+    scan.add_argument("--text", action="store_true", help="readable privacy receipt, not JSON")
 
     mask = sub.add_parser("mask", help="print the text with personal data masked")
     mask.add_argument("file", help="text file, or - for stdin")
@@ -39,7 +40,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             text = _read(args.file)
             if args.command == "scan":
-                print(json.dumps(guard.scan(text).receipt.to_dict(), indent=2))
+                rc = guard.scan(text).receipt
+                print(rc.to_text() if args.text else json.dumps(rc.to_dict(), indent=2))
                 return 0
             m = guard.mask(text)
             receipt, masked = m.receipt, m.text
@@ -48,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     if args.command == "scan":
-        print(json.dumps(receipt.to_dict(), indent=2))
+        print(receipt.to_text() if args.text else json.dumps(receipt.to_dict(), indent=2))
         return 0
     if args.output:
         Path(args.output).write_text(masked, encoding="utf-8")

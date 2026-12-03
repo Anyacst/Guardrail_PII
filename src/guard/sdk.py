@@ -21,9 +21,10 @@ from guard.masking.vault import MemoryVault, Vault
 
 def default_rails(config: GuardConfig) -> list[Rail]:
     """Rails for a mode: `lite` = ID rules only; `standard` / `full` add the names model."""
+    from guard.detect.leak_rail import OutputLeakRail
     from guard.detect.pii_rail import PiiRail
 
-    rails: list[Rail] = [PiiRail()]
+    rails: list[Rail] = [PiiRail(), OutputLeakRail()]
     if config.mode in ("standard", "full"):
         from guard.detect.ner import NerRail
 
@@ -134,6 +135,42 @@ class Guard:
             self.events.emit("mask", {"session": session, "counts": dict(counts)})
         return MaskResult(out, session, result.receipt, names, to_mask)
 
+    def check_reply(self, reply: str, session: str = "default") -> RestoreResult:
+        """Check the LLM's raw reply, then restore it.
+
+        Real IDs the LLM wrote on its own are removed ("[PHONE removed]") or the reply is
+        blocked (GuardBlocked), per `output_leak` in config. Then placeholders are restored.
+        """
+        policy_action = self.config.output_leak
+
+        def policy(e: Entity) -> Action:
+            return Action.ALLOW if self.config.is_allowed(e.value) else policy_action
+
+        out = self.pipeline.run(reply, Context(session_id=session, side="output"), policy)
+        if out.blocked:
+            raise GuardBlocked(out.receipt)
+        text, removed = reply, Counter()
+        if not self.config.monitor:
+            leaks = _non_overlapping(out.entities(Action.MASK))
+            pieces, pos = [], 0
+            for e in leaks:
+                pieces += [reply[pos : e.start], f"[{e.type} removed]"]
+                pos = e.end
+            text = "".join(pieces) + reply[pos:]
+            removed = Counter(e.type for e in leaks)
+        found = Counter(d.entity.type for d in out.decisions if d.action is not Action.ALLOW)
+        if found:
+            self.events.emit("leak", {"session": session, "counts": dict(found)})
+        result = self.restore(text, session)
+        result.removed = dict(removed)
+        result.output = {
+            "new_pii_in_reply": dict(sorted(found.items())),
+            "action": "report only" if self.config.monitor else policy_action.value,
+            "restored": result.restored,
+            "restore_misses": len(result.misses),
+        }
+        return result
+
     def restore(self, text: str, session: str = "default") -> RestoreResult:
         """Put the real values back. Unknown or expired placeholders are reported as misses."""
         result = restore_text(text, self.vault.items(session))
@@ -166,7 +203,8 @@ class Guard:
         full_system = f"{user_system}\n\n{PLACEHOLDER_NOTE}".strip()
 
         reply = adapter.complete(masked, full_system, **llm_kwargs)
-        restored = self.restore(reply, session)
+        restored = self.check_reply(reply, session)
+        receipt.output = restored.output
         return ChatResult(restored.text, reply, masked, receipt, restored.misses)
 
     def wrap(self, client: Any, session: str = "default") -> Any:

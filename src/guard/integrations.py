@@ -78,7 +78,7 @@ class GuardedClient:
         response = self._client.messages.create(**kwargs)
         for block in response.content:
             if block.type == "text":
-                block.text = self._guard.restore(block.text, self._session).text
+                block.text = self._guard.check_reply(block.text, self._session).text
         return response
 
     def _openai_create(self, **kwargs: Any) -> Any:
@@ -88,7 +88,7 @@ class GuardedClient:
         response = self._client.chat.completions.create(**kwargs)
         for choice in response.choices:
             if choice.message.content:
-                choice.message.content = self._guard.restore(
+                choice.message.content = self._guard.check_reply(
                     choice.message.content, self._session
                 ).text
         return response
@@ -108,7 +108,7 @@ def guarded(guard: Guard | None = None, session: str = "default") -> Callable:
                 k: g.mask(v, session).text if isinstance(v, str) else v for k, v in kwargs.items()
             }
             result = fn(*args, **kwargs)
-            return g.restore(result, session).text if isinstance(result, str) else result
+            return g.check_reply(result, session).text if isinstance(result, str) else result
 
         return inner
 

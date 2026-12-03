@@ -149,14 +149,14 @@ def test_names_and_ids_together():
 
 
 def test_lite_mode_has_no_model():
-    assert [r.name for r in default_rails(GuardConfig())] == ["pii"]
+    assert [r.name for r in default_rails(GuardConfig())] == ["pii", "output_leak"]
 
 
 def test_standard_mode_adds_names_rail_without_loading_it():
     rails = default_rails(GuardConfig(mode="standard", ner_min_score=0.7))
-    assert [r.name for r in rails] == ["pii", "ner"]
-    assert rails[1].min_score == 0.7
-    assert rails[1]._pipe is None  # lazy: nothing downloaded or loaded yet
+    assert [r.name for r in rails] == ["pii", "output_leak", "ner"]
+    assert rails[2].min_score == 0.7
+    assert rails[2]._pipe is None  # lazy: nothing downloaded or loaded yet
 
 
 def test_ner_crash_fails_closed():

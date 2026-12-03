@@ -9,7 +9,7 @@ from typing import Any
 
 log = logging.getLogger("guard")
 
-EVENTS = frozenset({"mask", "block", "restore_miss", "error"})
+EVENTS = frozenset({"mask", "block", "restore_miss", "error", "leak"})
 
 Handler = Callable[[dict[str, Any]], None]
 

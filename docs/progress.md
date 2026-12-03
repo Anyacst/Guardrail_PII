@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** Phase 6 done on branch `phase-6-files` (awaiting review and commit). Next: Phase 7 (output leak check and receipt).
+**Current:** Phase 7 done on branch `phase-7-output` (awaiting review and commit). Next: Phase 8 (demo and CLI).
 
 ## Phases
 
@@ -14,8 +14,8 @@ What is done and what is being worked on. Update at the end of every phase.
 | 3 | SDK and LLM adapters | Real LLM call works end to end with a Hinglish prompt | Done (commit ce3f061), live check pending | 159 tests pass (fake LLMs, real SDK objects) |
 | 4 | Evaluation | Results table generated, with Presidio baseline | Done (commit 4e3ca9f) | guard F1 93.2% / 91.3%, Presidio 48.8% / 43.5% (synthetic / handwritten); 166 tests |
 | 5 | Names and addresses (NER) | Measured recall gain in the eval | Done (commit ecc82a7) | standard F1 99.5% / 99.0%, leak 1.0% / 0%; 190 tests |
-| 6 | Files and long-context flow | `chat_with_document("x.pdf")` works on all test documents | Done (DOCX pending) | 11 hidden-content kinds found; 110 pages: lite 8.3 s, standard 54 s; 217 tests |
-| 7 | Output leak check and receipt | Reply PII caught; receipt shown | Not started | |
+| 6 | Files and long-context flow | `chat_with_document("x.pdf")` works on all test documents | Done, commit 823a002 (DOCX pending) | 11 hidden-content kinds found; 110 pages: lite 8.3 s, standard 54 s; 217 tests |
+| 7 | Output leak check and receipt | Reply PII caught; receipt shown | Done | new IDs in replies removed; readable receipt; 231 tests |
 | 8 | Demo and CLI | Demo ready for presentation | Not started | |
 | 9 | Injection rail (optional) | Hinglish attacks blocked | Not started | |
 
@@ -128,9 +128,11 @@ What is done and what is being worked on. Update at the end of every phase.
 - 110-page PDF (100 dense text pages + 10 scanned): `lite` 8.3 s, `standard` 54 s (model about 0.4 s per dense page; batching did not help). Repeat on the same file: cached, under 5 ms.
 
 ### Phase 7: Output leak check and receipt
-- [ ] Scan LLM replies for real PII that did not come from the user's placeholders
-- [ ] Mask or block per config
-- [ ] Final receipt format; readable "privacy receipt" output
+- [x] `OutputLeakRail` (side `output`): ID rules run on the LLM's raw reply; names are not checked (a famous name is not a leak)
+- [x] `guard.check_reply()`: new IDs the LLM wrote become `[PHONE removed]` (or the reply is blocked / allowed, `output_leak` in config); allow list respected; monitor mode reports only; `leak` event; then placeholders restored
+- [x] Used by `chat()`, `chat_with_document()`, `wrap()` and `@guarded`
+- [x] Receipt `output` section: new PII in reply, action, restored count, restore misses
+- [x] Readable privacy receipt: `receipt.to_text()` (counts only, never values); CLI `guard scan --text`
 
 ### Phase 8: Demo and CLI
 - [ ] Streamlit demo: user text, what the LLM saw, final answer, receipt; file upload
@@ -154,7 +156,8 @@ What is done and what is being worked on. Update at the end of every phase.
 - 2026-12-04: Phase 3 built: `guard.chat()`, Anthropic and OpenAI adapters, `wrap()`, `@guarded`, CLI; 159 tests. Live API check pending. Committed and merged to `main` (ce3f061).
 - 2026-12-04: Phase 4 built: 500-sample eval set, scorer, Presidio baseline; eval found and fixed 2 bugs and 3 gaps; 166 tests. Committed and merged to `main` (4e3ca9f).
 - 2026-12-04: Phase 5 built: Chitragupta NER rail, address completion rules, gendered person placeholders, lite/standard modes; recall 99-100%; 190 tests. Committed and merged to `main` (ecc82a7).
-- 2026-12-04: Phase 6 built: PDF/image extraction incl. 11 kinds of hidden content, OCR eng+hin, QR, EXIF, ID-card blocking, chat_with_document with prompt caching, background preparation; 217 tests.
+- 2026-12-04: Phase 6 built: PDF/image extraction incl. 11 kinds of hidden content, OCR eng+hin, QR, EXIF, ID-card blocking, chat_with_document with prompt caching, background preparation; 217 tests. Committed and merged to `main` (823a002).
+- 2026-12-04: Phase 7 built: output leak check on replies, `check_reply()`, receipt `output` section, readable `to_text()` receipt; 231 tests.
 
 ## Open questions
 

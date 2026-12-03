@@ -10,6 +10,7 @@ Rules:
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from guard.core.config import GuardConfig
@@ -56,7 +57,13 @@ class Pipeline:
             raise ValueError(f"a rail named {rail.name!r} is already registered")
         self.rails.append(rail)
 
-    def run(self, text: str, ctx: Context | None = None) -> PipelineResult:
+    def run(
+        self,
+        text: str,
+        ctx: Context | None = None,
+        policy: Callable[[Entity], Action] | None = None,
+    ) -> PipelineResult:
+        """`policy` overrides the per-type config actions (used for LLM replies)."""
         ctx = ctx or Context()
         receipt = Receipt(monitor=self.config.monitor)
         decisions: list[Decision] = []
@@ -81,11 +88,12 @@ class Pipeline:
                 receipt.block_reasons.append(result.reason or f"blocked by {rail.name!r}")
 
             for ent in result.entities:
-                act = self.config.action_for(ent.type, ent.value)
+                act = policy(ent) if policy else self.config.action_for(ent.type, ent.value)
                 decisions.append(Decision(ent, act))
                 receipt.count(ent.type, act)
                 if act is Action.BLOCK:
-                    receipt.block_reasons.append(f"{ent.type} not allowed")
+                    where = "in reply" if ctx.side == "output" else "not allowed"
+                    receipt.block_reasons.append(f"{ent.type} {where}")
 
             decided = Action.strongest([decided, rail_action, *(d.action for d in decisions)])
             if decided is Action.BLOCK:
