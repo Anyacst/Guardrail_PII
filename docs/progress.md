@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** Phase 7 done on branch `phase-7-output` (awaiting review and commit). Next: Phase 8 (demo and CLI).
+**Current:** Phase 8 done on branch `phase-8-demo` (awaiting review and commit). Next: Phase 9 (optional injection rail) or wrap-up.
 
 ## Phases
 
@@ -15,8 +15,8 @@ What is done and what is being worked on. Update at the end of every phase.
 | 4 | Evaluation | Results table generated, with Presidio baseline | Done (commit 4e3ca9f) | guard F1 93.2% / 91.3%, Presidio 48.8% / 43.5% (synthetic / handwritten); 166 tests |
 | 5 | Names and addresses (NER) | Measured recall gain in the eval | Done (commit ecc82a7) | standard F1 99.5% / 99.0%, leak 1.0% / 0%; 190 tests |
 | 6 | Files and long-context flow | `chat_with_document("x.pdf")` works on all test documents | Done, commit 823a002 (DOCX pending) | 11 hidden-content kinds found; 110 pages: lite 8.3 s, standard 54 s; 217 tests |
-| 7 | Output leak check and receipt | Reply PII caught; receipt shown | Done | new IDs in replies removed; readable receipt; 231 tests |
-| 8 | Demo and CLI | Demo ready for presentation | Not started | |
+| 7 | Output leak check and receipt | Reply PII caught; receipt shown | Done (commit ac7371c) | new IDs in replies removed; readable receipt; 231 tests |
+| 8 | Demo and CLI | Demo ready for presentation | Done | offline demo AI; AppTest checks; 236 tests |
 | 9 | Injection rail (optional) | Hinglish attacks blocked | Not started | |
 
 ## Phase breakdown
@@ -135,9 +135,13 @@ What is done and what is being worked on. Update at the end of every phase.
 - [x] Readable privacy receipt: `receipt.to_text()` (counts only, never values); CLI `guard scan --text`
 
 ### Phase 8: Demo and CLI
-- [ ] Streamlit demo: user text, what the LLM saw, final answer, receipt; file upload
-- [ ] CLI: `guard scan`, `guard mask`, `guard demo`, `guard explain`
-- [ ] README with install and quick start
+- [x] Streamlit demo (`src/guard/demo/app.py`): Chat tab with 4 panels (you typed, AI received, AI wrote, you see) and highlights; Document tab with upload, progress bar, what the AI receives, findings, question and answer; privacy receipt (text + JSON)
+- [x] Offline Demo AI (no key, no internet): replies with placeholders, writes one in a changed form, can "leak" a made-up phone number; Claude or OpenAI selectable when a key exists
+- [x] Sidebar: lite / standard, AI provider, reply policy (mask / block / allow), monitor mode, new session
+- [x] CLI: `guard scan [--text]`, `guard mask`, `guard explain`, `guard demo`
+- [x] `README.md` with install, quick start, CLI, results
+- [x] Headless demo tests with Streamlit's AppTest (type, click, read the page)
+- [ ] Visual check in a real browser: server runs at http://localhost:8599; not screenshotted (headless Chrome only captures Streamlit's loading skeleton)
 
 ### Phase 9: Injection rail (optional)
 - [ ] Hinglish and Hindi injection classifier using the published dataset plus own samples
@@ -157,7 +161,8 @@ What is done and what is being worked on. Update at the end of every phase.
 - 2026-12-04: Phase 4 built: 500-sample eval set, scorer, Presidio baseline; eval found and fixed 2 bugs and 3 gaps; 166 tests. Committed and merged to `main` (4e3ca9f).
 - 2026-12-04: Phase 5 built: Chitragupta NER rail, address completion rules, gendered person placeholders, lite/standard modes; recall 99-100%; 190 tests. Committed and merged to `main` (ecc82a7).
 - 2026-12-04: Phase 6 built: PDF/image extraction incl. 11 kinds of hidden content, OCR eng+hin, QR, EXIF, ID-card blocking, chat_with_document with prompt caching, background preparation; 217 tests. Committed and merged to `main` (823a002).
-- 2026-12-04: Phase 7 built: output leak check on replies, `check_reply()`, receipt `output` section, readable `to_text()` receipt; 231 tests.
+- 2026-12-04: Phase 7 built: output leak check on replies, `check_reply()`, receipt `output` section, readable `to_text()` receipt; 231 tests. Committed and merged to `main` (ac7371c).
+- 2026-12-04: Phase 8 built: Streamlit demo with offline demo AI, CLI explain/demo, README; 236 tests.
 
 ## Open questions
 

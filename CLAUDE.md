@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-**guard** is an India-first PII guardrail for LLMs, built as a college major project. As of 3 Dec 2026 the repo holds only design docs and no code.
+**guard** is an India-first PII guardrail for LLMs, built as a college major project. Code lives in `src/guard/`, tests in `tests/`, evaluation in `eval/`. Phase status is in `docs/progress.md`.
 
 Docs in `docs/`:
 
@@ -18,14 +18,15 @@ There is also a live online copy at https://claude.ai/artifact/Usy3wkZidzo1kaHRQ
 
 Build follows the phase table in `docs/progress.md`. Do not skip ahead: each phase must end with passing tests and recorded eval numbers. Ask before every git commit.
 
-## Commands (planned toolchain; valid once `pyproject.toml` exists)
+## Commands
 
-- Environment: `uv` with **Python 3.12**. The system `python3` is 3.15, which may lack wheels for onnxruntime and transformers. Do not use it for the project venv.
-- Install: `uv sync` (extras: `[standard]` adds the NER model, `[full]` adds the injection classifier)
-- Tests: `uv run pytest`; a single test: `uv run pytest tests/path/test_file.py::test_name`
-- Lint: `uv run ruff check .`
-- Eval: `uv run python eval/run_eval.py`
-- OCR needs Tesseract with Hindi: `eng` is installed under `/opt/homebrew/share/tessdata/`, but `hin.traineddata` must be added there.
+- Environment: `uv` with **Python 3.12** (pinned in `.python-version`). The system `python3` is 3.15; do not use it for the project venv.
+- Install: `uv sync --all-extras` (extras: `standard` = transformers + torch for the names model, `anthropic`, `openai`, `demo` = Streamlit). A plain `uv sync` removes the extras.
+- Tests: `uv run pytest`; a single test: `uv run pytest tests/test_masking.py::test_restore_exact`. Tests need no network; OCR tests skip without `tesseract`.
+- Lint / format: `uv run ruff check .` and `uv run ruff format .`
+- Eval: `uv run python eval/run_eval.py`; with the model and baseline: `uv run --group eval --extra standard python eval/run_eval.py --mode lite standard --baseline presidio`
+- Local, git-ignored assets: names model in `models/chitragupta-pii-indic/`, OCR packs (eng, hin) in `models/tessdata/`. Pass them via config (`ner_model`, `tessdata_dir`).
+- Demo: `uv run guard demo` (Streamlit; `GUARD_DEMO_MODE=lite` skips the model). CLI: `guard scan|mask|explain`.
 
 ## Architecture (the big picture)
 
@@ -33,7 +34,8 @@ Core flow: **extract → detect → mask (vault) → LLM → output leak check �
 
 - **Rails** (`src/guard/core/rail.py`): every check implements one `Rail` interface returning a `RailResult` with an action (`mask` / `block` / `allow` / `warn`). The pipeline runs rails from YAML config. New rails (toxicity and topic later) must plug in without changing the pipeline, including through the `guard.rails` entry point.
 - **Fail closed**: if a detector raises, block the request. Never swallow the exception and send unmasked text.
-- **Detection is two-pass**: regex plus validators on the full text (Aadhaar uses Verhoeff, cards use Luhn, phones accept bare 10-digit numbers starting 6–9), then a small quantized ONNX NER model on ~400-token chunks with ~50-token overlap. Hits are mapped back to document positions and merged.
+- **Replies**: `check_reply()` runs the output rails on the raw LLM reply (real IDs become `[TYPE removed]`), then restores placeholders. Every reply path (`chat`, `chat_with_document`, `wrap`, `@guarded`) must go through it.
+- **Detection is two-pass**: regex plus validators on the full text (Aadhaar uses Verhoeff, cards use Luhn, phones accept bare 10-digit numbers starting 6–9), then (in `standard` mode) the Chitragupta NER model through the standard `transformers` pipeline (overlapping windows via `stride`), PERSON and ADDRESS only, plus address-completion rules in `detect/address.py`. Overlaps are resolved by score, length, priority.
 - **Placeholders** are typed and consistent per session or document. Gendered person tags (`<PERSON_F_1>`) keep Hindi verb agreement right. Restore must tolerate LLM-mangled variants ("Person 1", "PERSON_1's") and flag misses.
 - **Vault** sits behind an interface: `MemoryVault` now, `RedisVault` later. Keep it swappable.
 - **Documents**: send the whole masked document to a long-context LLM. RAG, map-reduce and citations are deferred. Never forward the original PDF; send extracted, masked text only. Extraction must cover hidden PDF content: metadata, text under black boxes, incremental-update versions, form fields, annotations, attachments, QR codes and EXIF. Detected ID-card images are blocked whole.
@@ -44,7 +46,7 @@ Core flow: **extract → detect → mask (vault) → LLM → output leak check �
 - v1 scope is the PII flow only. Toxicity, topic rail, gateway, RAG and streaming are deferred. The injection rail is optional, after the core.
 - Receipts and logs hold counts only, never raw PII values.
 - Test data must be synthetic. ID-card images are marked SPECIMEN, with no government emblems or real layouts.
-- PDF libraries: `pypdf` and `pdfplumber`. Avoid PyMuPDF (AGPL). Generate Devanagari test PDFs with WeasyPrint; reportlab breaks the matras.
+- PDF libraries: `pypdf` and `pdfplumber`. Avoid PyMuPDF (AGPL). Devanagari test images are rendered with Chrome (`tests/fixtures/make_fixtures.py`); reportlab and this Pillow build cannot shape Devanagari.
 - Dev laptop: M1, 8 cores, 8 GB RAM. Default `workers: 4`. Load the NER model in one process and send it batches; don't copy it into every worker.
 - The package name `guard` is taken on PyPI. Publish as `guard-pii` if needed; the import name stays `guard`.
 

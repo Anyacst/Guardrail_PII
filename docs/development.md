@@ -17,7 +17,8 @@ How to set up, run and develop guard. Setup, test and lint commands work now. `e
 ```bash
 cd /Users/neerajkahal/Documents/majorProjectr
 uv python install 3.12
-uv sync                       # core (lite mode)
+uv sync --all-extras          # everything (what the tests expect)
+uv sync                       # core only (lite mode)
 uv sync --extra standard      # + names/addresses model libraries (transformers, torch)
 uv sync --extra full          # + injection classifier (extra added in Phase 9)
 
@@ -54,7 +55,9 @@ uv run --group eval --extra standard python eval/run_eval.py --mode lite standar
 uv run guard scan notes.txt                          # CLI: counts of PII found
 uv run guard mask notes.txt -o clean.txt             # CLI: masked copy (- = stdin)
 uv run python scripts/live_chat.py                   # one real, billed Anthropic call
-uv run guard demo                                    # Streamlit demo
+uv run guard demo                                    # Streamlit demo (http://localhost:8501)
+GUARD_DEMO_MODE=lite uv run guard demo               # demo without the names model
+uv run guard explain "PAN ABCPE1234F"                # what was detected and why
 ```
 
 ## Work loop (every phase)

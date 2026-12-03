@@ -2,7 +2,7 @@
 name = "guard-pii"
 version = "0.1.0"
 description = "India-first PII guardrail for LLMs: mask personal data before it reaches the model, restore it in the reply."
-readme = "docs/PROJECT.md"
+readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "opencv-python-headless>=5.1.0.95",
@@ -21,6 +21,9 @@ standard = [
     "torch>=2.3",
     "transformers>=4.44",
 ]
+demo = [
+    "streamlit>=1.40",
+]
 
 [project.scripts]
 guard = "guard.cli:main"
@@ -33,6 +36,7 @@ dev = [
     "openai>=1.0",
     "reportlab>=5.1.3",
     "qrcode>=8.2",
+    "streamlit>=1.40",
 ]
 eval = [
     "en-core-web-sm",

@@ -152,6 +152,7 @@ def test_lite_mode_has_no_model():
     assert [r.name for r in default_rails(GuardConfig())] == ["pii", "output_leak"]
 
 
+@pytest.mark.skipif(not NerRail.available(), reason="needs the `standard` extra")
 def test_standard_mode_adds_names_rail_without_loading_it():
     rails = default_rails(GuardConfig(mode="standard", ner_min_score=0.7))
     assert [r.name for r in rails] == ["pii", "output_leak", "ner"]

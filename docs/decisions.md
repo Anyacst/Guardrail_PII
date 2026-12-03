@@ -4,6 +4,9 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | Demo ships an offline Demo AI | The presentation must work without an API key or internet; real Claude/OpenAI selectable when available |
+| 2026-12-04 | Demo tested with Streamlit's AppTest, not browser screenshots | Headless Chrome captures only Streamlit's loading skeleton; AppTest drives the real script |
+| 2026-12-04 | `guard explain` prints detected values | Developer tool for one's own machine; documented as local use |
 | 2026-12-04 | Reply check covers IDs only, not names or addresses | The LLM only saw placeholders, so a real ID in its reply is new; names in answers are often public figures |
 | 2026-12-04 | Default for new IDs in a reply: replace with `[TYPE removed]` | Keeps the answer usable; `block` and `allow` available via `output_leak` |
 | 2026-12-04 | Removed values never go into the vault | Otherwise restore would put them back |

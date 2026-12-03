@@ -29,8 +29,17 @@ def main(argv: list[str] | None = None) -> int:
     mask.add_argument("file", help="text file, or - for stdin")
     mask.add_argument("-o", "--output", help="write to this file instead of stdout")
 
+    explain = sub.add_parser("explain", help="show each detection: type, text, score, source")
+    explain.add_argument("text", help="text to check, or a path to a text file")
+
+    sub.add_parser("demo", help="open the Streamlit demo (needs the `demo` extra)")
+
     args = parser.parse_args(argv)
+    if args.command == "demo":
+        return _run_demo()
     guard = Guard(args.config)
+    if args.command == "explain":
+        return _explain(guard, args.text)
     is_file_doc = args.file != "-" and Path(args.file).suffix.lower() not in TEXT_TYPES
 
     try:
@@ -57,6 +66,34 @@ def main(argv: list[str] | None = None) -> int:
     else:
         sys.stdout.write(masked)
     return 0
+
+
+def _explain(guard: Guard, arg: str) -> int:
+    """Developer view: prints the detected values themselves, so use it on your own machine."""
+    path = Path(arg)
+    text = path.read_text(encoding="utf-8") if path.is_file() else arg
+    result = guard.scan(text)
+    if not result.decisions:
+        print("nothing found")
+    for d in result.decisions:
+        e = d.entity
+        print(
+            f"{e.type:13s} {e.value!r:32s} score {e.score:.2f}  {e.source:14s} -> {d.action.value}"
+        )
+    print(f"decision: {result.action.value}")
+    return 0
+
+
+def _run_demo() -> int:
+    import subprocess
+
+    app = Path(__file__).parent / "demo" / "app.py"
+    try:
+        import streamlit  # noqa: F401
+    except ImportError:
+        print("guard: the demo needs Streamlit: pip install 'guard-pii[demo]'", file=sys.stderr)
+        return 1
+    return subprocess.call([sys.executable, "-m", "streamlit", "run", str(app)])
 
 
 if __name__ == "__main__":
