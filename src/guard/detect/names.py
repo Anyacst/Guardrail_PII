@@ -35,15 +35,35 @@ MALE = frozenset(
 )
 
 
+# Titles before a name. Gendered ones decide when the first name is not in the lists.
+TITLES_F = frozenset(
+    "smt smt. shrimati srimati mrs mrs. ms ms. miss kumari km km. sushri bibi begum "
+    "श्रीमती सुश्री कुमारी".split()
+)
+TITLES_M = frozenset("mr mr. shri sri shree janab श्री".split())
+TITLES = (
+    TITLES_F
+    | TITLES_M
+    | frozenset("dr dr. prof prof. er er. adv adv. capt capt. col col. डॉ डॉ. प्रो".split())
+)
+
+
 def gender_of(full_name: str) -> str | None:
     """'F', 'M', or None when the first name is unknown or ambiguous."""
-    parts = full_name.split()
+    parts = [p.strip(",").casefold() for p in full_name.split()]
+    hint = None
+    while parts and (parts[0] in TITLES or parts[0].rstrip(".") in TITLES):
+        title = parts.pop(0)
+        if title in TITLES_F or title.rstrip(".") in TITLES_F:
+            hint = "F"
+        elif title in TITLES_M or title.rstrip(".") in TITLES_M:
+            hint = "M"
     if not parts:
-        return None
-    first = parts[0].strip(".,").casefold()
+        return hint
+    first = parts[0].strip(".")
     in_f, in_m = first in FEMALE, first in MALE
     if in_f == in_m:
-        return None  # unknown, or listed as both
+        return hint  # unknown, or listed as both: the title decides, if any
     return "F" if in_f else "M"
 
 

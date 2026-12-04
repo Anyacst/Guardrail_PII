@@ -7,6 +7,7 @@ about 1 time in 10, and a random 16-digit number passes Luhn about 1 time in 10.
 from __future__ import annotations
 
 import re
+import unicodedata
 
 # --- Verhoeff (Aadhaar) -------------------------------------------------------------------
 
@@ -135,13 +136,104 @@ STATE_CODES = frozenset(
 
 # --- Text normalisation -------------------------------------------------------------------
 
-# Devanagari digits ०-९ -> 0-9. One character for one character, so offsets do not move.
-_DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+INVISIBLE = "\x00"  # placeholder for characters a reader cannot see (removed by `compact`)
+_SPACES = frozenset("               　\t")
+_DASHES = frozenset("‐‑‒–—―−﹘﹣－")
+
+
+class _Fold(dict):
+    """Per-character fold, built lazily and cached: always one character for one character.
+
+    - digits of any script (Devanagari, Bengali, Gujarati, fullwidth...) -> 0-9
+    - unusual spaces (no-break, thin, ideographic, tab) -> " "; dashes and minus -> "-"
+    - invisible characters (zero-width, soft hyphen, NUL, tag characters...) -> INVISIBLE
+    - compatibility forms (fullwidth letters) -> their plain letter
+    """
+
+    def __missing__(self, code: int) -> str:
+        ch = chr(code)
+        cat = unicodedata.category(ch)
+        if cat == "Nd":
+            out = str(unicodedata.digit(ch))
+        elif ch in _SPACES:
+            out = " "
+        elif ch in _DASHES:
+            out = "-"
+        elif cat == "Cf" or ch == "\x00" or ch == "­":
+            out = INVISIBLE
+        else:
+            nfkc = unicodedata.normalize("NFKC", ch)
+            out = nfkc if len(nfkc) == 1 else ch
+        if len(out.lower()) != 1:  # e.g. "İ".lower() is two characters: keep lengths stable
+            out = out.lower()[0]
+        self[code] = out
+        return out
+
+
+_FOLD = _Fold()
 
 
 def normalize(text: str) -> str:
-    """Same length as `text`; positions in the result map 1:1 onto the original."""
-    return text.translate(_DEVANAGARI_DIGITS)
+    """Same length as `text`; positions in the result map 1:1 onto the original.
+
+    Invisible characters become INVISIBLE; use `compact` to drop them."""
+    if text.isascii() and "\x00" not in text and "\t" not in text:
+        return text
+    return text.translate(_FOLD)
+
+
+def compact(norm: str) -> tuple[str, list[int] | None]:
+    """Drop INVISIBLE characters. Returns the text and, if anything was dropped, the original
+    index of every remaining character (None means positions are unchanged)."""
+    if INVISIBLE not in norm:
+        return norm, None
+    keep = [i for i, ch in enumerate(norm) if ch != INVISIBLE]
+    return norm.replace(INVISIBLE, ""), keep
+
+
+def fold(text: str) -> tuple[str, list[int] | None]:
+    """`normalize` then `compact`: what the detectors read, plus the map back to `text`."""
+    return compact(normalize(text))
+
+
+def map_span(offsets: list[int] | None, start: int, end: int) -> tuple[int, int]:
+    """Span in folded text -> span in the original text."""
+    if offsets is None:
+        return start, end
+    return offsets[start], offsets[end - 1] + 1
+
+
+_NUMBER_WORDS = {
+    # English
+    "zero": "0", "oh": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
+    "six": "6", "seven": "7", "eight": "8", "nine": "9",
+    # Hinglish (romanised Hindi)
+    "shunya": "0", "sunya": "0", "shoonya": "0", "ek": "1", "do": "2", "teen": "3",
+    "char": "4", "chaar": "4", "chār": "4", "paanch": "5", "panch": "5", "pach": "5",
+    "chhe": "6", "chhah": "6", "che": "6", "chah": "6", "cheh": "6", "saat": "7", "sat": "7",
+    "aath": "8", "aat": "8", "ath": "8", "nau": "9", "no": "9",
+}  # fmt: skip
+NUMBER_WORD_RE = re.compile(
+    r"(?<![a-z])(?:double |triple )?(?:"
+    + "|".join(sorted(_NUMBER_WORDS, key=len, reverse=True))
+    + r")(?:[\s,.-]+(?:double |triple )?(?:"
+    + "|".join(sorted(_NUMBER_WORDS, key=len, reverse=True))
+    + r")){6,}(?![a-z])"
+)
+
+
+def words_to_digits(text: str) -> str:
+    """'nine eight double seven' -> '9877'. Non-number words are ignored."""
+    out, repeat = [], 1
+    for w in re.findall(r"[a-zā]+", text.lower()):
+        if w == "double":
+            repeat = 2
+        elif w == "triple":
+            repeat = 3
+        elif w in _NUMBER_WORDS:
+            out.append(_NUMBER_WORDS[w] * repeat)
+            repeat = 1
+    return "".join(out)
 
 
 def digits_only(s: str) -> str:

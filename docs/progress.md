@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** all 9 phases on `main` (Phase 9: commit 7b45fe3). Wrap-up: DOCX support built on branch `wrapup-docx` (awaiting review and commit); next: independent test sets, report summary.
+**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`; next: independent test sets, report summary.
 
 ## Phases
 
@@ -179,7 +179,8 @@ What is done and what is being worked on. Update at the end of every phase.
 - 2026-12-04: Phase 7 built: output leak check on replies, `check_reply()`, receipt `output` section, readable `to_text()` receipt; 231 tests. Committed and merged to `main` (ac7371c).
 - 2026-12-04: Phase 8 built: Streamlit demo with offline demo AI, CLI explain/demo, README; 236 tests. Committed and merged to `main` (8e1893c).
 - 2026-12-04: Phase 9 built: injection rail (rules + classifier), warnings in receipts, `full` mode; 262 tests. Committed and merged to `main` (7b45fe3).
-- 2026-12-04: Wrap-up: DOCX support (visible vs hidden content incl. tracked deletions), DOCX-aware receipt wording; 267 tests.
+- 2026-12-04: Wrap-up: DOCX support (visible vs hidden content incl. tracked deletions), DOCX-aware receipt wording; 267 tests. Committed and merged to `main` (d65d9ab).
+- 2026-12-04: Red-team suite (`redteam/`, 82 tests written to break guard): 75 failed at first. Fixed SDK leaks (wrap endpoints, SDK objects in history, `@guarded` lists, shared default session, restore into links, file names, thread race), detection gaps (Unicode digits and spaces, separators, spelled numbers, autocapitalised IDs, "not personal" words, far labels, CSV columns, Amex, 2-digit DOB, passport/voter ID/DL/VID), document gaps (DOCX white/tiny/style-hidden text, PDF white boxes, UTF-16 text, XML attachments, DOCX total size), injection bypasses and false blocks, config typos, allow-list spellings, overlapping spans, broken plugin rails. Now 82/82 red-team and 267/267 phase tests pass. Eval unchanged: lite F1 93.2% / 91.3%, standard 99.5% / 99.0%, injection rules 45/45 with 0/36 safe blocked. Masking 100 mixed pages: 0.31 s before, 0.38 s after.
 
 ## Open questions
 

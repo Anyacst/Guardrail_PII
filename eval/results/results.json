@@ -156,7 +156,7 @@
         "leak_rate": 0.12790697674418605,
         "leaked": 66,
         "false_mask_rate": 0.0,
-        "ms_per_sample": 0.06870694445549613,
+        "ms_per_sample": 0.08505972225167271,
         "leak_examples": [
           {
             "id": "syn-0008",
@@ -515,7 +515,7 @@
         "leak_rate": 0.009689922480620155,
         "leaked": 5,
         "false_mask_rate": 0.0,
-        "ms_per_sample": 44.800950648883976,
+        "ms_per_sample": 54.77614759111829,
         "leak_examples": [
           {
             "id": "syn-0065",
@@ -707,7 +707,7 @@
         "leak_rate": 0.2441860465116279,
         "leaked": 126,
         "false_mask_rate": 0.8191489361702128,
-        "ms_per_sample": 3.3232398133259267,
+        "ms_per_sample": 2.9028359266360186,
         "leak_examples": [
           {
             "id": "syn-0000",
@@ -1079,7 +1079,7 @@
         "leak_rate": 0.14285714285714285,
         "leaked": 7,
         "false_mask_rate": 0.08333333333333333,
-        "ms_per_sample": 0.06397082004696131,
+        "ms_per_sample": 0.07311668014153838,
         "leak_examples": [
           {
             "id": "hw-011",
@@ -1281,7 +1281,7 @@
         "leak_rate": 0.0,
         "leaked": 0,
         "false_mask_rate": 0.08333333333333333,
-        "ms_per_sample": 32.65173666004557,
+        "ms_per_sample": 36.315510839922354,
         "leak_examples": []
       },
       {
@@ -1447,7 +1447,7 @@
         "leak_rate": 0.32653061224489793,
         "leaked": 16,
         "false_mask_rate": 0.9166666666666666,
-        "ms_per_sample": 2.946684160269797,
+        "ms_per_sample": 2.595582500216551,
         "leak_examples": [
           {
             "id": "hw-003",

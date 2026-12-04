@@ -11,11 +11,13 @@ import bisect
 import re
 
 from guard.core.rail import Entity
-from guard.detect.validators import normalize
+from guard.detect.validators import fold, map_span
 from guard.masking.placeholder import normalize_value
 
 _DIGIT_TYPES = frozenset({"AADHAAR", "CARD", "BANK_ACCOUNT", "PHONE"})
-_CODE_TYPES = frozenset({"PAN", "GSTIN", "IFSC", "VEHICLE"})
+_CODE_TYPES = frozenset(
+    {"PAN", "GSTIN", "IFSC", "VEHICLE", "PASSPORT", "VOTER_ID", "DRIVING_LICENCE"}
+)
 _GAP = r"[ -]?"
 
 
@@ -32,7 +34,7 @@ def value_pattern(entity_type: str, value: str) -> re.Pattern[str] | None:
         code = normalize_value(entity_type, value)
         body = _GAP.join(re.escape(c) for c in code)
         return re.compile(rf"(?<![A-Za-z0-9]){body}(?![A-Za-z0-9])", re.I)
-    v = " ".join(normalize(value).split())
+    v = " ".join(fold(value)[0].split())
     if len(v) < 3:
         return None
     body = r"\s+".join(re.escape(w) for w in v.split(" "))
@@ -54,7 +56,7 @@ def sweep(text: str, known: list[tuple[str, str]], taken: list[Entity]) -> list[
     Fast path: a substring count tells whether a value occurs more often than it was already
     detected. Only those values get a regex search, so the usual case stays one pass.
     """
-    norm = normalize(text)
+    norm, offsets = fold(text)
     low = norm.lower()
     squashed_digits = re.sub(r"(?<=\d)[ -](?=\d)", "", norm)
     squashed_codes = re.sub(r"[ -]", "", norm).upper()
@@ -81,16 +83,15 @@ def sweep(text: str, known: list[tuple[str, str]], taken: list[Entity]) -> list[
         if rx is None:
             continue
         for m in rx.finditer(norm):
-            i = bisect.bisect_left(starts, m.start())
-            if i < len(spans) and spans[i][0] < m.end():
+            a, b = map_span(offsets, m.start(), m.end())  # back onto the original text
+            i = bisect.bisect_left(starts, a)
+            if i < len(spans) and spans[i][0] < b:
                 continue
-            if i > 0 and spans[i - 1][1] > m.start():
+            if i > 0 and spans[i - 1][1] > a:
                 continue
-            spans.insert(i, (m.start(), m.end()))
-            starts.insert(i, m.start())
-            found.append(
-                Entity(etype, text[m.start() : m.end()], m.start(), m.end(), 0.99, "known_value")
-            )
+            spans.insert(i, (a, b))
+            starts.insert(i, a)
+            found.append(Entity(etype, text[a:b], a, b, 0.99, "known_value"))
     return found
 
 

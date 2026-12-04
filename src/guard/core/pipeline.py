@@ -74,6 +74,8 @@ class Pipeline:
             receipt.rails_run.append(rail.name)
             try:
                 result = rail.check(text, ctx)
+                if not isinstance(result, RailResult):  # a plugin bug: fail closed as well
+                    raise TypeError(f"{rail.name}.check returned {type(result).__name__}")
             except Exception as exc:  # noqa: BLE001 - fail closed on any rail error
                 err = f"{rail.name}:{type(exc).__name__}"
                 receipt.errors.append(err)

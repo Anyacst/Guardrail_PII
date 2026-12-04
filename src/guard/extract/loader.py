@@ -11,7 +11,33 @@ from guard.extract.image import OcrConfig, analyze_image, open_image
 from guard.extract.pdf import Progress, extract_pdf
 
 IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".bmp"}
-TEXT_TYPES = {".txt", ".md", ".csv", ".json", ".log"}
+TEXT_TYPES = {
+    ".txt", ".md", ".csv", ".tsv", ".json", ".log", ".xml", ".html", ".htm", ".yaml", ".yml",
+}  # fmt: skip
+
+
+def decode_text(data: bytes) -> str:
+    """UTF-8, UTF-16 (Windows Notepad's "Unicode") with or without a byte-order mark, else
+    Windows-1252. Read as UTF-8, UTF-16 digits hide behind NUL bytes."""
+    import codecs
+
+    for bom, enc in (
+        (codecs.BOM_UTF8, "utf-8-sig"),
+        (codecs.BOM_UTF16_LE, "utf-16"),
+        (codecs.BOM_UTF16_BE, "utf-16"),
+    ):
+        if data.startswith(bom):
+            return data.decode(enc, errors="replace")
+    sample = data[:4000]
+    if sample and sample.count(0) > len(sample) // 4:  # many NULs: UTF-16 without a mark
+        even_nuls = sample[0::2].count(0)
+        return data.decode(
+            "utf-16-be" if even_nuls > sample[1::2].count(0) else "utf-16-le", errors="replace"
+        )
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="replace")
 
 
 class UnsupportedFile(ValueError):
@@ -51,7 +77,7 @@ def extract_bytes(
         return doc
     doc = Document(name=name, sha256=sha, pages=1)
     if kind == "text":
-        doc.add("page", data.decode("utf-8", errors="replace"), 1)
+        doc.add("page", decode_text(data), 1)
         return doc
     res = analyze_image(open_image(data), ocr)
     if res.exif:

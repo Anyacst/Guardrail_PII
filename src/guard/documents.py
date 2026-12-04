@@ -8,6 +8,7 @@ the same document reuse the cached prefix.
 from __future__ import annotations
 
 import copy
+import re
 import threading
 from collections import Counter, OrderedDict
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -20,6 +21,7 @@ from guard.extract.document import Document
 from guard.extract.image import OcrConfig
 from guard.extract.loader import extract_bytes
 from guard.extract.pdf import Progress
+from guard.masking.placeholder import PLACEHOLDER_RE
 
 if TYPE_CHECKING:
     from guard.sdk import ChatResult, Guard
@@ -43,6 +45,7 @@ class PreparedDocument:
     receipt: Receipt
     document: Document
     placeholders: tuple[str, ...] = ()
+    masked_name: str = ""  # file name as sent: names and IDs in it replaced
 
 
 class DocumentCache:
@@ -75,17 +78,26 @@ def _read(source: bytes | str | Path, name: str | None) -> tuple[bytes, str]:
     return p.read_bytes(), name or p.name
 
 
+def _safe_name(guard: Guard, name: str, session: str) -> str:
+    """Mask the file name like text ("Priya_Sharma_Aadhaar_2345....pdf" is personal data)
+    and drop quotes and line breaks, which could close the <document> tag."""
+    masked = guard.mask(re.sub(r"_+", " ", name), session, source="document").text
+    return re.sub(r'["\n\r]|</?document', "", masked)
+
+
 def prepare_document(
     guard: Guard,
     source: bytes | str | Path,
-    session: str = "default",
+    session: str | None = None,
     name: str | None = None,
     progress: Progress | None = None,
 ) -> PreparedDocument:
+    """Without `session`, the file gets its own session `doc:<hash>` holding only its values."""
     import hashlib
 
     data, name = _read(source, name)
     sha = hashlib.sha256(data).hexdigest()
+    session = session or f"doc:{sha}"
     cached = guard.documents.get(session, sha)
     # Valid only while the vault still holds its values (the vault has a time limit).
     if cached is not None and all(guard.vault.get(session, p) for p in cached.placeholders):
@@ -106,8 +118,10 @@ def prepare_document(
         "hidden_pii": dict(sorted(hidden_pii.items())),
         "warnings": len(doc.warnings),
     }
+    safe_name = _safe_name(guard, name, session)
+    placeholders = [*masked.placeholders, *(m.group(0) for m in PLACEHOLDER_RE.finditer(safe_name))]
     prepared = PreparedDocument(
-        name, sha, session, masked.text, receipt, doc, tuple(dict.fromkeys(masked.placeholders))
+        name, sha, session, masked.text, receipt, doc, tuple(dict.fromkeys(placeholders)), safe_name
     )
     guard.documents.put(prepared)
     return prepared
@@ -122,7 +136,7 @@ def _executor(guard: Guard) -> ThreadPoolExecutor:
 def submit_document(
     guard: Guard,
     source: bytes | str | Path,
-    session: str = "default",
+    session: str | None = None,
     name: str | None = None,
     progress: Progress | None = None,
 ) -> Future[PreparedDocument]:
@@ -137,25 +151,46 @@ def chat_with_document(
     llm: Any,
     model: str | None = None,
     *,
-    session: str = "default",
+    session: str | None = None,
     system: str | None = None,
     **llm_kwargs: Any,
 ) -> ChatResult:
+    """With `session`, the file and the question share it (values kept across calls).
+    Without one, the file's values are copied into a fresh session for this call only, so
+    the question's personal data never lands in the file's shared session."""
+    if isinstance(source, PreparedDocument) or session is not None:
+        prepared = (
+            source
+            if isinstance(source, PreparedDocument)
+            else prepare_document(guard, source, session)
+        )
+        if session is None and prepared.session.startswith("doc:"):
+            with guard.call_session(None) as sid:
+                for ph, value in guard.vault.items(prepared.session).items():
+                    guard.placeholders.adopt(sid, ph, value)
+                return _ask(guard, prepared, sid, question, llm, model, system, llm_kwargs)
+        return _ask(guard, prepared, prepared.session, question, llm, model, system, llm_kwargs)
+    prepared = prepare_document(guard, source, None)
+    with guard.call_session(None) as sid:
+        for ph, value in guard.vault.items(prepared.session).items():
+            guard.placeholders.adopt(sid, ph, value)
+        return _ask(guard, prepared, sid, question, llm, model, system, llm_kwargs)
+
+
+def _ask(guard, prepared, sid, question, llm, model, system, llm_kwargs) -> ChatResult:
     from guard.integrations import mask_content
     from guard.llm.anthropic_adapter import AnthropicAdapter
     from guard.llm.base import as_adapter
     from guard.sdk import PLACEHOLDER_NOTE, ChatResult
 
-    prepared = (
-        source if isinstance(source, PreparedDocument) else prepare_document(guard, source, session)
-    )
     receipt = copy.deepcopy(prepared.receipt)
-    q = guard.mask(question, prepared.session)
+    q = guard.mask(question, sid)
     receipt.merge(q.receipt)
-    user_system = mask_content(guard, system, prepared.session, receipt) if system else ""
+    user_system = mask_content(guard, system, sid, receipt) if system else ""
     full_system = "\n\n".join(p for p in (user_system, DOCUMENT_NOTE, PLACEHOLDER_NOTE) if p)
 
-    doc_block = f'<document name="{prepared.name}">\n{prepared.masked_text}\n</document>'
+    name = prepared.masked_name or "document"
+    doc_block = f'<document name="{name}">\n{prepared.masked_text}\n</document>'
     adapter = as_adapter(llm, model)
     if isinstance(adapter, AnthropicAdapter):
         content: Any = [
@@ -167,6 +202,6 @@ def chat_with_document(
     messages = [{"role": "user", "content": content}]
 
     reply = adapter.complete(messages, full_system, **llm_kwargs)
-    restored = guard.check_reply(reply, prepared.session)
+    restored = guard.check_reply(reply, sid)
     receipt.output = restored.output
     return ChatResult(restored.text, reply, messages, receipt, restored.misses)

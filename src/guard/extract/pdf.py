@@ -50,8 +50,50 @@ def _is_dark(color) -> bool:
     return False
 
 
-def _char_state(ch: dict, page, boxes: list[dict]) -> str:
-    """'visible', 'hidden' (white, tiny or off-page) or 'covered' (under a dark filled box)."""
+def _char_key(x0: float, y0: float, text: str) -> tuple:
+    return (round(x0, 1), round(y0, 1), text)
+
+
+def _painted_over(page) -> set[tuple]:
+    """Characters with a filled shape or an image drawn after them, on top: a box of any
+    colour (a white box is a common fake redaction) or a picture hides the text below it.
+    Uses drawing order from the page's content stream, so text written on top of a filled
+    table cell stays visible."""
+    from pdfminer.layout import LTChar, LTContainer, LTCurve, LTImage
+
+    seq: list = []
+
+    def walk(objs) -> None:
+        for o in objs:
+            if isinstance(o, LTChar):
+                seq.append(("c", o))
+            elif isinstance(o, LTImage) or (isinstance(o, LTCurve) and o.fill):
+                if o.width >= 3 and o.height >= 3:  # thin lines and borders hide nothing
+                    seq.append(("s", o))
+            if isinstance(o, LTContainer) and not isinstance(o, LTChar):
+                walk(o)
+
+    try:
+        walk(page.layout)
+    except Exception:  # noqa: BLE001 - layout problems: fall back to the colour rules only
+        return set()
+    if not any(kind == "s" for kind, _ in seq):
+        return set()
+    covered: set[tuple] = set()
+    shapes_after: list = []  # shapes later in the stream, built walking backwards
+    for kind, o in reversed(seq):
+        if kind == "s":
+            shapes_after.append(o)
+            continue
+        cx, cy = (o.x0 + o.x1) / 2, (o.y0 + o.y1) / 2
+        if any(s.x0 <= cx <= s.x1 and s.y0 <= cy <= s.y1 for s in shapes_after):
+            covered.add(_char_key(o.x0, o.y0, o.get_text()))
+    return covered
+
+
+def _char_state(ch: dict, page, boxes: list[dict], painted: set[tuple] = frozenset()) -> str:
+    """'visible', 'hidden' (white, tiny or off-page) or 'covered' (under a dark filled box,
+    or under any shape or image drawn on top of it)."""
     if _is_white(ch.get("non_stroking_color")) or ch.get("size", 10) < 1.5:
         return "hidden"
     if ch["x1"] < 0 or ch["x0"] > page.width or ch["bottom"] < 0 or ch["top"] > page.height:
@@ -60,14 +102,17 @@ def _char_state(ch: dict, page, boxes: list[dict]) -> str:
     for b in boxes:
         if b["x0"] <= cx <= b["x1"] and b["top"] <= cy <= b["bottom"]:
             return "covered"
+    if painted and _char_key(ch["x0"], ch["y0"], ch["text"]) in painted:
+        return "covered"
     return "visible"
 
 
-def _page_text(page, keep: str) -> str:
+def _page_text(page, keep: str, painted: set[tuple] | None = None) -> str:
     boxes = [r for r in page.rects if r.get("fill") and _is_dark(r.get("non_stroking_color"))]
+    painted = _painted_over(page) if painted is None else painted
 
     def want(obj) -> bool:
-        return obj.get("object_type") != "char" or _char_state(obj, page, boxes) == keep
+        return obj.get("object_type") != "char" or _char_state(obj, page, boxes, painted) == keep
 
     return page.filter(want).extract_text() or ""
 
@@ -137,9 +182,10 @@ def extract_pdf(
 
     with pdfplumber.open(io.BytesIO(data)) as pdf:
         for i, page in enumerate(pdf.pages, start=1):
-            visible = _page_text(page, "visible")
-            doc.add("hidden_text", _page_text(page, "hidden"), i)
-            doc.add("covered_text", _page_text(page, "covered"), i)
+            painted = _painted_over(page)
+            visible = _page_text(page, "visible", painted)
+            doc.add("hidden_text", _page_text(page, "hidden", painted), i)
+            doc.add("covered_text", _page_text(page, "covered", painted), i)
             if len(visible.strip()) < MIN_TEXT_CHARS and page.images:
                 scanned.append((i, page.to_image(resolution=300).original))
             else:
@@ -201,11 +247,16 @@ def extract_pdf(
     for old in _old_versions(data, "\n".join(visible_all)):
         doc.add("old_version", old)
     if depth < 2:
-        from guard.extract.loader import extract_bytes
+        from guard.extract.loader import UnsupportedFile, extract_bytes
 
         for att_name, blobs in (reader.attachments or {}).items():
             for blob in blobs:
-                sub = extract_bytes(blob, att_name, ocr, workers, depth=depth + 1)
+                try:
+                    sub = extract_bytes(blob, att_name, ocr, workers, depth=depth + 1)
+                except UnsupportedFile:
+                    # Not readable, so not sent; reported so the user knows it was skipped.
+                    doc.warnings.append(f"attachment {att_name} not read (unsupported type)")
+                    continue
                 doc.add("attachment", sub.llm_text(), None, att_name)
                 for s in sub.segments:
                     if not s.visible:

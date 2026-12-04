@@ -32,7 +32,7 @@ If any rail returns `block`, the pipeline stops and returns a safe message. If a
 
 The original file is never forwarded. Upload runs as a background job because OCR is slow; later questions reuse the cached masked text.
 
-Only what a reader sees is sent: page text, OCR of scanned pages, filled form fields, comments and attachments. Metadata, white or tiny text, text under black boxes, older saved versions, EXIF and QR payloads are scanned and counted in the receipt's `document` section, never sent. ID-card images are replaced by a "removed" note.
+Only what a reader sees is sent: page text, OCR of scanned pages, filled form fields, comments and attachments. Metadata, white or tiny text, text under black boxes or under any shape or image drawn on top of it, older saved versions, EXIF and QR payloads are scanned and counted in the receipt's `document` section, never sent. In DOCX the same rules apply to white text, text under 1.5 pt and text hidden directly or through a style. ID-card images are replaced by a "removed" note. The file name is masked like text before it goes into the `<document name=...>` tag.
 
 ```python
 # or guard.submit_document(...) to prepare in the background
@@ -102,9 +102,17 @@ Modes: `lite` (regex only, the default), `standard` (+NER), `full` (+injection c
 
 - Typed and consistent per session or document: `<PERSON_F_1>`, `<PERSON_M_1>`, `<AADHAAR_1>`, `<UPI_1>`.
 - Same normalized value maps to the same placeholder everywhere (page 3, page 90, metadata).
-- Restore tolerates LLM changes: `PAN_1`, `pan 1`, `[PAN_1]`, `PAN-1`, `PAN1`, `PAN_1's`. Unknown or expired placeholders stay in place and are reported as misses (`restore_miss` event).
+- Restore tolerates LLM changes: `PAN_1`, `pan 1`, `[PAN_1]`, `PAN-1`, `PAN1`, `PAN_1's`, markdown-escaped `PAN\_1`, and `Person 1` for `<PERSON_F_1>` when only one person has that number. Unknown or expired placeholders stay in place and are reported as misses (`restore_miss` event).
+- Restore never puts a value inside a link or image address (`https://...`, a markdown `](...)` target, `src=`/`href=`); those placeholders stay and are counted as `withheld_in_links`. A bare spaced form used as a heading ("Email 1:") is left alone.
+- Text in the user's message that already looks like a placeholder is not reused: new placeholders skip those names.
 - Known-value sweep: once a value is found, every other copy of it is masked too, in any spelling, including copies in later messages of the same session.
 - A blocked request raises `GuardBlocked`; its message carries reasons only, never the text.
+
+## Sessions
+
+`mask()`, `restore()` and `check_reply()` default to the session `"default"` (one user). `chat()`, `chat_with_document()`, `wrap()` and `@guarded` default to a fresh session per call, deleted afterwards: they re-send the whole history, so nothing is lost, and one user's reply can never restore another user's values. Pass `session=` to keep values across calls. A document prepared without a session gets its own session `doc:<hash>` holding only the file's values; each question copies them into a per-call session.
+
+`wrap()` guards `messages.create`, `messages.count_tokens` and `beta.messages.create` (Anthropic), and `chat.completions.create` and `responses.create` (OpenAI). Any other endpoint raises `NotGuarded` instead of sending text raw; streaming is not supported yet. Message content may be dicts or SDK objects (`response.content`); unsupported block types raise.
 
 ## Public API (planned)
 

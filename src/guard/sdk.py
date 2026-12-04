@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import uuid
 from collections import Counter
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -13,7 +15,7 @@ from guard.core.events import EventBus, Handler
 from guard.core.pipeline import Pipeline, PipelineResult
 from guard.core.rail import Action, Context, Entity, Rail
 from guard.core.receipt import Receipt
-from guard.masking.placeholder import PlaceholderFactory
+from guard.masking.placeholder import PLACEHOLDER_RE, PlaceholderFactory
 from guard.masking.restore import RestoreResult, restore_text
 from guard.masking.sweep import label_type, sweep
 from guard.masking.vault import MemoryVault, Vault
@@ -123,7 +125,7 @@ class Guard:
         if self.config.monitor:
             return MaskResult(text, session, result.receipt)
 
-        to_mask = _non_overlapping(result.entities(Action.MASK))
+        to_mask = _non_overlapping(result.entities(Action.MASK), text)
         # Known-value sweep: other copies of values found now or earlier in this session.
         known = [(e.type, e.value) for e in to_mask]
         known += [(label_type(p), v) for p, v in self.vault.items(session).items()]
@@ -134,9 +136,22 @@ class Guard:
         ]
         for e in extra:
             result.receipt.count(e.type, Action.MASK)
-        to_mask = _non_overlapping(to_mask + extra)
+        to_mask = _non_overlapping(to_mask + extra, text)
+        # Text that already looks like a placeholder ("<PHONE_1>" in a template the user
+        # pasted) must not collide with ours: new placeholders skip those names, and one that
+        # already means a real value in this session is itself hidden as <LITERAL_n>.
+        literal = {m.group(0) for m in PLACEHOLDER_RE.finditer(text)}
+        if literal:
+            known_now = self.vault.items(session)
+            clash = [
+                Entity("LITERAL", m.group(0), m.start(), m.end(), 1.0, "literal")
+                for m in PLACEHOLDER_RE.finditer(text)
+                if m.group(0) in known_now
+            ]
+            to_mask = _non_overlapping(to_mask + clash, text)
+        avoid = frozenset(literal)
         # Assign placeholders left to right so numbering follows reading order.
-        names = [self.placeholders.placeholder_for(session, e) for e in to_mask]
+        names = [self.placeholders.placeholder_for(session, e, avoid) for e in to_mask]
         pieces, pos = [], 0
         for ent, name in zip(to_mask, names, strict=True):
             pieces += [text[pos : ent.start], name]
@@ -157,14 +172,14 @@ class Guard:
         policy_action = self.config.output_leak
 
         def policy(e: Entity) -> Action:
-            return Action.ALLOW if self.config.is_allowed(e.value) else policy_action
+            return Action.ALLOW if self.config.is_allowed(e.value, e.type) else policy_action
 
         out = self.pipeline.run(reply, Context(session_id=session, side="output"), policy)
         if out.blocked:
             raise GuardBlocked(out.receipt)
         text, removed = reply, Counter()
         if not self.config.monitor:
-            leaks = _non_overlapping(out.entities(Action.MASK))
+            leaks = _non_overlapping(out.entities(Action.MASK), reply)
             pieces, pos = [], 0
             for e in leaks:
                 pieces += [reply[pos : e.start], f"[{e.type} removed]"]
@@ -182,6 +197,8 @@ class Guard:
             "restored": result.restored,
             "restore_misses": len(result.misses),
         }
+        if result.withheld:
+            result.output["withheld_in_links"] = len(result.withheld)
         return result
 
     def restore(self, text: str, session: str = "default") -> RestoreResult:
@@ -191,13 +208,29 @@ class Guard:
             self.events.emit("restore_miss", {"session": session, "placeholders": result.misses})
         return result
 
+    @contextmanager
+    def call_session(self, session: str | None):
+        """The given session, or a fresh one for this call only, deleted afterwards.
+
+        One-call helpers (chat, chat_with_document, wrap, @guarded) re-send the whole history
+        each time, so they need no session across calls. Sharing a fixed "default" would let
+        one user's reply restore another user's values."""
+        if session is not None:
+            yield session
+            return
+        temp = f"call-{uuid.uuid4().hex}"
+        try:
+            yield temp
+        finally:
+            self.vault.drop(temp)
+
     def chat(
         self,
         messages: list[dict[str, Any]],
         llm: Any,
         model: str | None = None,
         *,
-        session: str = "default",
+        session: str | None = None,
         system: str | None = None,
         **llm_kwargs: Any,
     ) -> ChatResult:
@@ -205,40 +238,44 @@ class Guard:
 
         `llm` is an Anthropic or OpenAI client, an `LLMAdapter`, or a function
         `(messages, system) -> str`. Raises GuardBlocked before any call if policy blocks.
+        Without `session`, values live only for this call (pass one to keep them).
         """
         from guard.integrations import mask_content, mask_messages
         from guard.llm.base import as_adapter
 
         adapter = as_adapter(llm, model)
-        receipt = Receipt()
-        masked = mask_messages(self, messages, session, receipt)
-        user_system = mask_content(self, system, session, receipt) if system else ""
-        full_system = f"{user_system}\n\n{PLACEHOLDER_NOTE}".strip()
+        with self.call_session(session) as sid:
+            receipt = Receipt()
+            masked = mask_messages(self, messages, sid, receipt)
+            user_system = mask_content(self, system, sid, receipt) if system else ""
+            full_system = f"{user_system}\n\n{PLACEHOLDER_NOTE}".strip()
 
-        reply = adapter.complete(masked, full_system, **llm_kwargs)
-        restored = self.check_reply(reply, session)
-        receipt.output = restored.output
-        return ChatResult(restored.text, reply, masked, receipt, restored.misses)
+            reply = adapter.complete(masked, full_system, **llm_kwargs)
+            restored = self.check_reply(reply, sid)
+            receipt.output = restored.output
+            return ChatResult(restored.text, reply, masked, receipt, restored.misses)
 
-    def wrap(self, client: Any, session: str = "default") -> Any:
+    def wrap(self, client: Any, session: str | None = None) -> Any:
         """Guard an existing Anthropic or OpenAI client without changing the calling code."""
         from guard.integrations import GuardedClient
 
         return GuardedClient(self, client, session)
 
-    def guarded(self, session: str = "default"):
+    def guarded(self, session: str | None = None):
         """Decorator using this guard: `@guard.guarded()`."""
         from guard.integrations import guarded
 
         return guarded(self, session)
 
-    def prepare_document(self, source, session: str = "default", name=None, progress=None):
-        """Extract and mask a file (PDF, image, text) once; cached per session and file."""
+    def prepare_document(self, source, session: str | None = None, name=None, progress=None):
+        """Extract and mask a file (PDF, image, text) once; cached per session and file.
+
+        Without `session`, the file gets its own session (holding only the file's values)."""
         from guard.documents import prepare_document
 
         return prepare_document(self, source, session, name, progress)
 
-    def submit_document(self, source, session: str = "default", name=None, progress=None):
+    def submit_document(self, source, session: str | None = None, name=None, progress=None):
         """Same as prepare_document, in the background: returns a Future."""
         from guard.documents import submit_document
 
@@ -251,7 +288,7 @@ class Guard:
         llm: Any,
         model: str | None = None,
         *,
-        session: str = "default",
+        session: str | None = None,
         system: str | None = None,
         **llm_kwargs: Any,
     ) -> ChatResult:
@@ -263,10 +300,19 @@ class Guard:
         )
 
 
-def _non_overlapping(entities: list[Entity]) -> list[Entity]:
-    """Entities from different rails may overlap; keep the first-starting, longest one."""
+def _non_overlapping(entities: list[Entity], text: str | None = None) -> list[Entity]:
+    """Entities from different rails may overlap. Contained spans are dropped; spans that
+    only partly overlap are merged, so the part sticking out is hidden too. The merged span
+    takes the type of the longer entity."""
     kept: list[Entity] = []
     for e in sorted(entities, key=lambda e: (e.start, -(e.end - e.start))):
         if not kept or e.start >= kept[-1].end:
             kept.append(e)
+        elif e.end > kept[-1].end:
+            k = kept[-1]
+            longer = k if k.end - k.start >= e.end - e.start else e
+            value = (
+                text[k.start : e.end] if text is not None else k.value + e.value[k.end - e.start :]
+            )
+            kept[-1] = Entity(longer.type, value, k.start, e.end, max(k.score, e.score), "merged")
     return kept

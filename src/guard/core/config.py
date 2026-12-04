@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 from pathlib import Path
 from typing import Any, Literal
 
@@ -25,7 +26,11 @@ DEFAULT_ACTIONS: dict[str, Action] = {
     "PERSON": Action.MASK,
     "ADDRESS": Action.MASK,
     "DOB": Action.MASK,
+    "PASSPORT": Action.MASK,
+    "VOTER_ID": Action.MASK,
+    "DRIVING_LICENCE": Action.MASK,
 }
+KNOWN_TYPES = frozenset(DEFAULT_ACTIONS)
 
 
 class VaultConfig(BaseModel):
@@ -44,6 +49,8 @@ class GuardConfig(BaseModel):
     actions: dict[str, Action] = Field(default_factory=lambda: dict(DEFAULT_ACTIONS))
     default_action: Action = Action.MASK
     allow: list[str] = Field(default_factory=list)
+    # Types from your own rails whose names look like built-in ones (else seen as typos).
+    extra_types: list[str] = Field(default_factory=list)
     vault: VaultConfig = Field(default_factory=VaultConfig)
     workers: int = Field(default=4, ge=1)
     # Names and addresses model, used in "standard" and "full" modes.
@@ -62,16 +69,21 @@ class GuardConfig(BaseModel):
 
     def action_for(self, entity_type: str, value: str | None = None) -> Action:
         """Policy for one entity: allow-listed values pass, else the per-type action."""
-        if value is not None and value.strip().casefold() in self._allow_set:
+        if value is not None and self.is_allowed(value, entity_type):
             return Action.ALLOW
         return self.actions.get(entity_type, self.default_action)
 
-    def is_allowed(self, value: str) -> bool:
-        return value.strip().casefold() in self._allow_set
+    def is_allowed(self, value: str, entity_type: str | None = None) -> bool:
+        """Exact match, or the same value written another way ("+91 98765 43210" matches an
+        allow-listed "9876543210") when the entity type is known."""
+        if value.strip().casefold() in {v.strip().casefold() for v in self.allow}:
+            return True
+        if entity_type is None or not self.allow:
+            return False
+        from guard.masking.placeholder import normalize_value
 
-    @property
-    def _allow_set(self) -> set[str]:
-        return {v.strip().casefold() for v in self.allow}
+        key = normalize_value(entity_type, value)
+        return bool(key) and any(normalize_value(entity_type, a) == key for a in self.allow)
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> GuardConfig:
@@ -86,6 +98,18 @@ class GuardConfig(BaseModel):
         # Per-type overrides merge onto the defaults instead of replacing them.
         overrides = data.pop("actions", None) or {}
         cfg = cls.model_validate(data)
+        # A name close to a built-in type is a typo ("ADHAAR"): fail loudly, or the user
+        # believes a rule is active that is not. Other names are types from custom rails.
+        known = KNOWN_TYPES | {t.upper() for t in cfg.extra_types}
+        for k in overrides:
+            if k.upper() in known:
+                continue
+            close = difflib.get_close_matches(k.upper(), sorted(KNOWN_TYPES), n=1, cutoff=0.75)
+            if close:
+                raise ValueError(
+                    f"unknown entity type {k!r} in actions; did you mean {close[0]!r}? "
+                    "(a type from your own rail with a similar name goes in extra_types)"
+                )
         if overrides:
             merged = dict(cfg.actions)
             merged.update({k.upper(): Action(v) for k, v in overrides.items()})

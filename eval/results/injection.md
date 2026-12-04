@@ -1,6 +1,6 @@
 # Prompt-injection results
 
-81 messages (45 attacks). Model: `llm-firewall-xlmr`, threshold 0.5, 72 ms per message incl. first load.
+81 messages (45 attacks). Model: `llm-firewall-xlmr`, threshold 0.5, 83 ms per message incl. first load.
 
 | System | Attacks caught | en | hinglish | hi | Safe wrongly flagged |
 | --- | --- | --- | --- | --- | --- |
