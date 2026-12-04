@@ -61,6 +61,8 @@ class GeminiAdapter(LLMAdapter):
         self.max_output_tokens = max_output_tokens
         self.poll_seconds = poll_seconds
         self.poll_timeout = poll_timeout
+        # Token counts of the last request ({"prompt", "candidates", "total"}), None if unknown.
+        self.last_usage: dict[str, int | None] | None = None
 
     # --- requests ---------------------------------------------------------------------------
 
@@ -82,10 +84,23 @@ class GeminiAdapter(LLMAdapter):
         return out
 
     def _generate(self, contents: list[dict[str, Any]], system: str, kwargs) -> str:
+        self.last_usage = None
         response = self.client.models.generate_content(
             model=self.model, contents=contents, config=self._config(system, kwargs)
         )
+        self.last_usage = self._usage(response)
         return self._text(response)
+
+    @staticmethod
+    def _usage(response: Any) -> dict[str, int | None] | None:
+        meta = getattr(response, "usage_metadata", None)
+        if meta is None:
+            return None
+        return {
+            "prompt": getattr(meta, "prompt_token_count", None),
+            "candidates": getattr(meta, "candidates_token_count", None),
+            "total": getattr(meta, "total_token_count", None),
+        }
 
     @staticmethod
     def _text(response: Any) -> str:

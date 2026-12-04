@@ -1,0 +1,242 @@
+{
+  "note": "Synthetic documents; every value is fake.",
+  "documents": [
+    {
+      "id": "bank_statement",
+      "file": "bank_statement.pdf",
+      "kind": "text PDF, ruled table",
+      "questions": [
+        {
+          "id": "q1",
+          "question": "What amount was debited on 12-03-2026? Reply with only the number.",
+          "needs": "table row",
+          "score": {
+            "type": "number",
+            "value": 3275.5,
+            "tol": 0.01
+          }
+        },
+        {
+          "id": "q2",
+          "question": "What is the sum of all credits in the statement? Reply with only the number.",
+          "needs": "table sum",
+          "score": {
+            "type": "number",
+            "value": 86542.75,
+            "tol": 0.01
+          }
+        },
+        {
+          "id": "q3",
+          "question": "What is the account holder's PAN? Reply with only the PAN.",
+          "needs": "PII restore",
+          "score": {
+            "type": "exact",
+            "value": "BNRPV4821K"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sales_chart",
+      "file": "sales_chart.pdf",
+      "kind": "bar chart as a picture in a PDF",
+      "questions": [
+        {
+          "id": "q1",
+          "question": "In the bar chart, which month has the highest sales? Reply with only the month.",
+          "needs": "chart",
+          "score": {
+            "type": "any_of",
+            "values": [
+              "Apr",
+              "April"
+            ]
+          }
+        },
+        {
+          "id": "q2",
+          "question": "Reading the bar chart, about how much were the sales in February, in Rs lakh? Reply with only the number.",
+          "needs": "chart",
+          "score": {
+            "type": "number",
+            "value": 67,
+            "tol": 5
+          }
+        },
+        {
+          "id": "q3",
+          "question": "In the bar chart, how many months have sales above 60 lakh? Reply with only the number.",
+          "needs": "chart",
+          "score": {
+            "type": "number",
+            "value": 3,
+            "tol": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "scanned_letter",
+      "file": "scanned_letter.pdf",
+      "kind": "scanned page, no text layer",
+      "questions": [
+        {
+          "id": "q1",
+          "question": "What is the sanctioned loan amount in rupees? Reply with only the number.",
+          "needs": "scan (OCR)",
+          "score": {
+            "type": "number",
+            "value": 340000,
+            "tol": 0
+          }
+        },
+        {
+          "id": "q2",
+          "question": "What is the interest rate in percent per year? Reply with only the number.",
+          "needs": "scan (OCR)",
+          "score": {
+            "type": "number",
+            "value": 9.25,
+            "tol": 0.001
+          }
+        },
+        {
+          "id": "q3",
+          "question": "On what date is the first instalment due? Reply in DD-MM-YYYY format.",
+          "needs": "scan (OCR)",
+          "score": {
+            "type": "exact",
+            "value": "10-05-2026"
+          }
+        }
+      ]
+    },
+    {
+      "id": "receipt",
+      "file": "receipt.png",
+      "kind": "receipt image",
+      "questions": [
+        {
+          "id": "q1",
+          "question": "What was the amount charged for the sunflower oil line? Reply with only the number.",
+          "needs": "receipt row",
+          "score": {
+            "type": "number",
+            "value": 546,
+            "tol": 0.01
+          }
+        },
+        {
+          "id": "q2",
+          "question": "What is the total amount on the receipt, including GST? Reply with only the number.",
+          "needs": "receipt total",
+          "score": {
+            "type": "number",
+            "value": 2074.8,
+            "tol": 0.01
+          }
+        },
+        {
+          "id": "q3",
+          "question": "What is the customer's name? Reply with only the name.",
+          "needs": "PII restore",
+          "score": {
+            "type": "exact",
+            "value": "Meera Nair"
+          }
+        }
+      ]
+    },
+    {
+      "id": "invoice",
+      "file": "invoice.pdf",
+      "kind": "table with a header spanning columns",
+      "questions": [
+        {
+          "id": "q1",
+          "question": "What is the GST amount on the Desk lamp line? Reply with only the number.",
+          "needs": "spanning header",
+          "score": {
+            "type": "number",
+            "value": 765.0,
+            "tol": 0.01
+          }
+        },
+        {
+          "id": "q2",
+          "question": "What is the taxable value of the Whiteboard line? Reply with only the number.",
+          "needs": "spanning header",
+          "score": {
+            "type": "number",
+            "value": 3600,
+            "tol": 0.01
+          }
+        },
+        {
+          "id": "q3",
+          "question": "What is the grand total including GST? Reply with only the number.",
+          "needs": "table total",
+          "score": {
+            "type": "number",
+            "value": 23187.0,
+            "tol": 0.01
+          }
+        }
+      ]
+    },
+    {
+      "id": "account_form",
+      "file": "account_form.pdf",
+      "kind": "form with drawn tick boxes",
+      "questions": [
+        {
+          "id": "q1",
+          "question": "Which account type is ticked on the form? Reply with only the option.",
+          "needs": "checkbox",
+          "score": {
+            "type": "all_of",
+            "values": [
+              "Current"
+            ],
+            "none_of": [
+              "Savings",
+              "Fixed deposit"
+            ]
+          }
+        },
+        {
+          "id": "q2",
+          "question": "Which services are ticked on the form? List them separated by commas.",
+          "needs": "checkbox",
+          "score": {
+            "type": "all_of",
+            "values": [
+              "Debit card",
+              "SMS alerts",
+              "Passbook"
+            ],
+            "none_of": [
+              "Cheque book",
+              "Net banking"
+            ]
+          }
+        },
+        {
+          "id": "q3",
+          "question": "Is a nominee required according to the ticked box? Reply Yes or No.",
+          "needs": "checkbox",
+          "score": {
+            "type": "all_of",
+            "values": [
+              "No"
+            ],
+            "none_of": [
+              "Yes"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

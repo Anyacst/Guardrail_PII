@@ -292,3 +292,17 @@ def test_gemini_client_is_recognised():
     Client.__module__ = "google.genai.client"
     a = as_adapter(Client(), model="gemini-4-hydrogen")
     assert isinstance(a, GeminiAdapter) and a.model == "gemini-4-hydrogen"
+
+
+def test_last_usage_reads_token_counts():
+    response = reply("answer")
+    response.usage_metadata = SimpleNamespace(
+        prompt_token_count=1200, candidates_token_count=8, total_token_count=1208
+    )
+    llm = GeminiAdapter(FakeGemini(response=response), poll_seconds=0)
+    assert llm.last_usage is None
+    llm.complete_file(PDF, [_user()], "")
+    assert llm.last_usage == {"prompt": 1200, "candidates": 8, "total": 1208}
+    bare = adapter("no usage")  # response without usage_metadata
+    bare.complete([_user()], "")
+    assert bare.last_usage is None
