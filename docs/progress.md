@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phase 11 (docs) done; next: phase 12 (ID validators), not started.
+**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-12 done; next: phase 13 (ID scorer), not started.
 
 ## Phases
 
@@ -20,7 +20,7 @@ What is done and what is being worked on. Update at the end of every phase.
 | 9 | Injection rail (optional) | Hinglish attacks blocked | Done | model 35/45, rules 45/45 (optimistic); 0 safe blocked; 262 tests |
 | 10 | Sanitised PDF (wrap-up) | Sanitised copy of the test PDFs has 0 personal values left; layout kept | Done (commit 5f62169) | 0 leaks on all test PDFs; 20 pages: 119 ms/page without page OCR, 663 ms/page with; 287 tests |
 | 11 | v2 docs | CLAUDE.md, `architecture.md`, `decisions.md` updated for send modes, file-mode rules, ID scoring, Hindi freeze; approved by the user | Done | none (no code) |
-| 12 | ID validators | Passport MRZ check digits and DL state code/year checks; unit tests pass | Not started | |
+| 12 | ID validators | Passport MRZ check digits and DL state code/year checks; unit tests pass | Done | 22 new tests (ICAO specimen vector, OCR confusions, DL formats); 309 tests |
 | 13 | ID scorer | YAML template loader, fuzzy keywords, weighted evidence, 2-kinds rule, negative cap, bands; unit tests on a toy template | Not started | |
 | 14 | 5 ID templates | Aadhaar, PAN, Passport, DL, Voter ID wired into `id_card_reason`; medium or high = block whole; old ID tests and blurry-card cases pass | Not started | |
 | 15 | ID eval | SPECIMEN cards per type, blur 0-3, negative set; thresholds tuned; `eval/results/idcard.md` | Not started | detection % by type/blur, false-positive %, old vs new |
@@ -215,10 +215,10 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - [x] User reviews and approves the text
 
 ### Phase 12: ID validators
-- [ ] Passport MRZ: line formats and ICAO 9303 check digits (weights 7, 3, 1)
-- [ ] Driving licence: state-code list and plausible year
-- [ ] Reuse Verhoeff (Aadhaar) and PAN structure from `detect/validators.py`
-- [ ] Unit tests with synthetic valid and invalid values
+- [x] Passport MRZ: line formats and ICAO 9303 check digits (weights 7, 3, 1); `mrz_valid`, `find_mrz` return how many of the 5 checks pass; digit-only fields fix OCR confusions (O/0, I/1, S/5, B/8...); dropped name fillers padded
+- [x] Driving licence: `dl_valid` checks state code (vehicle list plus UA) and a year from 1900 to now
+- [x] Reuse Verhoeff (Aadhaar) and PAN structure from `detect/validators.py` (unchanged)
+- [x] Unit tests with synthetic valid and invalid values (`tests/test_id_validators.py`)
 
 ### Phase 13: ID scorer
 - [ ] Template schema (YAML in `src/guard/extract/id_templates/`): titles, issuers, keywords, ID labels and values, fields, visual signals, negatives, weights, `source:`, `verified:`
@@ -303,6 +303,8 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - 2026-12-04: Phase 10 (wrap-up): sanitised PDF with in-place PyMuPDF redaction, image checks (OCR, QR, YuNet faces, ID cards), page OCR, cleanup and fail-closed self-check, `guard redact`; 287 tests. Committed and merged to `main` (5f62169).
 
 - 2026-12-04: Phase 11: v2 docs (send modes, image sanitising, ID-card scoring, Hindi freeze) in CLAUDE.md, `architecture.md`, `decisions.md`, `PROJECT.md`. Approved and merged to `main`.
+
+- 2026-12-04: Phase 12: passport MRZ (ICAO 9303) and driving-licence checks in `detect/validators.py`; 22 new tests, 309 total. Not wired into ID-card detection yet (phase 14).
 
 ## Open questions
 

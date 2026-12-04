@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from dataclasses import dataclass
 
 # --- Verhoeff (Aadhaar) -------------------------------------------------------------------
 
@@ -132,6 +133,125 @@ STATE_CODES = frozenset(
     "AN AP AR AS BR CG CH DD DL DN GA GJ HP HR JH JK KA KL LA LD MH ML MN MP MZ NL OD OR "
     "PB PY RJ SK TN TR TS UK UP WB".split()
 )
+
+
+# --- Driving licence ----------------------------------------------------------------------
+
+# Current national format: state code, RTO number, year of issue, 7 digits
+# ("MH12 2015 0012345", "MH-12-2015-0012345", "MH1220150012345"). Older state formats
+# are not checked here; they count only after a "DL No" label.
+_DL_RE = re.compile(r"^([A-Z]{2})[ -]?(\d{2})[ -]?((?:19|20)\d{2})[ -]?(\d{7})$")
+DL_STATE_CODES = STATE_CODES | {"UA"}  # UA: Uttarakhand's code on older licences
+
+
+def dl_valid(number: str, current_year: int | None = None) -> bool:
+    """State code is real and the year of issue is not in the future."""
+    import datetime
+
+    m = _DL_RE.match(number.strip().upper())
+    if not m:
+        return False
+    year = current_year or datetime.date.today().year
+    return m.group(1) in DL_STATE_CODES and int(m.group(3)) <= year
+
+
+# --- Passport machine-readable zone (ICAO 9303, TD3) --------------------------------------
+
+# Two lines of 44 characters at the foot of the passport data page:
+#   P<IND<surname><<given<names<<<<<<<<<<<<<<<<<
+#   <doc no 9><c><nat 3><birth 6><c><sex><expiry 6><c><personal no 14><c><composite c>
+MRZ_LEN = 44
+_MRZ_LINE1 = re.compile(r"^P[A-Z<][A-Z<]{3}[A-Z<]{39}$")
+_MRZ_LINE2 = re.compile(
+    r"^[A-Z0-9<]{9}[0-9<][A-Z<]{3}[0-9]{6}[0-9][MFX<][0-9]{6}[0-9][A-Z0-9<]{14}[0-9<][0-9]$"
+)
+_MRZ_WEIGHTS = (7, 3, 1)
+# OCR confusions in fields that may only hold digits (dates and check digits).
+_MRZ_DIGIT_FIX = str.maketrans("OQDILZSBG", "001112586")
+
+
+@dataclass(frozen=True, slots=True)
+class MrzCheck:
+    country: str  # issuing state, e.g. "IND"
+    checks_passed: int  # of `checks_total`: number, birth, expiry, personal number, composite
+    checks_total: int = 5
+
+    @property
+    def all_passed(self) -> bool:
+        return self.checks_passed == self.checks_total
+
+
+def mrz_check_digit(field: str) -> str:
+    """ICAO 9303: 0-9 keep their value, A-Z are 10-35, '<' is 0; weights 7, 3, 1."""
+    total = 0
+    for i, ch in enumerate(field):
+        if ch.isdigit():
+            value = int(ch)
+        elif "A" <= ch <= "Z":
+            value = ord(ch) - 55
+        else:
+            value = 0
+        total += value * _MRZ_WEIGHTS[i % 3]
+    return str(total % 10)
+
+
+def _clean_mrz_line(line: str) -> str:
+    line = re.sub(r"\s+", "", line.upper()).replace("«", "<")
+    return line
+
+
+def _fix_digits(line2: str) -> str:
+    """Apply digit fixes only where the format allows digits alone."""
+    chars = list(line2)
+    for start, end in ((9, 10), (13, 20), (21, 28), (42, 44)):
+        for i in range(start, end):
+            if chars[i] != "<":
+                chars[i] = chars[i].translate(_MRZ_DIGIT_FIX)
+    return "".join(chars)
+
+
+def mrz_valid(line1: str, line2: str) -> MrzCheck | None:
+    """Check a TD3 (passport) MRZ. Returns None if the lines do not have the MRZ shape;
+    otherwise how many of the 5 check digits are right (OCR noise can break some)."""
+    line1, line2 = _clean_mrz_line(line1), _clean_mrz_line(line2)
+    if line1.startswith("P") and 10 <= len(line1) < MRZ_LEN:
+        # OCR often drops the trailing fillers of the name; line 2 stays strict (check digits).
+        line1 = line1.ljust(MRZ_LEN, "<")
+    if len(line1) != MRZ_LEN or len(line2) != MRZ_LEN or not _MRZ_LINE1.match(line1):
+        return None
+    line2 = _fix_digits(line2)
+    if not _MRZ_LINE2.match(line2):
+        return None
+
+    def ok(field: str, check: str) -> bool:
+        if check == "<":  # allowed only for an empty optional field
+            return set(field) == {"<"}
+        return mrz_check_digit(field) == check
+
+    composite = line2[0:10] + line2[13:20] + line2[21:43]
+    passed = sum(
+        (
+            ok(line2[0:9], line2[9]),
+            ok(line2[13:19], line2[19]),
+            ok(line2[21:27], line2[27]),
+            ok(line2[28:42], line2[42]),
+            ok(composite, line2[43]),
+        )
+    )
+    return MrzCheck(country=line1[2:5].replace("<", ""), checks_passed=passed)
+
+
+def find_mrz(text: str) -> MrzCheck | None:
+    """Find a passport MRZ in OCR text: two neighbouring lines with the MRZ shape.
+    Returns the best-scoring pair, or None."""
+    lines = [_clean_mrz_line(x) for x in text.splitlines()]
+    lines = [x for x in lines if x]
+    best: MrzCheck | None = None
+    for a, b in zip(lines, lines[1:], strict=False):
+        found = mrz_valid(a, b)
+        if found and (best is None or found.checks_passed > best.checks_passed):
+            best = found
+    return best
 
 
 # --- Text normalisation -------------------------------------------------------------------
