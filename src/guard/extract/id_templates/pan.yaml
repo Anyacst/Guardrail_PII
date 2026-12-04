@@ -1,0 +1,43 @@
+# PAN card and e-PAN.
+document_type: pan
+extends: base
+label: PAN card
+source: https://www.incometax.gov.in/
+
+titles:
+  weight: 5
+  patterns:
+    - permanent account number
+issuers:
+  weight: 4
+  patterns:
+    - income tax department
+    - 're:आयकर\s*विभाग'
+keywords:
+  weight: 2
+  patterns:
+    - government of india
+    - 're:govt\.?\s+of\s+india'
+    - 're:\be-?pan\b'
+
+id_numbers:
+  - name: pan
+    # 4th letter: holder type; structure only (no public check algorithm) -> medium strength
+    pattern: '\b[a-z]{3}[pchfatbljge][a-z]\d{4}[a-z]\b'
+    validator: pan
+    strength: medium
+    weight: 3
+    source: https://www.incometax.gov.in/
+
+fields:
+  weight: 1
+  max: 3
+  items:
+    name: {label: '\bname\b', value: words}
+    father: {label: "father'?s?\\s+name", value: words}
+    dob: {label: '\bdate\s+of\s+birth\b|\bdob\b', value: date}
+    signature: {label: '\bsignature\b'}
+
+visual:
+  face: {count: 1, weight: 2}
+  shape: {ratio: [1.45, 1.75], weight: 1}

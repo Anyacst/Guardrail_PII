@@ -1,8 +1,9 @@
 """Images: OCR (English + Hindi), QR codes, EXIF, and ID-card detection.
 
 An image that looks like an identity document (Aadhaar, PAN, voter ID, passport, licence) is
-blocked whole: OCR can miss the photo, signature and QR payload, so masking its text is not
-enough. Its text is extracted only to report what was blocked, and never sent.
+blocked whole (scored by the `guard.extract.idcard` templates): OCR can miss the photo,
+signature and QR payload, so masking its text is not enough. Its text is extracted only to
+report what was blocked, and never sent.
 """
 
 from __future__ import annotations
@@ -12,24 +13,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from PIL import ExifTags, Image
-
-# Card markers, grouped: each group counts once. A real ID card shows several groups in
-# little text; a scanned form that merely mentions "Aadhaar" does not get blocked.
-ID_CARD_MARKERS: tuple[tuple[str, ...], ...] = (
-    ("aadhaar", "aadhar", "आधार"),
-    ("government of india", "govt of india", "govt. of india", "भारत सरकार"),
-    ("unique identification", "uidai"),
-    ("income tax department", "आयकर विभाग"),
-    ("permanent account number",),
-    ("election commission", "elector", "निर्वाचन"),
-    ("year of birth", "date of birth", "dob", "जन्म तिथि", "जन्म वर्ष"),
-    ("enrolment no", "vid"),
-    ("republic of india", "passport"),
-    ("driving licence", "driving license"),
-    ("male", "female", "पुरुष", "महिला"),
-)
-ID_CARD_MIN_MARKERS = 2
-ID_CARD_MAX_TEXT = 600  # characters of OCR text; full form pages have far more
 
 
 @dataclass(slots=True)
@@ -111,29 +94,22 @@ def read_exif(image: Image.Image) -> str:
     return "\n".join(parts)
 
 
-def id_card_reason(text: str, qr: list[str]) -> str | None:
-    for payload in qr:
-        p = payload.strip()
-        # Aadhaar QR: XML with a uid attribute, or the secure QR's very long number.
-        if "uid=" in p.lower() or "printletterbarcodedata" in p.lower():
-            return "Aadhaar QR code"
-        if p.isdigit() and len(p) > 100:
-            return "Aadhaar secure QR code"
-    low = text.casefold()
-    if len(low.strip()) > ID_CARD_MAX_TEXT:
+def id_card_reason(
+    text: str,
+    qr: list[str],
+    size: tuple[int, int] | None = None,
+    faces: int | None = None,
+) -> str | None:
+    """Why this image counts as a government ID (medium or high band), or None.
+
+    Scored by the templates in `id_templates/` (see `guard.extract.idcard`). The reason names
+    the document type and the kinds of evidence found, never the values."""
+    from guard.extract.idcard import classify
+
+    match = classify(text, qr, size=size, faces=faces)
+    if match is None or not match.is_id:
         return None
-    hits = [g[0] for g in ID_CARD_MARKERS if any(_has_word(low, w) for w in g)]
-    if len(hits) >= ID_CARD_MIN_MARKERS:
-        return "identity document (" + ", ".join(hits) + ")"
-    return None
-
-
-def _has_word(low: str, word: str) -> bool:
-    import re
-
-    if word.isascii():
-        return re.search(rf"(?<![a-z]){re.escape(word)}(?![a-z])", low) is not None
-    return word in low
+    return f"{match.label} ({', '.join(dict.fromkeys(match.evidence))})"
 
 
 def analyze_image(image: Image.Image, config: OcrConfig, do_ocr: bool = True) -> ImageResult:
@@ -142,7 +118,7 @@ def analyze_image(image: Image.Image, config: OcrConfig, do_ocr: bool = True) ->
     res.qr = read_qr(image)
     if do_ocr:
         res.text = ocr(image, config)
-    res.id_card = id_card_reason(res.text, res.qr)
+    res.id_card = id_card_reason(res.text, res.qr, size=image.size)
     return res
 
 

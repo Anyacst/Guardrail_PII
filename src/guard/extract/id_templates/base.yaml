@@ -36,6 +36,10 @@ visual:
       weight: 3
       patterns: ['re:^upi://', 're:^https?://']
 
+# OCR text longer than this is a page, not a card: weak evidence is dropped there,
+# strong evidence still counts (full-page e-Aadhaar).
+max_text: 600
+
 # Placeholder values until phase 15 tunes them on SPECIMEN cards.
 thresholds:
   medium: 5

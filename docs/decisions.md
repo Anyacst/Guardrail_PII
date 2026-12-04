@@ -4,6 +4,11 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | ID cards scored by templates; the marker-word count is removed | It missed blurry cards ("INCOMF TAX DEPARTMFNT" with a PAN): fuzzy titles plus a checked number now catch them (was a `futurebug.md` entry) |
+| 2026-12-04 | A recognised Aadhaar QR payload decides alone; a generic QR code never does | The Aadhaar payload format identifies the card as surely as a validated number; UPI and URL codes appear on bills and posters |
+| 2026-12-04 | The 600-character OCR limit drops weak evidence only; strong evidence counts on long text | Form pages must not look like cards, but a full-page e-Aadhaar must still be blocked |
+| 2026-12-04 | PAN, DL and EPIC numbers are medium-strength (weak kind); only Aadhaar (Verhoeff) and the passport MRZ are strong | Their checks are structure only, so a number typed in a sentence must not count as a card |
+| 2026-12-04 | Aadhaar keyword weight 1, number weight 3 | A letter with a typed Aadhaar ("मेरा आधार नंबर ...") scored as a card: the word sits next to every typed number |
 | 2026-12-04 | v2 in small phases (11-21), each ending with tests and recorded numbers | Smaller steps are easier to check and to stop at a working state |
 | 2026-12-04 | Two send modes: `text` (default) and `file` (opt-in) | `text` is fast and the safest; `file` lets the LLM read tables, charts and layout, which masked text loses |
 | 2026-12-04 | `file` mode sends only the sanitised copy whose self-check passed; a failed sanitise blocks the request | Never fall back to the original file (fail closed) |

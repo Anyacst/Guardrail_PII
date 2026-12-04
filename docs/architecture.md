@@ -153,7 +153,7 @@ Regex and validators **collect evidence**; a weighted score **decides**. Templat
 | --- | --- | --- |
 | Validated ID number | Aadhaar (Verhoeff), passport MRZ (ICAO check digits) | Strong |
 | Exact title, issuer | "Permanent Account Number Card", "Election Commission of India" | Strong |
-| Structured ID number | PAN structure, DL state code and year, EPIC shape | Medium |
+| Structured ID number | PAN structure, DL state code and year, EPIC shape | Medium (weak kind) |
 | Labelled field with a value of the right shape | "DOB: 12/03/1990", "Gender: Female" | Weak, each |
 | Visual | one small face, card shape (ID-1 about 1.59, passport page about 1.42), ID QR payload | Weak to strong |
 | Negative | invoice, receipt, application form, a UPI or URL QR code | Lowers the score |
@@ -161,6 +161,9 @@ Regex and validators **collect evidence**; a weighted score **decides**. Templat
 Rules:
 
 - At least 2 kinds of evidence, one of them strong (title, issuer or validated ID number). A QR code, a face, a bare number or "Government" alone never decides.
+- A generic QR code is never sufficient on its own. A recognised Aadhaar QR payload (old XML or the secure QR's long number) is strong evidence and decisive on its own, equivalent to a validated identifier.
+- The 600-character OCR limit applies only to weak, card-like evidence: on longer text weak evidence is dropped, while strong evidence still counts, so full-page documents such as e-Aadhaar are detected.
+- One number counts once, even if several ID formats match it.
 - Negatives cancel only weak evidence, never a validated ID number with its title.
 - Keywords match fuzzily: 1 wrong character in short words, 2 in long words, whole words only.
 - Bands: low = normal image (its PII words are still boxed); medium or high = government ID, **blocked whole**.

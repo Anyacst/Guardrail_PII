@@ -1,0 +1,46 @@
+# Indian passport: data page (MRZ) and address page.
+document_type: passport
+extends: base
+label: Passport
+source: https://www.passportindia.gov.in/
+
+titles:
+  weight: 5
+  patterns:
+    - republic of india
+    - name of father legal guardian      # address page
+mrz:
+  weight: 6
+  country: IND
+  min_checks: 3        # of 5 ICAO check digits; OCR noise can break some
+  source: https://www.icao.int/publications/pages/publication.aspx?docnum=9303
+keywords:
+  weight: 2
+  patterns:
+    - 're:\bpassport\b'
+    - country code
+    - 're:\bindian\b'
+
+id_numbers:
+  - name: passport_no
+    pattern: '\b[a-z]\d{7}\b'
+    label: 'passport\s+no'
+    weight: 2
+
+fields:
+  weight: 1
+  max: 3
+  items:
+    surname: {label: '\bsurname\b', value: words}
+    given_names: {label: 'given\s+names?', value: words}
+    dob: {label: 'date\s+of\s+birth', value: date}
+    birth_place: {label: 'place\s+of\s+birth', value: words}
+    issue: {label: '(?:date|place)\s+of\s+issue', value: text}
+    expiry: {label: 'date\s+of\s+expiry', value: date}
+    mother: {label: 'name\s+of\s+mother', value: words}
+    spouse: {label: 'name\s+of\s+spouse', value: words}
+    file_no: {label: '\bfile\s+no\b', value: '[a-z0-9]{8,15}'}
+
+visual:
+  face: {count: 1, weight: 2}
+  shape: {ratio: [1.35, 1.5], weight: 1}   # ID-3 page, 125 x 88 mm

@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-13 done; next: phase 14 (5 ID templates), not started.
+**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-14 done; next: phase 15 (ID eval), not started.
 
 ## Phases
 
@@ -22,7 +22,7 @@ What is done and what is being worked on. Update at the end of every phase.
 | 11 | v2 docs | CLAUDE.md, `architecture.md`, `decisions.md` updated for send modes, file-mode rules, ID scoring, Hindi freeze; approved by the user | Done | none (no code) |
 | 12 | ID validators | Passport MRZ check digits and DL state code/year checks; unit tests pass | Done | 22 new tests (ICAO specimen vector, OCR confusions, DL formats); 309 tests |
 | 13 | ID scorer | YAML template loader, fuzzy keywords, weighted evidence, 2-kinds rule, negative cap, bands; unit tests on a toy template | Done | 25 new tests; 334 tests; thresholds are placeholders (medium 5, high 8) until phase 15 |
-| 14 | 5 ID templates | Aadhaar, PAN, Passport, DL, Voter ID wired into `id_card_reason`; medium or high = block whole; old ID tests and blurry-card cases pass | Not started | |
+| 14 | 5 ID templates | Aadhaar, PAN, Passport, DL, Voter ID wired into `id_card_reason`; medium or high = block whole; old ID tests and blurry-card cases pass | Done | 15 card texts detected (clean, blurry, full-page), 8 non-cards not; 27 new tests; 361 tests, red-team 82/82 |
 | 15 | ID eval | SPECIMEN cards per type, blur 0-3, negative set; thresholds tuned; `eval/results/idcard.md` | Not started | detection % by type/blur, false-positive %, old vs new |
 | 16 | Standalone image sanitiser | JPG/PNG: solid boxes with placeholders, faces, QR, ID card blocked, re-encoded without metadata, self-check; 0 leaks on synthetic images | Not started | leaks, ms per image |
 | 17 | Label rule and OCR fallback | "Name:"-style labels cover the rest of the line; low OCR confidence covers the whole image; images and PDFs | Not started | leaks in lite mode |
@@ -230,12 +230,12 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - [x] Unit tests on a toy template (`tests/test_idcard_scorer.py`); `base.yaml` ships in the wheel (checked)
 
 ### Phase 14: 5 ID templates
-- [ ] Templates: Aadhaar (front, back, e-Aadhaar), PAN, Passport (data and address pages), Driving Licence, Voter ID
-- [ ] `id_card_reason()` calls the scorer; same return value, so the 4 callers stay unchanged; optional `size=` and `faces=`
-- [ ] Medium or high confidence = block whole
-- [ ] Old `ID_CARD_MARKERS` replaced; their Devanagari words kept as keywords
-- [ ] Tests: each type, blurry OCR text (cases from `futurebug.md`), negatives (invoice, form with a typed Aadhaar, college ID, business card, UPI poster, letter); existing ID tests pass
-- [ ] Remove the blurry-card entry from `futurebug.md`
+- [x] Templates: Aadhaar (front, back, e-Aadhaar), PAN, Passport (data and address pages), Driving Licence, Voter ID
+- [x] `id_card_reason()` calls the scorer; same return value, so the 4 callers stay unchanged; optional `size=` and `faces=`
+- [x] Medium or high confidence = block whole; a recognised Aadhaar QR decides alone; the 600-character limit drops weak evidence only
+- [x] Old `ID_CARD_MARKERS` replaced; their Devanagari words kept as keywords
+- [x] Tests: each type, blurry OCR text (cases from `futurebug.md`), negatives (invoice, form with a typed Aadhaar, college ID, business card, UPI poster, letter); existing ID tests pass
+- [x] Remove the blurry-card entry from `futurebug.md` (moved to `decisions.md`)
 
 ### Phase 15: ID eval
 - [ ] SPECIMEN card images for the 5 types (Chrome-rendered, no emblems, no real layouts)
@@ -307,6 +307,9 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - 2026-12-04: Phase 12: passport MRZ (ICAO 9303) and driving-licence checks in `detect/validators.py`; 22 new tests, 309 total. Not wired into ID-card detection yet (phase 14).
 
 - 2026-12-04: Phase 13: ID-card scorer (`extract/idcard.py`, `id_templates/base.yaml`): YAML templates, fuzzy phrases, weighted evidence, 2-kinds rule, negative cap, bands; 25 new tests, 334 total. Not wired into `id_card_reason` yet (phase 14).
+
+- 2026-12-04: Phase 14: 5 ID templates (Aadhaar, PAN, Passport, DL, Voter ID) wired into `id_card_reason`; Aadhaar QR decisive; long text keeps strong evidence only; fixes found while testing: a letter with a typed Aadhaar scored as a card (reweighted), one number counted twice, "File No." label missed; 27 new tests, 361 total, red-team 82/82. Weights are still placeholders until phase 15.
+- Known over-block (phase 14): a long government form that names "Government of India" and holds a valid Aadhaar number is blocked as an Aadhaar document (strong evidence counts on long text). Safe direction; check in the phase 15 negative set.
 
 ## Open questions
 

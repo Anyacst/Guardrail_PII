@@ -7,6 +7,11 @@ found (kinds and field names), never the values.
 Rules (see docs/architecture.md, "ID-card detection"):
 - at least 2 kinds of evidence, one of them strong (title, issuer, validated ID number,
   passport MRZ, ID QR payload); a QR code, a face, a bare number or one keyword never decide;
+- exception: a QR payload the template marks `decisive` (a recognised Aadhaar QR) decides
+  alone, like a validated identifier; a generic QR code never does;
+- structured ID numbers (PAN, DL, EPIC: shape checks only) are medium-strength, not strong;
+- OCR text longer than `max_text` (a full page, not a card) drops weak evidence; strong
+  evidence still counts, so full-page documents such as e-Aadhaar are detected;
 - negatives cancel weak evidence only: score = strong + max(0, weak + negative);
 - bands: low < `thresholds.medium` <= medium < `thresholds.high` <= high.
 
@@ -31,20 +36,22 @@ from guard.detect.validators import aadhaar_valid, digits_only, dl_valid, find_m
 TEMPLATE_DIR = Path(__file__).parent / "id_templates"
 
 STRONG = frozenset({"title", "issuer", "id_valid", "mrz", "qr_id"})
+_EPIC = re.compile(r"[A-Z]{3}\d{7}")
 BANDS = ("low", "medium", "high")
 
 VALIDATORS: dict[str, Callable[[str], bool]] = {
     "aadhaar": lambda s: aadhaar_valid(digits_only(s)),
     "pan": lambda s: pan_valid(s.replace(" ", "")),
     "dl": dl_valid,
+    "epic": lambda s: _EPIC.fullmatch(s.replace(" ", "").upper()) is not None,
 }
 
 _TOP_KEYS = {
     "document_type", "extends", "abstract", "label", "sensitive", "priority", "titles",
     "issuers", "keywords", "id_numbers", "fields", "mrz", "visual", "negatives",
-    "negatives_remove", "value_shapes", "thresholds", "fuzzy", "source",
+    "negatives_remove", "value_shapes", "thresholds", "fuzzy", "source", "max_text",
 }  # fmt: skip
-_ID_KEYS = {"name", "pattern", "validator", "weight", "label", "verified", "source"}
+_ID_KEYS = {"name", "pattern", "validator", "weight", "label", "verified", "source", "strength"}
 
 
 class TemplateError(ValueError):
@@ -130,6 +137,8 @@ def _matcher(pattern: str, fuzzy: dict[str, int]) -> _Phrase | _Regex:
 class _Group:
     weight: float
     matchers: list[_Phrase | _Regex]
+    name: str | None = None  # evidence name shown in reasons (e.g. "Aadhaar QR code")
+    decisive: bool = False  # QR payloads only: decides alone
 
     def hit(self, norm: str, tokens: Sequence[str]) -> bool:
         return any(
@@ -145,6 +154,7 @@ class _IdNumber:
     weight: float
     label: re.Pattern[str] | None
     verified: bool
+    strong: bool  # validated by a checksum or standard; False = structure or shape only
 
 
 @dataclass(slots=True)
@@ -164,6 +174,7 @@ class Template:
     qr_id: _Group | None
     qr_negative: _Group | None
     thresholds: dict[str, float]
+    max_text: int | None
 
 
 def _merge(base: dict, child: dict) -> dict:
@@ -188,7 +199,10 @@ def _group(raw: Any, where: str, fuzzy: dict[str, int]) -> _Group | None:
     if not isinstance(raw, dict) or "patterns" not in raw:
         raise TemplateError(f"{where}: needs 'weight' and 'patterns'")
     return _Group(
-        _num(raw.get("weight", 0), where), [_matcher(p, fuzzy) for p in raw["patterns"] or []]
+        _num(raw.get("weight", 0), where),
+        [_matcher(p, fuzzy) for p in raw["patterns"] or []],
+        name=raw.get("name"),
+        decisive=bool(raw.get("decisive", False)),
     )
 
 
@@ -239,13 +253,16 @@ def _build(raw: dict[str, Any], name: str) -> Template:
         ids.append(
             _IdNumber(
                 name=str(item.get("name", f"id{i}")),
-                rx=_compile(item["pattern"], where),
+                rx=_compile(item["pattern"], where, re.IGNORECASE),
                 validator=VALIDATORS[vname] if vname else None,
                 weight=_num(item.get("weight", 3), where),
                 label=_compile(label, where) if label else None,
                 verified=verified,
+                strong=item.get("strength", "strong") == "strong",
             )
         )
+        if item.get("strength", "strong") not in ("strong", "medium"):
+            raise TemplateError(f"{where}: strength must be 'strong' or 'medium'")
 
     fields_raw = raw.get("fields") or {}
     items = fields_raw.get("items") or {}
@@ -256,7 +273,7 @@ def _build(raw: dict[str, Any], name: str) -> Template:
             raise TemplateError(f"{where}: needs 'label'")
         value = spec.get("value")
         value = shapes.get(value, value) if value else None  # a shape name or a regex
-        rx = spec["label"] if value is None else rf"(?:{spec['label']})\s*[:\-]?\s*(?:{value})"
+        rx = spec["label"] if value is None else rf"(?:{spec['label']})\s*[:\-.]?\s*(?:{value})"
         fields[fname] = _compile(rx, where)
 
     visual = raw.get("visual") or {}
@@ -280,6 +297,7 @@ def _build(raw: dict[str, Any], name: str) -> Template:
         qr_id=_group(qr.get("id"), f"{name}.visual.qr.id", fuzzy),
         qr_negative=_group(qr.get("negative"), f"{name}.visual.qr.negative", fuzzy),
         thresholds={k: _num(v, f"{name}.thresholds") for k, v in thresholds.items()},
+        max_text=int(raw["max_text"]) if raw.get("max_text") else None,
     )
 
 
@@ -350,7 +368,7 @@ class _Tally:
     weak: float = 0.0
     negative: float = 0.0
     kinds: set[str] = field(default_factory=set)
-    names: list[str] = field(default_factory=list)
+    names: list[tuple[str, str]] = field(default_factory=list)  # (kind, name)
 
     def add(self, kind: str, weight: float, name: str | None = None) -> None:
         if weight < 0:
@@ -361,7 +379,7 @@ class _Tally:
             self.weak += weight
         if weight > 0:
             self.kinds.add(kind)
-        self.names.append(name or kind)
+        self.names.append((kind, name or kind))
 
 
 def _label_near(label: re.Pattern[str], norm: str, start: int, window: int = 40) -> bool:
@@ -384,19 +402,24 @@ def score_template(
         if g and g.hit(norm, tokens):
             tally.add(kind, g.weight)
 
+    counted: list[tuple[int, int]] = []  # one number counts once, whichever spec matched it
     for idn in t.id_numbers:
-        for m in idn.rx.finditer(upper):
+        for m in idn.rx.finditer(norm):
+            if any(m.start() < end and start < m.end() for start, end in counted):
+                continue
             labelled = idn.label is not None and _label_near(idn.label, norm, m.start())
             if idn.label is not None and not idn.verified and not labelled:
                 continue  # unverified format: only after its label
             if idn.validator is not None:
                 if not idn.validator(m.group(0)):
                     continue
-                tally.add("id_valid", idn.weight, f"id:{idn.name}")
+                kind = "id_valid" if idn.strong else "id_structured"
+                tally.add(kind, idn.weight, f"id:{idn.name}")
             elif labelled:
                 tally.add("id_labelled", min(idn.weight, 2.0), f"id:{idn.name}")
             else:
                 continue
+            counted.append(m.span())
             break
 
     found = [name for name, rx in t.fields.items() if rx.search(norm)]
@@ -410,9 +433,11 @@ def score_template(
             if res.checks_passed >= int(t.mrz.get("min_checks", 3)):
                 tally.add("mrz", _num(t.mrz.get("weight", 5), "mrz"))
 
-    payloads = [p.casefold() for p in qr]
+    payloads = [p.strip().casefold() for p in qr]
+    decisive = False
     if t.qr_id and any(t.qr_id.hit(p, _WORD.findall(p)) for p in payloads):
-        tally.add("qr_id", t.qr_id.weight)
+        tally.add("qr_id", t.qr_id.weight, t.qr_id.name)
+        decisive = t.qr_id.decisive
     elif t.qr_negative and any(t.qr_negative.hit(p, _WORD.findall(p)) for p in payloads):
         tally.add("negative", -abs(t.qr_negative.weight), "negative:qr")
 
@@ -432,15 +457,22 @@ def score_template(
     if g and g.hit(norm, tokens):
         tally.add("negative", -abs(g.weight))
 
+    if t.max_text and len(norm) > t.max_text:
+        tally.weak = 0.0  # a full page, not a card: only strong evidence counts
+        tally.kinds &= STRONG
+        tally.names = [(k, n) for k, n in tally.names if k in STRONG or k == "negative"]
     score = tally.strong + max(0.0, tally.weak + tally.negative)
-    enough = len(tally.kinds) >= 2 and bool(tally.kinds & STRONG)
+    enough = decisive or (len(tally.kinds) >= 2 and bool(tally.kinds & STRONG))
+    if decisive:
+        score = max(score, t.thresholds["high"])
     if not enough or score < t.thresholds["medium"]:
         band = "low"
     elif score < t.thresholds["high"]:
         band = "medium"
     else:
         band = "high"
-    return IdMatch(t.document_type, t.label, score, band, tuple(tally.names), t.sensitive)
+    names = tuple(n for _, n in tally.names)
+    return IdMatch(t.document_type, t.label, score, band, names, t.sensitive)
 
 
 def classify(

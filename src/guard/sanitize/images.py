@@ -162,9 +162,14 @@ def scan_image(
     try:
         res.qr_payloads, res.qr_boxes = find_qr(image)
         res.words = ocr_words(image, config)
-        res.id_card = id_card_reason(words_to_text(res.words)[0], res.qr_payloads)
         if faces is not None and min(image.size) >= MIN_FACE_PX:
             res.faces = faces.detect(image)
+        res.id_card = id_card_reason(
+            words_to_text(res.words)[0],
+            res.qr_payloads,
+            size=image.size,
+            faces=len(res.faces) if faces is not None else None,
+        )
     except Exception as exc:  # noqa: BLE001 - any failure means the image is dropped
         res.error = type(exc).__name__
     return res

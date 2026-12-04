@@ -207,7 +207,7 @@ def test_broken_templates_raise(tmp_path, body, message):
         load_templates(tmp_path)
 
 
-def test_shipped_base_only():
+def test_shipped_templates_load():
     assert (TEMPLATE_DIR / "base.yaml").is_file()
-    assert load_templates() == []  # document templates come in phase 14
-    assert classify("Permanent Account Number Card") is None
+    types = {t.document_type for t in load_templates()}
+    assert types == {"aadhaar", "pan", "passport", "driving_licence", "voter_id"}

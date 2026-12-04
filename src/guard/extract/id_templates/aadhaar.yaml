@@ -1,0 +1,66 @@
+# Aadhaar card (front, back) and e-Aadhaar (full A4 page).
+document_type: aadhaar
+extends: base
+label: Aadhaar card
+source: https://uidai.gov.in/
+
+titles:
+  weight: 5
+  patterns:
+    - unique identification authority of india
+    - mera aadhaar meri pehchan
+issuers:
+  weight: 4
+  patterns:
+    - government of india
+    - 're:भारत सरकार'
+keywords:
+  # The word "Aadhaar" sits next to any typed Aadhaar number (letters, forms), so it adds
+  # little: number + keyword alone (3 + 1) stays below "medium".
+  weight: 1
+  patterns:
+    - 're:\baadhaa?r\b'
+    - 're:आधार'
+    - 're:\buidai\b'
+    - 're:uidai\.gov\.in'
+    - 're:\b1947\b'
+
+id_numbers:
+  - name: aadhaar
+    pattern: '\b[2-9]\d{3}\s?\d{4}\s?\d{4}\b'
+    validator: aadhaar            # Verhoeff check digit
+    weight: 3
+    source: https://uidai.gov.in/
+  - name: masked_aadhaar
+    pattern: '\b[x*]{4}\s?[x*]{4}\s?\d{4}\b'
+    label: 'aadhaa?r|\buid\b'
+    weight: 2
+  - name: vid
+    pattern: '\b\d{4}\s?\d{4}\s?\d{4}\s?\d{4}\b'
+    label: '\bvid\b'
+    weight: 2
+  - name: enrolment_no
+    pattern: '\b\d{4}/\d{5}/\d{5}\b'
+    label: 'enrol?ment\s+no'
+    verified: false
+    weight: 2
+
+fields:
+  weight: 1
+  max: 3
+  items:
+    dob: {label: '\b(?:dob|date\s+of\s+birth|year\s+of\s+birth|yob)\b|जन्म\s*(?:तिथि|वर्ष)', value: date_or_year}
+    gender: {label: '\b(?:male|female|transgender)\b|पुरुष|महिला'}
+    relation: {label: '(?<![a-z])(?:s/o|d/o|w/o|c/o)\b', value: words}
+    address: {label: '\baddress\b', value: text}
+    pin: {label: '\b[1-9]\d{5}\b'}
+
+visual:
+  face: {count: 1, weight: 2}
+  shape: {ratio: [1.45, 1.75], weight: 1}   # cards; the e-Aadhaar page is not card-shaped
+  qr:
+    id:
+      name: Aadhaar QR code
+      decisive: true                       # old XML QR or secure QR (very long number)
+      weight: 5
+      patterns: ['re:printletterbarcodedata', 're:\buid=', 're:^\d{100,}$']

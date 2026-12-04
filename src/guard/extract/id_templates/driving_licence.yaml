@@ -1,0 +1,49 @@
+# Driving licence (current national format; older state formats only after the label).
+document_type: driving_licence
+extends: base
+label: Driving licence
+source: https://parivahan.gov.in/
+
+titles:
+  weight: 5
+  patterns:
+    - driving licence
+    - driving license
+issuers:
+  weight: 4
+  patterns:
+    - union of india
+    - transport department
+keywords:
+  weight: 2
+  patterns:
+    - 're:\b(?:lmv|mcwg|mcwog|hgmv|hmv|hpmv|lmv-nt|trans)\b'
+    - class of vehicle
+
+id_numbers:
+  - name: dl
+    # state code, RTO, year, 7 digits; state code and year checked -> medium strength
+    pattern: '\b[a-z]{2}[ -]?\d{2}[ -]?(?:19|20)\d{2}[ -]?\d{7}\b'
+    validator: dl
+    strength: medium
+    weight: 3
+    source: https://parivahan.gov.in/
+  - name: dl_old
+    pattern: '\b[a-z]{2}[ -/]?\d{2}[ -/]?[a-z0-9/ -]{5,15}\b'
+    label: '\bdl\s*no|licen[cs]e\s+no'
+    verified: false
+    weight: 2
+
+fields:
+  weight: 1
+  max: 3
+  items:
+    dob: {label: 'date\s+of\s+birth|\bdob\b', value: date}
+    validity: {label: 'valid(?:ity)?\s*(?:till|upto|up\s+to|\((?:nt|tr)\))', value: date}
+    first_issue: {label: 'date\s+of\s+first\s+issue|\bdoi\b|issue\s+date', value: date}
+    relation: {label: '(?<![a-z])(?:s/o|d/o|w/o)\b|son\s*/\s*daughter\s*/\s*wife\s+of', value: words}
+    blood: {label: 'blood\s+group', value: '(?:ab|a|b|o)\s*[+-]'}
+
+visual:
+  face: {count: 1, weight: 2}
+  shape: {ratio: [1.45, 1.75], weight: 1}
