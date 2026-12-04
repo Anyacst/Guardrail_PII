@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-12 done; next: phase 13 (ID scorer), not started.
+**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-13 done; next: phase 14 (5 ID templates), not started.
 
 ## Phases
 
@@ -21,7 +21,7 @@ What is done and what is being worked on. Update at the end of every phase.
 | 10 | Sanitised PDF (wrap-up) | Sanitised copy of the test PDFs has 0 personal values left; layout kept | Done (commit 5f62169) | 0 leaks on all test PDFs; 20 pages: 119 ms/page without page OCR, 663 ms/page with; 287 tests |
 | 11 | v2 docs | CLAUDE.md, `architecture.md`, `decisions.md` updated for send modes, file-mode rules, ID scoring, Hindi freeze; approved by the user | Done | none (no code) |
 | 12 | ID validators | Passport MRZ check digits and DL state code/year checks; unit tests pass | Done | 22 new tests (ICAO specimen vector, OCR confusions, DL formats); 309 tests |
-| 13 | ID scorer | YAML template loader, fuzzy keywords, weighted evidence, 2-kinds rule, negative cap, bands; unit tests on a toy template | Not started | |
+| 13 | ID scorer | YAML template loader, fuzzy keywords, weighted evidence, 2-kinds rule, negative cap, bands; unit tests on a toy template | Done | 25 new tests; 334 tests; thresholds are placeholders (medium 5, high 8) until phase 15 |
 | 14 | 5 ID templates | Aadhaar, PAN, Passport, DL, Voter ID wired into `id_card_reason`; medium or high = block whole; old ID tests and blurry-card cases pass | Not started | |
 | 15 | ID eval | SPECIMEN cards per type, blur 0-3, negative set; thresholds tuned; `eval/results/idcard.md` | Not started | detection % by type/blur, false-positive %, old vs new |
 | 16 | Standalone image sanitiser | JPG/PNG: solid boxes with placeholders, faces, QR, ID card blocked, re-encoded without metadata, self-check; 0 leaks on synthetic images | Not started | leaks, ms per image |
@@ -221,13 +221,13 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - [x] Unit tests with synthetic valid and invalid values (`tests/test_id_validators.py`)
 
 ### Phase 13: ID scorer
-- [ ] Template schema (YAML in `src/guard/extract/id_templates/`): titles, issuers, keywords, ID labels and values, fields, visual signals, negatives, weights, `source:`, `verified:`
-- [ ] Loader with a shared base template and per-document overrides
-- [ ] OCR text normalisation and fuzzy word matching (1 error for short words, 2 for long)
-- [ ] Evidence collection: labels must be followed by a value of the right shape
-- [ ] Score rules: at least 2 kinds of evidence, one strong (title, issuer or valid ID number); negatives cancel only weak evidence; QR, face, a bare number or "Government" alone never decide
-- [ ] Bands low / medium / high
-- [ ] Unit tests on a toy template
+- [x] Template schema (YAML in `src/guard/extract/id_templates/`): titles, issuers, keywords, ID labels and values, fields, visual signals, negatives, weights, `source:`, `verified:`
+- [x] Loader with a shared base template and per-document overrides; broken templates raise `TemplateError` (unknown key, bad regex, unknown validator, unverified format without label, inheritance loop); `negatives_remove`
+- [x] OCR text normalisation and fuzzy word matching (exact up to 3 letters, 1 error up to 7, 2 above; whole words only; plain phrases fuzzy, `re:` patterns regex)
+- [x] Evidence collection: labels must be followed by a value of the right shape (named shapes in `base.yaml`)
+- [x] Score rules: at least 2 kinds of evidence, one strong (title, issuer or valid ID number); negatives cancel only weak evidence; QR, face, a bare number or "Government" alone never decide
+- [x] Bands low / medium / high; `classify()` returns the best template (`IdMatch`: type, score, band, evidence names, never values)
+- [x] Unit tests on a toy template (`tests/test_idcard_scorer.py`); `base.yaml` ships in the wheel (checked)
 
 ### Phase 14: 5 ID templates
 - [ ] Templates: Aadhaar (front, back, e-Aadhaar), PAN, Passport (data and address pages), Driving Licence, Voter ID
@@ -305,6 +305,8 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - 2026-12-04: Phase 11: v2 docs (send modes, image sanitising, ID-card scoring, Hindi freeze) in CLAUDE.md, `architecture.md`, `decisions.md`, `PROJECT.md`. Approved and merged to `main`.
 
 - 2026-12-04: Phase 12: passport MRZ (ICAO 9303) and driving-licence checks in `detect/validators.py`; 22 new tests, 309 total. Not wired into ID-card detection yet (phase 14).
+
+- 2026-12-04: Phase 13: ID-card scorer (`extract/idcard.py`, `id_templates/base.yaml`): YAML templates, fuzzy phrases, weighted evidence, 2-kinds rule, negative cap, bands; 25 new tests, 334 total. Not wired into `id_card_reason` yet (phase 14).
 
 ## Open questions
 

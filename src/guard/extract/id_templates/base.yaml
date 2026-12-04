@@ -1,0 +1,42 @@
+# Shared base for every ID-card template (see guard/extract/idcard.py).
+# Plain phrases match fuzzily on whole words; "re:" patterns are regex on lower-cased text.
+document_type: base
+abstract: true
+
+fuzzy:
+  exact_up_to: 3     # words of 3 letters or fewer must match exactly
+  short_up_to: 7     # words of 4-7 letters: up to `short` wrong characters
+  short: 1
+  long: 2            # words of 8+ letters
+
+value_shapes:
+  date: '\d{1,2}\s*[/\-.]\s*\d{1,2}\s*[/\-.]\s*\d{2,4}'
+  year: '(?:19|20)\d{2}'
+  date_or_year: '(?:\d{1,2}\s*[/\-.]\s*\d{1,2}\s*[/\-.]\s*\d{2,4}|(?:19|20)\d{2})'
+  gender: '(?:male|female|transgender|m|f)\b'
+  words: "[a-z][a-z .']{1,40}"
+  number: '\d+'
+  text: '\S.{1,60}'
+
+negatives:
+  weight: 5
+  patterns:
+    - invoice
+    - receipt
+    - tax invoice
+    - bill no
+    - statement of account
+    - application form
+    - dear sir
+    - to whom it may concern
+
+visual:
+  qr:
+    negative:
+      weight: 3
+      patterns: ['re:^upi://', 're:^https?://']
+
+# Placeholder values until phase 15 tunes them on SPECIMEN cards.
+thresholds:
+  medium: 5
+  high: 8
