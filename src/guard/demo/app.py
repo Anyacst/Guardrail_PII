@@ -6,6 +6,7 @@ uv run --extra demo guard demo          # or: uv run streamlit run src/guard/dem
 from __future__ import annotations
 
 import html
+import io
 import json
 import os
 import re
@@ -16,6 +17,11 @@ import streamlit as st
 
 from guard import Guard, GuardBlocked, LLMRefusal
 from guard.demo.demo_ai import DemoAI
+from guard.documents import prepare_file
+from guard.extract.image import OcrConfig
+from guard.llm.base import FileLimitError
+from guard.llm.gemini_adapter import DEFAULT_MODEL as GEMINI_MODEL
+from guard.sanitize import SanitizeError
 
 ROOT = Path.cwd()
 LOCAL_MODEL = ROOT / "models" / "chitragupta-pii-indic"
@@ -93,9 +99,19 @@ def get_guard(mode: str, output_leak: str, monitor: bool) -> Guard:
     return g
 
 
+PROVIDERS = ["Demo AI (offline, no key)", "Gemini (Google)", "Anthropic (Claude)", "OpenAI"]
+SEND_MODES = {"Masked text": "text", "Sanitised file": "file"}
+PREVIEW_PAGES = 3
+
+
 def make_llm(provider: str, simulate_leak: bool):
     if provider.startswith("Demo"):
-        return DemoAI(simulate_leak)
+        tessdata = str(LOCAL_TESSDATA) if LOCAL_TESSDATA.exists() else None
+        return DemoAI(simulate_leak, OcrConfig(tessdata_dir=tessdata))
+    if provider.startswith("Gemini"):
+        from google import genai
+
+        return genai.Client()
     if provider.startswith("Anthropic"):
         import anthropic
 
@@ -103,6 +119,31 @@ def make_llm(provider: str, simulate_leak: bool):
     import openai
 
     return openai.OpenAI()
+
+
+def preview_pages(data: bytes, limit: int = PREVIEW_PAGES) -> list:
+    """First pages of the sanitised PDF as images (pdfplumber, core install: no PyMuPDF)."""
+    import pdfplumber
+
+    with pdfplumber.open(io.BytesIO(data)) as pdf:
+        return [p.to_image(resolution=100).original for p in pdf.pages[:limit]]
+
+
+def show_sent_file(prepared) -> None:
+    """Exactly what leaves the device in file mode: the sanitised copy, never the original."""
+    st.markdown("**What the AI receives**")
+    st.caption(
+        f'The sanitised copy, sent as "{prepared.masked_name}". Personal data is covered by '
+        "solid boxes with placeholders; the original file stays on this device."
+    )
+    if prepared.mime_type == "application/pdf":
+        pages = preview_pages(prepared.data)
+        for i, img in enumerate(pages, 1):
+            st.image(img, caption=f"Page {i} of {prepared.pages}")
+        if prepared.pages > len(pages):
+            st.caption(f"{prepared.pages - len(pages)} more page(s) not shown.")
+    else:
+        st.image(prepared.data, caption="Sanitised image")
 
 
 def show_receipt(receipt) -> None:
@@ -139,9 +180,11 @@ def main() -> None:
                 "full": "full: + prompt-injection check",
             }[m],
         )
-        provider = st.selectbox("AI", ["Demo AI (offline, no key)", "Anthropic (Claude)", "OpenAI"])
+        provider = st.selectbox("AI", PROVIDERS)
         model = None
-        if provider.startswith("Anthropic"):
+        if provider.startswith("Gemini"):
+            model = st.text_input("Model", GEMINI_MODEL)
+        elif provider.startswith("Anthropic"):
             model = st.text_input("Model", "claude-opus-5-5")
         elif provider.startswith("OpenAI"):
             model = st.text_input("Model (required)", "")
@@ -212,11 +255,27 @@ def main() -> None:
             show_receipt(result.receipt)
 
     with doc_tab:
+        send_label = st.radio(
+            "What to send to the AI",
+            list(SEND_MODES),
+            horizontal=True,
+            key="send_mode",
+            help="Masked text: extracted text with personal data replaced (default). "
+            "Sanitised file: a copy of the PDF or image with personal data covered by boxes, "
+            "for questions about tables, charts or layout. Less safe: anything the visual "
+            "checks miss (signatures, faint text) also leaves.",
+        )
+        send = SEND_MODES[send_label]
+        if send == "file":
+            st.caption("File mode takes a PDF, JPG or PNG. Only the sanitised copy is sent.")
         up = st.file_uploader(
             "PDF, Word (DOCX), image or text file",
             type=["pdf", "docx", "png", "jpg", "jpeg", "txt", "md"],
+            key="doc_file",
         )
-        if up is not None:
+        if up is not None and send == "file":
+            file_mode(guard, up, session, llm, model)
+        elif up is not None:
             bar = st.progress(0.0, text="Reading the file...")
 
             def progress(stage: str, done: int, total: int) -> None:
@@ -257,12 +316,55 @@ def main() -> None:
                 except Exception as exc:  # noqa: BLE001
                     st.error(f"AI call failed: {type(exc).__name__}: {exc}")
                     return
-                a, b = st.columns(2)
-                with a:
-                    panel("AI wrote", highlight_placeholders(ans.reply_masked))
-                with b:
-                    panel("You see", html.escape(ans.text))
-                show_receipt(ans.receipt)
+                show_answer(ans)
+
+
+def show_answer(ans) -> None:
+    a, b = st.columns(2)
+    with a:
+        panel("AI wrote", highlight_placeholders(ans.reply_masked))
+    with b:
+        panel("You see", html.escape(ans.text))
+    show_receipt(ans.receipt)
+
+
+def file_mode(guard: Guard, up, session: str, llm, model) -> None:
+    """send="file": sanitise the upload, show the copy that will be sent, then ask."""
+    try:
+        with st.spinner("Making a sanitised copy (OCR, faces, QR codes)..."):
+            prepared = prepare_file(guard, up.getvalue(), session, name=up.name)
+    except GuardBlocked as exc:
+        st.error(f"File blocked: {exc}")
+        show_receipt(exc.receipt)
+        return
+    except SanitizeError as exc:
+        st.error(f"Blocked: the file could not be sanitised safely, nothing was sent. {exc}")
+        return
+    except ImportError:
+        st.error("Sanitised PDFs need PyMuPDF: pip install 'guard-pii[sanitize]'")
+        return
+    except ValueError as exc:  # not a PDF, PNG or JPEG
+        st.error(str(exc))
+        return
+    left, right = st.columns(2)
+    with left:
+        show_sent_file(prepared)
+    with right:
+        st.markdown("**Found in the file**")
+        st.code(prepared.receipt.to_text(), language=None)
+    question = st.text_input("Question about the file", "Summarise this document", key="file_q")
+    if st.button("Ask", type="primary", key="ask_file"):
+        try:
+            ans = guard.chat_with_document(
+                prepared, question, llm, model, session=session, send="file"
+            )
+        except (GuardBlocked, LLMRefusal, FileLimitError, NotImplementedError) as exc:
+            st.error(str(exc))
+            return
+        except Exception as exc:  # noqa: BLE001
+            st.error(f"AI call failed: {type(exc).__name__}: {exc}")
+            return
+        show_answer(ans)
 
 
 main()

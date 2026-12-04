@@ -4,6 +4,9 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | Anthropic and OpenAI file mode send the sanitised copy as base64 content blocks, not through their Files APIs | Nothing is stored on the provider side, so there is nothing to delete afterwards; the copy is small (a 200-page PDF sanitised to 0.2 MB) |
+| 2026-12-04 | New CLI command `guard ask FILE QUESTION --send text|file --llm gemini|anthropic|openai` | The plan asked for a CLI flag, but no command talked to an LLM; answer on stdout, receipt (counts only) on stderr |
+| 2026-12-04 | Demo file mode shows the sanitised copy before anything is sent; the offline Demo AI supports file mode | Users see exactly what leaves the device; the demo still works without any key |
 | 2026-12-04 | Gemini adapter uses `generate_content`, not the Interactions API; default model `gemini-3.5-flash-lite` | `generate_content` is stateless and not deprecated in google-genai 3.7.0; Interactions stores conversations on Google's side by default. 3.5 Flash-Lite is Stable and free; `gemini-3.8-flash` (also free) returned 503 high demand in the live check. Pass `model=` for another |
 | 2026-12-04 | `send="file"`: adapters implement `complete_file`; an LLM without it fails before sanitising | Sanitising a long PDF takes tens of seconds; failing after that would waste it. Anthropic and OpenAI get file mode in phase 19 |
 | 2026-12-04 | File mode shares the `doc:<hash>` session with the text flow and caches the sanitised copy per session and file | Same placeholders in both modes; follow-up questions do not sanitise again (200 pages took 39 s) |

@@ -3,6 +3,9 @@
 It replies with the placeholders it was given, like a real model would, and writes one of
 them in a changed form ("PAN_1" without brackets) to show tolerant restore. It can also
 "leak" a made-up phone number to show the reply check.
+
+In `send="file"` mode it reads the sanitised copy with guard's own extraction (text layer,
+OCR) and describes what it received: file type, pages and the placeholders it can see.
 """
 
 from __future__ import annotations
@@ -10,8 +13,13 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from guard.extract.image import OcrConfig
+from guard.llm.base import LLMAdapter, Messages, SentFile
+
 PLACEHOLDER = re.compile(r"<([A-Z_]+?)_(\d+)>")
 FAKE_AGENT_PHONE = "9811122233"
+MARKERS = re.compile(r"\[(QR|FACE|IDCARD|IMAGE)\]")
+KINDS = {"application/pdf": "PDF", "image/png": "PNG image", "image/jpeg": "JPEG image"}
 
 
 def _text_of(content: Any) -> str:
@@ -20,9 +28,41 @@ def _text_of(content: Any) -> str:
     return "\n".join(b.get("text", "") for b in content if isinstance(b, dict))
 
 
-class DemoAI:
-    def __init__(self, simulate_leak: bool = False) -> None:
+class DemoAI(LLMAdapter):
+    def __init__(self, simulate_leak: bool = False, ocr: OcrConfig | None = None) -> None:
         self.simulate_leak = simulate_leak
+        self.ocr = ocr
+
+    def complete(self, messages: Messages, system: str, **kwargs: Any) -> str:
+        return self(messages, system)
+
+    def complete_file(
+        self,
+        file: SentFile,
+        messages: Messages,
+        system: str,
+        warnings: list[str] | None = None,
+        **kwargs: Any,
+    ) -> str:
+        """Describes the sanitised copy it received, as read by guard's own extraction."""
+        from guard.extract.loader import extract_bytes
+
+        doc = extract_bytes(file.data, file.name, self.ocr or OcrConfig(), workers=1)
+        seen = re.sub(r"\s+", "", doc.llm_text())  # OCR may split "<PAN_1>" into pieces
+        found = list(dict.fromkeys(m.group(0) for m in PLACEHOLDER.finditer(seen)))
+        removed = [m.replace("IDCARD", "ID CARD") for m in MARKERS.findall(seen)]
+        pages = f", {file.pages} page(s)" if file.mime_type == "application/pdf" else ""
+        lines = [
+            f"I received one file: a {KINDS.get(file.mime_type, file.mime_type)}{pages}, "
+            f'{max(1, len(file.data) // 1024)} KB, named "{file.name}".',
+            f"Placeholders I can see in it: {', '.join(found) or 'none'}.",
+            f"Parts removed on purpose: {', '.join(dict.fromkeys(removed)) or 'none'}.",
+            f"Your question was: {_text_of(messages[-1]['content'])}",
+        ]
+        reply = "\n".join(lines)
+        if self.simulate_leak:
+            reply += f"\n\nP.S. For quick help, call our agent on {FAKE_AGENT_PHONE}."
+        return reply
 
     def __call__(self, messages: list[dict], system: str) -> str:
         text = _text_of(messages[-1]["content"])

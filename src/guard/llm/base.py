@@ -50,7 +50,8 @@ class LLMAdapter(ABC):
         """Like `complete`, with the sanitised file attached to the last user message.
         `warnings` collects notes for the receipt (counts and facts, never values)."""
         raise NotImplementedError(
-            f"send='file' is not supported for {type(self).__name__} yet; use Gemini or send='text'"
+            f"send='file' is not supported for {type(self).__name__}; use Gemini, Anthropic, "
+            "OpenAI or send='text'"
         )
 
 

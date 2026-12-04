@@ -26,7 +26,7 @@ Build follows the phase table in `docs/progress.md`. Do not skip ahead: each pha
 - Lint / format: `uv run ruff check .` and `uv run ruff format .`
 - Eval: `uv run python eval/run_eval.py`; with the model and baseline: `uv run --group eval --extra standard python eval/run_eval.py --mode lite standard --baseline presidio`
 - Local, git-ignored assets: names model in `models/chitragupta-pii-indic/`, injection classifier in `models/llm-firewall-xlmr/`, OCR packs (eng, hin) in `models/tessdata/`, YuNet face detector in `models/yunet/` (sanitised PDFs). Pass them via config (`ner_model`, `injection_model`, `tessdata_dir`).
-- Demo: `uv run guard demo` (Streamlit; `GUARD_DEMO_MODE=lite` skips the model). CLI: `guard scan|mask|explain|redact`.
+- Demo: `uv run guard demo` (Streamlit; `GUARD_DEMO_MODE=lite` skips the model). CLI: `guard scan|mask|explain|redact|ask`.
 
 ## Architecture (the big picture)
 

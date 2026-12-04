@@ -67,6 +67,7 @@ uv run guard scan notes.txt                          # CLI: counts of PII found
 uv run guard mask notes.txt -o clean.txt             # CLI: masked copy (- = stdin)
 uv run python scripts/live_chat.py                   # one real, billed Anthropic call
 uv run python eval/run_file_mode.py [--live]         # send="file": 200-page sanitise time; --live asks Gemini
+uv run guard ask loan.pdf "Total EMI?" --send file   # ask an LLM (default Gemini; key from GEMINI_API_KEY)
 uv run guard demo                                    # Streamlit demo (http://localhost:8501)
 GUARD_DEMO_MODE=lite uv run guard demo               # demo without the names model
 uv run guard explain "PAN ABCPE1234F"                # what was detected and why

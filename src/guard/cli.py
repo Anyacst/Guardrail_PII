@@ -1,5 +1,6 @@
 """Command line: `guard scan FILE` and `guard mask FILE` (text, PDF, DOCX or image; `-` = stdin),
-`guard redact FILE` (sanitised copy of a PDF, JPG or PNG)."""
+`guard redact FILE` (sanitised copy of a PDF, JPG or PNG), `guard ask FILE QUESTION` (ask an LLM
+about a file through guard)."""
 
 from __future__ import annotations
 
@@ -43,6 +44,16 @@ def main(argv: list[str] | None = None) -> int:
         help="redact: box PII, QR codes and faces in images; drop: cover every image",
     )  # fmt: skip
 
+    ask = sub.add_parser("ask", help="ask an LLM about a file; only masked content is sent")
+    ask.add_argument("file", help="PDF, DOCX, image or text file")
+    ask.add_argument("question", help="question about the file")
+    ask.add_argument(
+        "--send", choices=["text", "file"], default="text",
+        help="text: masked text (default); file: the sanitised PDF or image (PDF, JPG, PNG)",
+    )  # fmt: skip
+    ask.add_argument("--llm", choices=list(LLMS), default="gemini", help="AI provider")
+    ask.add_argument("--model", help="model name (required for openai)")
+
     sub.add_parser("demo", help="open the Streamlit demo (needs the `demo` extra)")
 
     args = parser.parse_args(argv)
@@ -53,6 +64,8 @@ def main(argv: list[str] | None = None) -> int:
         return _explain(guard, args.text)
     if args.command == "redact":
         return _redact(guard, args.file, args.output, args.images)
+    if args.command == "ask":
+        return _ask(guard, args.file, args.question, args.send, args.llm, args.model)
     is_file_doc = args.file != "-" and Path(args.file).suffix.lower() not in TEXT_TYPES
 
     try:
@@ -127,6 +140,73 @@ def _redact(guard: Guard, file: str, output: str | None, images: str) -> int:
     counts = {"masked": result.masked, "removed": result.removed, **extra}
     print(json.dumps(counts, indent=2), file=sys.stderr)
     print(out)
+    return 0
+
+
+# provider -> (SDK module, extra that installs it)
+LLMS = {"gemini": ("google.genai", "gemini"), "anthropic": ("anthropic", "anthropic"),
+        "openai": ("openai", "openai")}  # fmt: skip
+
+
+def _make_client(llm: str):
+    """The provider's SDK client, built only when asked (keys come from the environment)."""
+    if llm == "gemini":
+        from google import genai
+
+        return genai.Client()
+    if llm == "anthropic":
+        import anthropic
+
+        return anthropic.Anthropic()
+    import openai
+
+    return openai.OpenAI()
+
+
+def _ask(guard: Guard, file: str, question: str, send: str, llm: str, model: str | None) -> int:
+    """Prints the restored answer on stdout and the receipt (counts only) on stderr."""
+    from guard.llm.base import FileLimitError, LLMRefusal
+    from guard.sanitize import SanitizeError
+
+    if not Path(file).is_file():
+        print(f"guard: no such file: {file}", file=sys.stderr)
+        return 2
+    try:
+        client = _make_client(llm)
+    except ImportError:
+        module, extra = LLMS[llm]
+        print(f"guard: {llm} needs {module}: pip install 'guard-pii[{extra}]'", file=sys.stderr)
+        return 1
+    except Exception as exc:  # noqa: BLE001 - e.g. no API key in the environment
+        print(f"guard: could not start {llm}: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+    try:
+        result = guard.chat_with_document(file, question, client, model, send=send)
+    except GuardBlocked as exc:
+        print(f"guard: {exc}", file=sys.stderr)
+        print(exc.receipt.to_text(), file=sys.stderr)
+        return 2
+    except SanitizeError as exc:  # the sanitised copy failed its self-check: nothing was sent
+        print(f"guard: blocked, the file could not be sanitised safely: {exc}", file=sys.stderr)
+        return 2
+    except FileLimitError as exc:
+        print(f"guard: blocked, the file is over the provider's limits: {exc}", file=sys.stderr)
+        return 2
+    except LLMRefusal as exc:
+        print(f"guard: {exc}", file=sys.stderr)
+        return 3
+    except ImportError:  # send=file on a PDF needs PyMuPDF
+        print("guard: PDFs in file mode need PyMuPDF: pip install 'guard-pii[sanitize]'",
+              file=sys.stderr)  # fmt: skip
+        return 1
+    except (NotImplementedError, ValueError, TypeError) as exc:  # unsupported mode or file
+        print(f"guard: {exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:  # noqa: BLE001 - provider or network error
+        print(f"guard: AI call failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+    print(result.text)
+    print(result.receipt.to_text(), file=sys.stderr)
     return 0
 
 

@@ -5,6 +5,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from test_file_mode import faces  # noqa: F401 - fixture: fake face model
 
 from guard import Guard
 from guard.demo.demo_ai import FAKE_AGENT_PHONE, DemoAI
@@ -72,3 +73,53 @@ def test_demo_document_flow(app, tmp_path):
     prepared = g.prepare_document(b"PAN ABCPE1234F, UPI priya@okhdfc", "s", name="note.txt")
     ans = g.chat_with_document(prepared, "Summarise", DemoAI(), session="s")
     assert "ABCPE1234F" in ans.text and "Summary of the document" in ans.text
+
+
+# --- phase 19: send mode toggle and Gemini --------------------------------------------------
+
+
+def test_demo_lists_gemini_with_its_default_model(app):
+    from guard.llm.gemini_adapter import DEFAULT_MODEL
+
+    provider = app.sidebar.selectbox[0]
+    assert provider.value.startswith("Demo AI")  # offline AI stays the default
+    assert any(o.startswith("Gemini") for o in provider.options)
+    provider.select(next(o for o in provider.options if o.startswith("Gemini"))).run()
+    assert not app.exception
+    assert app.sidebar.text_input[0].value == DEFAULT_MODEL
+
+
+def test_demo_send_mode_toggle_defaults_to_masked_text(app):
+    toggle = app.radio(key="send_mode")
+    assert toggle.value == "Masked text"
+    toggle.set_value("Sanitised file").run()
+    assert not app.exception
+    assert any("Only the sanitised copy is sent" in c.value for c in app.caption)
+
+
+def test_demo_file_mode_refuses_other_file_types(app):
+    app.radio(key="send_mode").set_value("Sanitised file").run()
+    app.file_uploader(key="doc_file").upload("note.txt", b"PAN ABCPE1234F", "text/plain").run()
+    assert not app.exception
+    assert any("PDF, PNG or JPEG" in e.value for e in app.error)
+
+
+@pytest.mark.skipif(shutil.which("tesseract") is None, reason="needs tesseract")
+@pytest.mark.usefixtures("faces")
+def test_demo_file_mode_shows_the_sanitised_copy_and_answers_offline(app):
+    from test_file_mode import PAN, receipt_png
+
+    original = receipt_png()
+    app.radio(key="send_mode").set_value("Sanitised file").run()
+    app.file_uploader(key="doc_file").upload("receipt.png", original, "image/png").run()
+    assert not app.exception and not app.error
+    assert app.get("image"), "the sanitised image is shown before sending"
+    page = _page_text(app)
+    assert "sanitised copy was sent" in page and PAN not in page
+
+    app.button(key="ask_file").click().run()
+    assert not app.exception and not app.error
+    page = _page_text(app)
+    assert "&lt;PAN_1&gt;" in page  # the demo AI saw the placeholder in the sanitised copy
+    assert f"Placeholders I can see in it: {PAN}" in page  # restored for the user
+    assert "PNG image" in page
