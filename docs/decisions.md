@@ -4,6 +4,16 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | Sanitised PDF: PyMuPDF accepted (AGPL), only in the optional `sanitize` extra | It can find text coordinates and truly remove text, pixels and vector art in place; pypdf/pdfplumber cannot redact. The core install stays free of AGPL code |
+| 2026-12-04 | Redact the original PDF in place by coordinates; never rebuild it | Keeps layout, fonts and images; only the personal data changes |
+| 2026-12-04 | Full hardening checklist: hidden and covered text removed, layers, ActualText/alt text, bookmarks, links, thumbnails, metadata, attachments, JavaScript and form widgets stripped; no incremental history; page OCR; faces | Each of these can carry personal data a viewer does not show |
+| 2026-12-04 | Off layers are switched on (OCProperties removed) before checking | Switching layers through PyMuPDF's API did not expose their content to the text trace |
+| 2026-12-04 | ActualText removed before any text is read | MuPDF reads ActualText instead of the glyphs, so boxes landed on the wrong words |
+| 2026-12-04 | Placeholders drawn with guard's own embedded Helvetica under a random resource name | Reusing the page's `helv` let a font with a false ToUnicode map garble them ("<PHONE_b>") |
+| 2026-12-04 | Self-check after sanitising is fail closed: any regex hit or vault value found raises `SanitizeError` | A leaked file must never be returned. NER types are left to the vault sweep: the model re-run on edited text flagged placeholder lines as addresses |
+| 2026-12-04 | Faces: OpenCV YuNet detection only (no recognition); without the model, images of 64 px or more are covered whole | Fail closed. Signatures are not detected yet |
+| 2026-12-04 | Image policy default `redact` (box PII words, QR, faces); `drop` covers every image | Keeps charts and logos readable by default; `drop` for strict use |
+| 2026-12-04 | Monitor mode cannot produce a sanitised file | Monitor mode only reports; returning an unredacted "sanitised" file would mislead |
 | 2026-12-04 | Red-team suite in `redteam/`, separate from `tests/` | It asserts the safe behaviour for inputs written to break guard; kept apart so it could start red without breaking the phase tests |
 | 2026-12-04 | `chat()`, `chat_with_document()`, `wrap()`, `@guarded` use a fresh session per call unless `session` is passed | A shared `"default"` session let one user's reply restore another user's values; these helpers re-send the history, so they need no memory between calls |
 | 2026-12-04 | `wrap()` raises `NotGuarded` for endpoints it does not check; Responses API and `beta.messages` now guarded | Passing unknown endpoints through sent text unmasked (fail open) |

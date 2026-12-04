@@ -24,6 +24,9 @@ standard = [
 demo = [
     "streamlit>=1.40",
 ]
+sanitize = [
+    "pymupdf>=2.2",
+]
 
 [project.scripts]
 guard = "guard.cli:main"

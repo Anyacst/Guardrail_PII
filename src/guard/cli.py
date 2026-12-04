@@ -1,4 +1,5 @@
-"""Command line: `guard scan FILE` and `guard mask FILE` (text, PDF, DOCX or image; `-` = stdin)."""
+"""Command line: `guard scan FILE` and `guard mask FILE` (text, PDF, DOCX or image; `-` = stdin),
+`guard redact FILE.pdf` (sanitised copy of the PDF)."""
 
 from __future__ import annotations
 
@@ -32,6 +33,16 @@ def main(argv: list[str] | None = None) -> int:
     explain = sub.add_parser("explain", help="show each detection: type, text, score, source")
     explain.add_argument("text", help="text to check, or a path to a text file")
 
+    redact = sub.add_parser(
+        "redact", help="write a sanitised copy of a PDF (needs the `sanitize` extra)"
+    )
+    redact.add_argument("file", help="PDF file")
+    redact.add_argument("-o", "--output", help="output path (default: NAME.sanitized.pdf)")
+    redact.add_argument(
+        "--images", choices=["redact", "drop"], default="redact",
+        help="redact: box PII, QR codes and faces in images; drop: cover every image",
+    )  # fmt: skip
+
     sub.add_parser("demo", help="open the Streamlit demo (needs the `demo` extra)")
 
     args = parser.parse_args(argv)
@@ -40,6 +51,8 @@ def main(argv: list[str] | None = None) -> int:
     guard = Guard(args.config)
     if args.command == "explain":
         return _explain(guard, args.text)
+    if args.command == "redact":
+        return _redact(guard, args.file, args.output, args.images)
     is_file_doc = args.file != "-" and Path(args.file).suffix.lower() not in TEXT_TYPES
 
     try:
@@ -81,6 +94,26 @@ def _explain(guard: Guard, arg: str) -> int:
             f"{e.type:13s} {e.value!r:32s} score {e.score:.2f}  {e.source:14s} -> {d.action.value}"
         )
     print(f"decision: {result.action.value}")
+    return 0
+
+
+def _redact(guard: Guard, file: str, output: str | None, images: str) -> int:
+    try:
+        from guard.sanitize import SanitizeError, SanitizeOptions, sanitize_pdf
+    except ImportError:
+        print("guard: redact needs PyMuPDF: pip install 'guard-pii[sanitize]'", file=sys.stderr)
+        return 1
+    src = Path(file)
+    out = Path(output) if output else src.with_name(f"{src.stem}.sanitized.pdf")
+    try:
+        result = sanitize_pdf(guard, src, options=SanitizeOptions(images=images))
+    except (GuardBlocked, SanitizeError) as exc:
+        print(f"guard: {exc}", file=sys.stderr)
+        return 2
+    result.save(out)
+    counts = {"masked": result.masked, "removed": result.removed, "pages": result.pages}
+    print(json.dumps(counts, indent=2), file=sys.stderr)
+    print(out)
     return 0
 
 

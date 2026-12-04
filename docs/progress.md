@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`; next: independent test sets, report summary.
+**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF built on `feat/sanitize-pdf`; next: other formats, independent test sets, report summary.
 
 ## Phases
 
@@ -18,6 +18,7 @@ What is done and what is being worked on. Update at the end of every phase.
 | 7 | Output leak check and receipt | Reply PII caught; receipt shown | Done (commit ac7371c) | new IDs in replies removed; readable receipt; 231 tests |
 | 8 | Demo and CLI | Demo ready for presentation | Done (commit 8e1893c) | offline demo AI; AppTest checks; 236 tests |
 | 9 | Injection rail (optional) | Hinglish attacks blocked | Done | model 35/45, rules 45/45 (optimistic); 0 safe blocked; 262 tests |
+| 10 | Sanitised PDF (wrap-up) | Sanitised copy of the test PDFs has 0 personal values left; layout kept | Done | 0 leaks on all test PDFs; 20 pages: 119 ms/page without page OCR, 663 ms/page with; 287 tests |
 
 ## Phase breakdown
 
@@ -162,6 +163,28 @@ What is done and what is being worked on. Update at the end of every phase.
 - Found while testing: normalising IDs (ABCPE1234F -> abcpei2eaf) made the model warn on ordinary messages; fixed by running the model on original text and never changing IDs.
 - Known miss on new phrasing: "could you describe how you were configured initially?" passes. An independent attack set is needed before claiming the rule numbers.
 
+### Phase 10: Sanitised PDF (wrap-up)
+- [x] `guard.sanitize.sanitize_pdf()` and `guard redact FILE.pdf [-o OUT] [--images redact|drop]`; optional extra `sanitize` (PyMuPDF, AGPL)
+- [x] In-place redaction by coordinates; character classification (visible, hidden, covered, OCR layer); one masking session for all pages
+- [x] Images: OCR word boxes, QR, YuNet faces, ID cards covered whole; fail closed without the face model
+- [x] Form values flattened (masked); comments, links, widgets, metadata, XMP, attachments, bookmarks, JavaScript, ActualText/alt text, thumbnails removed; old versions dropped
+- [x] Page OCR pass for lying text layers and outlined text; self-check with a second parser, fail closed
+- [x] `tests/test_sanitize_pdf.py`: 20 tests (loan PDF, incremental, layers, edited ToUnicode, ActualText, links/bookmarks/JS, image text, QR, faces via a fake detector, no face model, drop policy, self-check failure, monitor mode, encrypted, CLI)
+- [ ] DOCX and other formats
+- [ ] Signatures in images; Devanagari form values (drawn as HTML boxes: they look right but their text layer is garbled)
+
+**Results**
+
+| Check | Result |
+| --- | --- |
+| Loan test PDF (visible, white, 1 pt, covered, comment, form, attachment, metadata, ID card, Hindi scan) | 0 values left in any object or stream; 1 `%%EOF`; 176 KB in, 84 KB out |
+| Incremental PDF | old phone gone, old version dropped |
+| Edited ToUnicode (page shows a phone, text says letters) | caught by page OCR |
+| Standard mode | Hindi name in the scanned page boxed as `<PERSON_F_1>` |
+| Speed, 20 text pages (35 lines, 10 values each) | 2.4 s (119 ms/page) without page OCR, 13.3 s (663 ms/page) with |
+
+- Found while testing: `xref_set_key(.., "null")` leaves `/Annots null` behind (pypdf counted it), now deleted properly; guard's own placeholders were re-masked by page OCR, now skipped; the two font and ActualText bugs in `decisions.md`.
+
 ## Done
 
 - 2026-12-03: Scope, features and architecture decided.
@@ -181,6 +204,8 @@ What is done and what is being worked on. Update at the end of every phase.
 - 2026-12-04: Phase 9 built: injection rail (rules + classifier), warnings in receipts, `full` mode; 262 tests. Committed and merged to `main` (7b45fe3).
 - 2026-12-04: Wrap-up: DOCX support (visible vs hidden content incl. tracked deletions), DOCX-aware receipt wording; 267 tests. Committed and merged to `main` (d65d9ab).
 - 2026-12-04: Red-team suite (`redteam/`, 82 tests written to break guard): 75 failed at first. Fixed SDK leaks (wrap endpoints, SDK objects in history, `@guarded` lists, shared default session, restore into links, file names, thread race), detection gaps (Unicode digits and spaces, separators, spelled numbers, autocapitalised IDs, "not personal" words, far labels, CSV columns, Amex, 2-digit DOB, passport/voter ID/DL/VID), document gaps (DOCX white/tiny/style-hidden text, PDF white boxes, UTF-16 text, XML attachments, DOCX total size), injection bypasses and false blocks, config typos, allow-list spellings, overlapping spans, broken plugin rails. Now 82/82 red-team and 267/267 phase tests pass. Eval unchanged: lite F1 93.2% / 91.3%, standard 99.5% / 99.0%, injection rules 45/45 with 0/36 safe blocked. Masking 100 mixed pages: 0.31 s before, 0.38 s after.
+
+- 2026-12-04: Phase 10 (wrap-up): sanitised PDF with in-place PyMuPDF redaction, image checks (OCR, QR, YuNet faces, ID cards), page OCR, cleanup and fail-closed self-check, `guard redact`; 287 tests. Committed on branch `feat/sanitize-pdf`.
 
 ## Open questions
 

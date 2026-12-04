@@ -21,6 +21,13 @@ uv sync --all-extras          # everything (what the tests expect)
 uv sync                       # core only (lite mode)
 uv sync --extra standard      # + names/addresses model libraries (transformers, torch)
 uv sync --extra full          # + injection classifier (extra added in Phase 9)
+uv sync --extra sanitize      # + PyMuPDF (AGPL) for sanitised PDFs (`guard redact`)
+
+# Face detector for sanitised PDFs (OpenCV YuNet, 230 KB). Without it, images of 64 px or more
+# are covered whole in sanitised PDFs.
+mkdir -p models/yunet
+curl -L -o models/yunet/face_detection_yunet_2023mar.onnx \
+  https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx
 
 # Names/addresses model (2.2 GB). Downloads automatically on first use in "standard" mode.
 # If the Hugging Face download stalls, fetch it with resume into models/ (git-ignored):
@@ -77,7 +84,7 @@ uv run guard explain "PAN ABCPE1234F"                # what was detected and why
 | --- | --- | --- |
 | Config, results | pydantic, PyYAML | |
 | Models | transformers, onnxruntime (quantized, CPU) | PyTorch in the default install |
-| PDF | pypdf, pdfplumber (pypdfium2 for rendering) | PyMuPDF (AGPL) |
+| PDF | pypdf, pdfplumber (pypdfium2 for rendering); PyMuPDF only in `sanitize/` (optional extra) | PyMuPDF anywhere else (AGPL) |
 | OCR, QR | pytesseract (`eng+hin`), OpenCV QR detector | pyzbar (needs a system library) |
 | Test document generation | reportlab + pypdf (PDFs), Chrome headless (Devanagari images), qrcode, Pillow | reportlab or Pillow for Hindi text (no shaping) |
 | Demo | Streamlit | |

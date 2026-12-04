@@ -41,6 +41,23 @@ answer = guard.chat_with_document(prepared, "Summarise the loan history", llm=An
 answer.text, answer.receipt.to_dict()["document"]
 ```
 
+## Sanitised files (PDF)
+
+A separate output: a copy of the user's PDF with personal data removed **in place**, using coordinates. The page is not rebuilt, so layout, fonts and images stay. `guard.sanitize.sanitize_pdf(guard, "x.pdf")` or `guard redact x.pdf`. It needs the `sanitize` extra (PyMuPDF, AGPL) and does not change the text flow above.
+
+1. Open with PyMuPDF. Encrypted files need the empty password, otherwise refused. Old versions (incremental updates) are not carried over. Layers that are switched off are switched on first, so their content is checked like the rest.
+2. Remove ActualText and alt text (dictionaries and marked content), before any text is read: MuPDF reads ActualText in place of the glyphs.
+3. Delete comments, links and form widgets. Text form values are kept for step 7.
+4. Classify every character (`get_texttrace`, `get_bboxlog`, `get_drawings`): visible, hidden (off layer, under 1.5 pt, transparent, off page, render mode 3 not over an image, white with nothing under it), covered (an opaque paint drawn later covers its centre), or OCR layer (invisible text over a scan: treated as visible).
+5. Hidden and covered characters are removed without a box. Visible text of all pages is masked once, in one session, so placeholders match across pages. Each value's characters become a light-grey box with its placeholder; the text and the pixels under it are removed.
+6. Images are rendered at their own resolution (at most 300 DPI) and checked in 4 threads: QR codes become `[QR]`, faces (YuNet detection) `[FACE]`, OCR words are masked like text. An ID card, a failed check, the `drop` policy, or an image of 64 px or more with no face model is covered whole (`[ID CARD]` / `[IMAGE]`).
+7. Text form values are masked and drawn flat in the field's place.
+8. Page OCR at 200 DPI on pages with text or drawings catches glyphs whose text layer lies (edited ToUnicode) and text drawn as outlines. Boxes guard drew are skipped.
+9. Document cleanup: metadata, XMP, attachments, bookmarks, JavaScript, open actions, names tree, structure tree, page labels, thumbnails, page actions. Saved as one new file with garbage collection and no encryption.
+10. Self-check (fail closed): the output is read again with guard's pdfplumber/pypdf extractor (visible, hidden and covered text, metadata, old versions, attachments, annotations, fields) and scanned with the regex detectors and a sweep of every value already in the vault. Any hit raises `SanitizeError` and no file is returned. NER types (PERSON, ADDRESS) are left to the sweep: the model re-run on edited text makes new guesses that are not leaks.
+
+Placeholders are drawn with guard's own embedded Helvetica under a random resource name: a page font named `helv` with a false ToUnicode map would otherwise garble them. Restore works with the same `session` (`guard.check_reply(text, session=result.session)`). Results hold counts only.
+
 ## Components
 
 | Component | Job |
@@ -49,9 +66,10 @@ answer.text, answer.receipt.to_dict()["document"]
 | `detect/` | Regex patterns, validators (Verhoeff, Luhn, PAN/GSTIN shape), NER model wrapper |
 | `masking/` | Placeholder generator, `Vault` interface (`MemoryVault` now, `RedisVault` later), restore |
 | `extract/` | PDF, DOCX, image, OCR, QR, EXIF |
+| `sanitize/` | Sanitised copy of a PDF: in-place redaction (PyMuPDF), image checks (OCR boxes, QR, YuNet faces), self-check |
 | `llm/` | Adapters for OpenAI, Anthropic, Gemini |
 | `sdk.py` | `Guard().chat()`, `chat_with_document()`, `wrap()`, `mask()`, `restore()` |
-| `cli.py` | `guard scan`, `guard mask`, `guard demo` |
+| `cli.py` | `guard scan`, `guard mask`, `guard explain`, `guard redact`, `guard demo` |
 
 ```
 src/guard/
