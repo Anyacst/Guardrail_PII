@@ -46,6 +46,7 @@ from guard.sanitize.common import (
     SanitizeOptions,
     check_options,
     load_face_detector,
+    low_confidence,
     mask_word_groups,
     ocr_config,
     text_leaks,
@@ -451,6 +452,8 @@ class _Sanitizer:
                 whole = ("[IMAGE]", "images_failed")
             elif res.id_card:
                 whole = ("[ID CARD]", "id_card_images")
+            elif self.opts.low_conf_fallback and low_confidence(res.words):
+                whole = ("[IMAGE]", "images_low_ocr_confidence")
             elif self.faces is None and native_px >= FACE_MIN_IMAGE_PX:
                 whole = ("[IMAGE]", "images_dropped_no_face_model")
             if whole:
@@ -470,14 +473,18 @@ class _Sanitizer:
             for b in res.faces:
                 plan.boxes.append((to_page(b), "[FACE]", "dark"))
                 self.removed["faces"] += 1
-            for r, label in self.mask_words(res.words, to_page):
+            for r, label in self.mask_words(res.words, to_page, self.opts.label_rule):
                 plan.boxes.append((r, label, "light"))
                 self.removed["image_text_values"] += 1
 
-    def mask_words(self, words: list[Word], to_page) -> list[tuple[Any, str]]:
-        """Run the detectors on OCR words; return page boxes with their placeholders."""
+    def mask_words(self, words: list[Word], to_page, labels: bool = False) -> list[tuple[Any, str]]:
+        """Run the detectors on OCR words; return page boxes with their placeholders. `labels`
+        adds the label rule (images only: page OCR must match the masked text layer)."""
         out = []
-        for idx, name in mask_word_groups(self.guard, self.session, words, self.masked):
+        groups = mask_word_groups(self.guard, self.session, words, self.masked, labels)
+        for idx, name, rule in groups:
+            if rule == "label":
+                self.removed["label_rule_values"] += 1
             label = name
             for r in _merge_rects([to_page(words[i].box) for i in idx], self.pymupdf):
                 out.append((r, label))

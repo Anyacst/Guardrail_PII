@@ -314,3 +314,44 @@ def test_cli_redact_writes_a_sanitised_copy(tmp_path, capsys):
     out = tmp_path / "loan.sanitized.pdf"
     assert leaked(out.read_bytes(), [VISIBLE_PAN, FORM_EMAIL, AUTHOR]) == []
     assert VISIBLE_PAN not in capsys.readouterr().err  # counts only
+
+
+def test_label_rule_inside_an_image(faces):
+    """Phase 17: lite mode misses names; the label rule covers them in images inside PDFs."""
+    g = Guard({**CFG, "mode": "lite"})
+    r = sanitize_pdf(g, image_pdf(text_png("Name: Priya Sharma")), options=faces)
+    assert r.removed["label_rule_values"] == 1
+    assert "<PERSON_F_1>" in text(r.data)
+    page = pymupdf.open(stream=r.data)[0]
+    png = page.get_pixmap(dpi=150, clip=pymupdf.Rect(72, 200, 372, 400)).tobytes("png")
+    from PIL import Image
+
+    from guard.extract.image import OcrConfig, ocr
+
+    seen = ocr(Image.open(io.BytesIO(png)), OcrConfig(tessdata_dir=CFG.get("tessdata_dir")))
+    assert "Priya" not in seen and "Sharma" not in seen
+
+
+def test_label_rule_is_not_applied_to_the_text_layer(faces):
+    """The page's own text goes through detection only (page OCR must match it)."""
+    doc, page = new_pdf()
+    page.insert_text((72, 100), "Product Name: Laptop", fontsize=12)
+    r = sanitize_pdf(Guard({**CFG, "mode": "lite"}), doc.tobytes(), options=faces)
+    assert "Product Name: Laptop" in text(r.data)
+    assert "label_rule_values" not in r.removed
+
+
+def test_unsure_ocr_image_is_covered_whole(faces):
+    from PIL import Image, ImageDraw, ImageFont
+
+    img = Image.new("RGB", (360, 120), "white")
+    d = ImageDraw.Draw(img)
+    lines = ["Patient record", "Name: Priya Sharma", "DOB: 12/03/1994", f"Phone: {PHONE}"]
+    for i, line in enumerate(lines):
+        d.text((10, 8 + 16 * i), line, fill="black", font=ImageFont.load_default(size=9))
+    buf = io.BytesIO()
+    img.save(buf, "PNG")
+    pdf = image_pdf(buf.getvalue(), rect=(72, 200, 432, 320))  # 72 DPI: same pixels
+    r = sanitize_pdf(Guard({**CFG, "mode": "lite"}), pdf, options=faces)
+    assert r.removed["images_low_ocr_confidence"] == 1
+    assert "[IMAGE]" in text(r.data)

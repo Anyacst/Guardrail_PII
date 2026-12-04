@@ -1,5 +1,6 @@
-"""Parts shared by the PDF and image sanitisers: options, errors, face model, word masking and
-the text leak check. Nothing here needs PyMuPDF."""
+"""Parts shared by the PDF and image sanitisers: options, errors, face model, word masking (with
+the label rule), the low-OCR-confidence check and the text leak check. Nothing here needs
+PyMuPDF."""
 
 from __future__ import annotations
 
@@ -8,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from guard.core.rail import Action
+from guard.core.rail import Action, Entity
 from guard.extract.image import OcrConfig
 from guard.masking.sweep import label_type, sweep
 from guard.sanitize.images import FaceDetector, Word, words_to_text
@@ -19,6 +20,43 @@ if TYPE_CHECKING:
 DEFAULT_FACE_MODEL = Path("models/yunet/face_detection_yunet_2023mar.onnx")
 FACE_MIN_IMAGE_PX = 64  # without a face model, images at least this big are dropped whole
 MODEL_TYPES = {"PERSON", "ADDRESS"}  # found only by the NER rail (standard mode)
+
+# --- label rule ------------------------------------------------------------------------------
+# After one of these labels and a separator (":" or "-"), the rest of the OCR line, up to the
+# next label, is covered even when detection missed the value (names in lite mode, odd
+# formats). Relation labels ("S/O Ram Kumar") need no separator.
+LABELS: dict[str, tuple[str, ...]] = {
+    "PERSON": (
+        "name", "full name", "father's name", "fathers name", "father name", "mother's name",
+        "mothers name", "mother name", "husband's name", "husband name", "spouse's name",
+        "spouse name", "guardian's name", "guardian name", "applicant's name",
+        "applicant name", "customer name", "patient name", "student name", "nominee",
+        "nominee name",
+    ),
+    "PHONE": (
+        "phone", "phone no", "phone number", "mobile", "mobile no", "mobile number", "mob",
+        "mob no", "contact", "contact no", "contact number", "tel", "telephone", "ph",
+    ),
+    "DOB": ("dob", "d.o.b", "date of birth", "birth date"),
+    "ADDRESS": (
+        "address", "addr", "permanent address", "residential address", "present address",
+        "current address",
+    ),
+}  # fmt: skip
+RELATION_LABELS = {"s/o": "PERSON", "d/o": "PERSON", "w/o": "PERSON", "c/o": "PERSON"}
+_SEPARATORS = ":;-\u2013\u2014"  # OCR often reads ":" as ";"
+_LABEL_PHRASES = sorted(
+    ((tuple(p.split()), t) for t, phrases in LABELS.items() for p in phrases),
+    key=lambda x: -len(x[0]),
+)
+
+# --- low OCR confidence -----------------------------------------------------------------------
+# Handwriting, tiny or blurry text: Tesseract still returns words, but with low confidence, and
+# values it misreads cannot be detected. The whole image is then covered. Tuned in phase 17
+# (eval/results/image_sanitize.md).
+LOW_WORD_CONF = 60  # a word below this confidence is unsure
+LOW_CONF_MIN_WORDS = 3  # at least this many unsure words ...
+LOW_CONF_SHARE = 0.15  # ... making up at least this share of the words (sweep on hard A)
 
 
 class SanitizeError(Exception):
@@ -39,6 +77,8 @@ class SanitizeOptions:
     max_image_dpi: int = 300
     workers: int = 4
     ocr: OcrConfig | None = None  # default: languages and tessdata from the guard config
+    label_rule: bool = True  # images: cover the rest of the line after "Name:", "Phone:", ...
+    low_conf_fallback: bool = True  # images: cover the whole image when OCR is unsure
 
 
 def check_options(guard: Guard, opts: SanitizeOptions) -> None:
@@ -67,11 +107,99 @@ def load_face_detector(opts: SanitizeOptions) -> FaceDetector | None:
         return None
 
 
+_QUOTES = "'\"\u2018\u2019\u201c\u201d`()[]|"  # OCR adds stray marks around words
+
+
+def _norm(token: str) -> str:
+    t = token.casefold().replace("\u2019", "'").strip(_QUOTES)
+    return t.strip(_SEPARATORS).rstrip(".").strip(_QUOTES)
+
+
+def _ends_with_separator(token: str) -> bool:
+    return token.rstrip(".")[-1:] in _SEPARATORS if token else False
+
+
+def _is_separator(token: str) -> bool:
+    return bool(token) and all(c in _SEPARATORS for c in token)
+
+
+def find_labels(words: list[Word]) -> list[tuple[int, int, str]]:
+    """(label start, value start, type) for each label in the OCR words. The value runs from
+    `value start` to the next label or the end of the line."""
+    found = []
+    i, n = 0, len(words)
+    while i < n:
+        hit = None
+        rel = RELATION_LABELS.get(_norm(words[i].text))
+        if rel:
+            hit = (i, i + 1, rel)
+        for tokens, etype in [] if hit else _LABEL_PHRASES:
+            k = len(tokens)
+            span = words[i : i + k]
+            if len(span) < k or any(w.line != words[i].line for w in span):
+                continue
+            last = span[-1].text
+            head, colon, tail = last.partition(":")
+            if colon and tail and _norm(head) == tokens[-1]:  # "Name:Priya" read as one word
+                if all(_norm(w.text) == t for w, t in zip(span[:-1], tokens[:-1], strict=True)):
+                    hit = (i, i + k - 1, etype)  # the value is in this word: cover it
+                    break
+                continue
+            if any(_norm(w.text) != t for w, t in zip(span, tokens, strict=True)):
+                continue
+            if _ends_with_separator(last):
+                hit = (i, i + k, etype)
+            elif (
+                i + k < n
+                and words[i + k].line == words[i].line
+                and _is_separator(words[i + k].text)
+            ):
+                hit = (i, i + k + 1, etype)
+            if hit:
+                break
+        if hit:
+            found.append(hit)
+            i = max(hit[1], i + 1)
+        else:
+            i += 1
+    return found
+
+
+def label_values(words: list[Word], covered: set[int]) -> list[tuple[list[int], str]]:
+    """Word runs after a label that detection left uncovered: (word indexes, type)."""
+    labels = find_labels(words)
+    out = []
+    for j, (label_start, value_start, etype) in enumerate(labels):
+        line = words[label_start].line
+        stop = labels[j + 1][0] if j + 1 < len(labels) else len(words)
+        run: list[int] = []
+        for k in range(value_start, stop):
+            if words[k].line != line or k in covered:
+                if run:
+                    out.append((run, etype))
+                run = []
+                if words[k].line != line:
+                    break
+                continue
+            run.append(k)
+        if run:
+            out.append((run, etype))
+    return [(r, t) for r, t in out if any(c.isalnum() for k in r for c in words[k].text)]
+
+
+def low_confidence(words: list[Word]) -> bool:
+    """True when OCR is unsure of enough of the text that missed values are likely."""
+    content = [w for w in words if sum(c.isalnum() for c in w.text) >= 2]
+    unsure = [w for w in content if w.conf < LOW_WORD_CONF]
+    return len(unsure) >= LOW_CONF_MIN_WORDS and len(unsure) >= LOW_CONF_SHARE * len(content)
+
+
 def mask_word_groups(
-    guard: Guard, session: str, words: list[Word], masked: Counter
-) -> list[tuple[list[int], str]]:
-    """Run the detectors on OCR words; return (word indexes, placeholder) per value found.
-    Counts each value in `masked` by type."""
+    guard: Guard, session: str, words: list[Word], masked: Counter, labels: bool = True
+) -> list[tuple[list[int], str, str]]:
+    """Run the detectors on OCR words; return (word indexes, placeholder, rule) per value,
+    where rule is "detect" or "label" (the label rule, when `labels`). Counts each value in
+    `masked` by type."""
     text, owner = words_to_text(words)
     if not text.strip():
         return []
@@ -81,7 +209,16 @@ def mask_word_groups(
         masked[ent.type] += 1
         idx = sorted({owner[k] for k in range(ent.start, ent.end) if owner[k] >= 0})
         if idx:
-            out.append((idx, name))
+            out.append((idx, name, "detect"))
+    if labels:
+        covered = {k for idx, _, _ in out for k in idx}
+        for idx, etype in label_values(words, covered):
+            value = " ".join(words[k].text for k in idx)
+            if guard.config.action_for(etype, value) in (Action.ALLOW, Action.WARN):
+                continue
+            entity = Entity(etype, value, 0, len(value), 1.0, "label_rule")
+            out.append((idx, guard.placeholders.placeholder_for(session, entity), "label"))
+            masked[etype] += 1
     return out
 
 

@@ -26,6 +26,7 @@ class Word:
     text: str
     box: Box
     line: tuple[int, int, int]  # Tesseract (block, paragraph, line)
+    conf: float = 100.0  # Tesseract word confidence, 0-100
 
 
 @dataclass(slots=True)
@@ -55,7 +56,8 @@ def ocr_words(image: Image.Image, config: OcrConfig) -> list[Word]:
             continue
         x, y, w, h = d["left"][i], d["top"][i], d["width"][i], d["height"][i]
         line = (d["block_num"][i], d["par_num"][i], d["line_num"][i])
-        words.append(Word(text.strip(), (x, y, x + w, y + h), line))
+        conf = float(d["conf"][i])
+        words.append(Word(text.strip(), (x, y, x + w, y + h), line, conf))
     return words
 
 
@@ -67,8 +69,11 @@ def words_to_text(words: list[Word]) -> tuple[str, list[int]]:
     prev = None
     for i, w in enumerate(words):
         if prev is not None:
-            parts.append(" " if w.line == prev else "\n")
-            owner.append(-1)
+            # OCR often splits "name@bank" at the "@": join it back so UPI and email match.
+            joined = w.line == prev and (w.text.startswith("@") or words[i - 1].text.endswith("@"))
+            if not joined:
+                parts.append(" " if w.line == prev else "\n")
+                owner.append(-1)
         parts.append(w.text)
         owner.extend([i] * len(w.text))
         prev = w.line

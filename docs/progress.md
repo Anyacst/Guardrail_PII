@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-16 done; next: phase 17 (label rule and OCR fallback), not started.
+**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-17 done; next: phase 18 (`send: file` for Anthropic), not started.
 
 ## Phases
 
@@ -25,7 +25,7 @@ What is done and what is being worked on. Update at the end of every phase.
 | 14 | 5 ID templates | Aadhaar, PAN, Passport, DL, Voter ID wired into `id_card_reason`; medium or high = block whole; old ID tests and blurry-card cases pass | Done | 15 card texts detected (clean, blurry, full-page), 8 non-cards not; 27 new tests; 361 tests, red-team 82/82 |
 | 15 | ID eval | SPECIMEN cards per type, blur 0-3, negative set; thresholds tuned; `eval/results/idcard.md` | Done | split B: cards 72% new vs 53% old (blur 0-1: 100% vs 75%; blur 2: 75% vs 62%; blur 3: 12% vs 0%); false positives 0/24 both; medium threshold 6; 362 ms/image OCR, 3 ms scoring |
 | 16 | Standalone image sanitiser | JPG/PNG: solid boxes with placeholders, faces, QR, ID card blocked, re-encoded without metadata, self-check; 0 leaks on synthetic images | Done | 0 leaks of 20 planted values in 10 images; 16/16 SPECIMEN cards covered whole; median 453 ms per image |
-| 17 | Label rule and OCR fallback | "Name:"-style labels cover the rest of the line; low OCR confidence covers the whole image; images and PDFs | Not started | leaks in lite mode |
+| 17 | Label rule and OCR fallback | "Name:"-style labels cover the rest of the line; low OCR confidence covers the whole image; images and PDFs | Done | lite-mode leaks: hard B (tiny, blur, handwriting fonts) 43 -> 1 of 78 values, labelled 9 -> 1 of 14; 0/17 clean images covered whole; low-confidence share 0.15 |
 | 18 | `send: file` (Anthropic) | Sanitised PDF/image sent to the LLM; `check_reply` restores; receipt notes page images were sent; fake-LLM tests | Not started | |
 | 19 | `send: file` (OpenAI, CLI, demo) | OpenAI adapter, CLI flag, demo toggle; tests and AppTest pass | Not started | |
 | 20 | Text vs file eval | Visual questions (tables, charts), speed, token cost | Not started | answer accuracy, seconds, tokens |
@@ -252,10 +252,10 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - [x] Tests with synthetic images; speed per image (`tests/test_sanitize_image.py`, `eval/run_image_sanitize.py`)
 
 ### Phase 17: Label rule and OCR fallback
-- [ ] Label rule: after "Name:", "Phone:", "DOB:", "Address:" (and similar), cover the rest of the line even if detection misses it
-- [ ] Low OCR confidence (handwriting, tiny or blurry text): cover the whole image
-- [ ] Applied to standalone images and to images inside PDFs
-- [ ] Tests in lite mode where names are missed by detection
+- [x] Label rule: after "Name:", "Phone:", "DOB:", "Address:" (and similar), cover the rest of the line even if detection misses it (`sanitize/common.py`: `LABELS`, `find_labels`, `label_values`; placeholders go to the vault and restore)
+- [x] Low OCR confidence (handwriting, tiny or blurry text): cover the whole image (at least 3 words below confidence 60 and at least 15% of the words)
+- [x] Applied to standalone images and to images inside PDFs (not to the PDF text layer or page OCR)
+- [x] Tests in lite mode where names are missed by detection (`tests/test_label_rule.py`, image and PDF tests; `eval/run_image_sanitize.py` labelled and hard sets)
 
 ### Phase 18: `send: file` (Anthropic)
 - [ ] `send="text" | "file"` option on `chat_with_document` (default `text`)
@@ -313,8 +313,11 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 
 - 2026-12-04: Phase 15: ID-card eval on 16 SPECIMEN cards (2 layouts) and 12 other images at blur 0-3. Split A tuned the blocking threshold from 5 to 6 (letters with a typed Aadhaar, rendered card-shaped, scored 5); split B: cards 23/32 (72%) vs 17/32 (53%) for the old marker count, 0/24 false positives for both. Blur 2 misses come from Tesseract dropping whole blurry lines; blur 3 is mostly unreadable. Known over-block measured: a long government form with a valid Aadhaar is flagged 3/4. 361 tests, red-team 82/82.
 - 2026-12-04: Phase 16: standalone image sanitiser (`sanitize_image`, `guard redact x.jpg`). Eval on synthetic images in lite mode with YuNet: 0 leaks of 20 planted values in 10 everyday images, 16/16 SPECIMEN cards covered whole, median 453 ms per image (sanitise and self-check). The eval found that OpenCV can read rows of placeholder boxes as a QR code: the self-check now ignores an undecodable code only where it overlaps a box guard drew. 380 tests, red-team 82/82.
+- 2026-12-04: Phase 17: label rule and low-OCR-confidence fallback for images (standalone and inside PDFs). Eval in lite mode, pixel-based leak check: labelled images 9 -> 1 leak of 14 values; hard set B (tiny text, blur, handwriting-style fonts; A tuned the share) 43 -> 1 of 78; 0 of 17 clean images covered whole. Remaining leaks: a value on the line below its label, and dates whose "DOB" label OCR misread ("008:"). The eval also found OCR splitting "name@bank" at the "@" (now joined) and a stray quote before labels (now stripped). 410 tests, red-team 82/82.
 
 ## Open questions
+
+- Image label rule misses: a value on the line below its label ("Name" then "Sunita Rao") and labels OCR misreads ("DOB" read as "008"). Text under about 9 px gives no OCR words at all, so the low-confidence check cannot see it.
 
 - Blurry ID cards: OCR drops whole lines at blur 2 and above. Try upscaling or sharpening before OCR, or a second OCR pass with a different page-segmentation mode.
 

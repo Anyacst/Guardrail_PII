@@ -77,12 +77,12 @@ Standalone JPG and PNG uploads get the same treatment as images inside PDFs, and
 1. ID-card check first ([ID-card detection](#id-card-detection)): a detected government ID is covered whole as `[ID CARD]`.
 2. QR codes become `[QR]`; faces (YuNet) `[FACE]`.
 3. OCR words are masked like text; each value becomes a solid box with its placeholder (`<PHONE_1>`). Never blur or pixelation: both can be reversed.
-4. Label rule: after a label such as "Name:", "Phone:", "DOB:" or "Address:", the rest of the line is covered even if detection missed the value.
-5. Low OCR confidence (handwriting, tiny or blurry text): the whole image is covered.
+4. Label rule: after a label such as "Name:", "Phone:", "DOB:" or "Address:" (list in `sanitize/common.py`, a separator is needed except after S/O, D/O, W/O, C/O), the rest of the line up to the next label is covered even if detection missed the value. Words detection already covered are left to it; the rest get a typed placeholder (`<PERSON_1>`, `<DOB_1>`) stored in the vault, so the reply restores.
+5. Low OCR confidence (handwriting, tiny or blurry text): when at least 3 words are below Tesseract confidence 60 and they make up at least 15% of the words, the whole image is covered (`[IMAGE]`). Text too small for OCR to return any words is not caught.
 6. A new file is written from the pixels: EXIF, GPS, XMP, comments, PNG text chunks and the embedded thumbnail (a small copy of the original) are dropped. EXIF orientation is applied first, so boxes land where a viewer shows the text. The ICC colour profile is kept.
 7. Self-check: OCR the output and scan it, check for metadata, QR codes, an ID card and faces; any hit raises `SanitizeError` (fail closed). A QR code found but not decodable is ignored only where it overlaps a box guard drew.
 
-`guard.sanitize.sanitize_image(guard, "x.jpg")` or `guard redact x.jpg`. Core install only (Pillow, OpenCV, Tesseract): no PyMuPDF. Steps 4-5 come in phase 17.
+`guard.sanitize.sanitize_image(guard, "x.jpg")` or `guard redact x.jpg`. Core install only (Pillow, OpenCV, Tesseract): no PyMuPDF. Steps 4-5 also apply to images inside PDFs, never to the PDF text layer. `SanitizeOptions(label_rule=False, low_conf_fallback=False)` switches them off.
 
 Placeholders are drawn with guard's own embedded Helvetica under a random resource name: a page font named `helv` with a false ToUnicode map would otherwise garble them. Restore works with the same `session` (`guard.check_reply(text, session=result.session)`). Results hold counts only.
 

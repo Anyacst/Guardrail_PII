@@ -228,3 +228,54 @@ def test_decodable_qr_in_output_is_a_leak():
     everything = [(0, 0, 599, 399)]  # even inside a drawn box, a readable code counts
     leaks = image_module._self_check(Guard(CFG), "s", encode(canvas), OCR, None, False, everything)
     assert leaks["qr_codes"] == 1
+
+
+# --- phase 17: label rule and low OCR confidence (lite mode: names are not detected) ---------
+
+PATIENT = ["Patient record", f"Name: {NAME}", "Father's Name: Ramesh Kumar Verma"]
+TINY = ["Patient record", f"Name: {NAME}", "DOB: 12/03/1994", f"Phone: {PHONE}  PAN: {PAN}"]
+
+
+def tiny_image() -> Image.Image:
+    return text_image_px(TINY, px=9, size=(360, 120))
+
+
+def text_image_px(lines, px, size) -> Image.Image:
+    img = Image.new("RGB", size, "white")
+    d = ImageDraw.Draw(img)
+    for i, line in enumerate(lines):
+        d.text(
+            (10, 8 + int(px * 1.8) * i), line, fill="black", font=ImageFont.load_default(size=px)
+        )
+    return img
+
+
+def test_names_after_labels_are_covered_in_lite_mode(opts):
+    g = Guard({**CFG, "mode": "lite"})
+    r = sanitize_image(g, encode(text_image(PATIENT, size=(1000, 260))), options=opts)
+    out = seen(r.data)
+    assert "Priya" not in out and "Sharma" not in out and "Ramesh" not in out
+    assert "Name:" in out and "Patient" in out  # labels stay readable
+    assert r.removed["label_rule_values"] == 2 and r.masked["PERSON"] == 2
+    assert NAME in g.check_reply("Dear <PERSON_F_1>", session=r.session).text
+
+
+def test_label_rule_off_leaves_names(opts):
+    opts.label_rule = False
+    g = Guard({**CFG, "mode": "lite"})
+    r = sanitize_image(g, encode(text_image(PATIENT, size=(1000, 260))), options=opts)
+    assert "Priya" in seen(r.data) and "label_rule_values" not in r.removed
+
+
+def test_unsure_ocr_covers_the_whole_image(opts):
+    g = Guard({**CFG, "mode": "lite"})
+    r = sanitize_image(g, encode(tiny_image()), options=opts)
+    assert r.removed["images_low_ocr_confidence"] == 1
+    out = Image.open(io.BytesIO(r.data)).convert("L")
+    assert out.getpixel((2, 2)) < 80 and out.getpixel((out.width - 3, out.height - 3)) < 80
+
+
+def test_unsure_ocr_fallback_can_be_switched_off(opts):
+    opts.low_conf_fallback = False
+    r = sanitize_image(Guard({**CFG, "mode": "lite"}), encode(tiny_image()), options=opts)
+    assert "images_low_ocr_confidence" not in r.removed

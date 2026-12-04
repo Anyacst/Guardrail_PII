@@ -5,10 +5,12 @@ Works with the core install (Pillow, OpenCV, Tesseract); no PyMuPDF.
 Steps:
 1. Open; apply the EXIF orientation first, so boxes land where a viewer shows the text.
 2. Check the image (`scan_image`): QR codes, OCR words, ID-card score, faces (YuNet).
-3. Cover: a detected government ID, a failed check, the `drop` policy, or (without a face
-   model) any image of 64 px or more is covered whole. Otherwise QR codes become `[QR]`,
-   faces `[FACE]`, and each value found in the OCR words becomes a solid box with its
-   placeholder (`<PHONE_1>`). Never blur or pixelate: both can be reversed.
+3. Cover: a detected government ID, a failed check, the `drop` policy, low OCR confidence
+   (handwriting, tiny or blurry text) or (without a face model) any image of 64 px or more is
+   covered whole. Otherwise QR codes become `[QR]`, faces `[FACE]`, and each value found in
+   the OCR words becomes a solid box with its placeholder (`<PHONE_1>`). The label rule also
+   covers the rest of the line after "Name:", "Phone:", "DOB:", "Address:" and similar labels.
+   Never blur or pixelate: both can be reversed.
 4. Write a new file from the pixels alone: EXIF (with GPS and the embedded thumbnail, a small
    copy of the original), XMP, comments and PNG text chunks are dropped. The ICC colour profile
    is kept.
@@ -39,6 +41,7 @@ from guard.sanitize.common import (
     SanitizeOptions,
     check_options,
     load_face_detector,
+    low_confidence,
     mask_word_groups,
     ocr_config,
     text_leaks,
@@ -198,6 +201,8 @@ def sanitize_image(
             whole = ("[IMAGE]", "images_failed")
         elif res.id_card:
             whole = ("[ID CARD]", "id_card_images")
+        elif opts.low_conf_fallback and low_confidence(res.words):
+            whole = ("[IMAGE]", "images_low_ocr_confidence")
         elif faces is None and min(rgb.size) >= FACE_MIN_IMAGE_PX:
             whole = ("[IMAGE]", "images_dropped_no_face_model")
 
@@ -216,13 +221,16 @@ def sanitize_image(
             drawn.append(_pad(b, work.size, 0))
             _fill(draw, drawn[-1], "[FACE]", DARK, (255, 255, 255))
             removed["faces"] += 1
-        for idx, name in mask_word_groups(guard, session, res.words, masked):
+        groups = mask_word_groups(guard, session, res.words, masked, opts.label_rule)
+        for idx, name, rule in groups:
             label = name
             for b in _merge([res.words[i].box for i in idx]):
                 drawn.append(_pad(b, work.size))
                 _fill(draw, drawn[-1], label, LIGHT, (0, 0, 0))
                 label = ""
             removed["image_text_values"] += 1
+            if rule == "label":
+                removed["label_rule_values"] += 1
 
     out = _encode(work, fmt, icc)
     leaks = _self_check(guard, session, out, ocr, faces, bool(whole), drawn)
