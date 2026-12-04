@@ -79,8 +79,10 @@ Standalone JPG and PNG uploads get the same treatment as images inside PDFs, and
 3. OCR words are masked like text; each value becomes a solid box with its placeholder (`<PHONE_1>`). Never blur or pixelation: both can be reversed.
 4. Label rule: after a label such as "Name:", "Phone:", "DOB:" or "Address:", the rest of the line is covered even if detection missed the value.
 5. Low OCR confidence (handwriting, tiny or blurry text): the whole image is covered.
-6. A new file is written: EXIF, GPS, XMP and the embedded thumbnail (a small copy of the original) are dropped.
-7. Self-check: OCR the output and scan it; any hit raises `SanitizeError` (fail closed).
+6. A new file is written from the pixels: EXIF, GPS, XMP, comments, PNG text chunks and the embedded thumbnail (a small copy of the original) are dropped. EXIF orientation is applied first, so boxes land where a viewer shows the text. The ICC colour profile is kept.
+7. Self-check: OCR the output and scan it, check for metadata, QR codes, an ID card and faces; any hit raises `SanitizeError` (fail closed). A QR code found but not decodable is ignored only where it overlaps a box guard drew.
+
+`guard.sanitize.sanitize_image(guard, "x.jpg")` or `guard redact x.jpg`. Core install only (Pillow, OpenCV, Tesseract): no PyMuPDF. Steps 4-5 come in phase 17.
 
 Placeholders are drawn with guard's own embedded Helvetica under a random resource name: a page font named `helv` with a false ToUnicode map would otherwise garble them. Restore works with the same `session` (`guard.check_reply(text, session=result.session)`). Results hold counts only.
 

@@ -23,6 +23,7 @@ pymupdf = pytest.importorskip("pymupdf")
 
 from guard import Guard  # noqa: E402
 from guard.sanitize import SanitizeError, SanitizeOptions, sanitize_pdf  # noqa: E402
+from guard.sanitize import common as sanitize_common  # noqa: E402
 from guard.sanitize import pdf as sanitize_module  # noqa: E402
 
 pytestmark = pytest.mark.skipif(shutil.which("tesseract") is None, reason="needs tesseract")
@@ -52,7 +53,7 @@ def faces(monkeypatch, tmp_path):
     """Options whose face model is the fake detector above."""
     model = tmp_path / "face.onnx"
     model.write_bytes(b"fake")
-    monkeypatch.setattr(sanitize_module, "FaceDetector", NoFaces)
+    monkeypatch.setattr(sanitize_common, "FaceDetector", NoFaces)
     monkeypatch.setattr(NoFaces, "boxes", [])
     return SanitizeOptions(face_model=str(model))
 

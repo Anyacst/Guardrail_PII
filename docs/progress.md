@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-15 done; next: phase 16 (standalone image sanitiser), not started.
+**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-16 done; next: phase 17 (label rule and OCR fallback), not started.
 
 ## Phases
 
@@ -24,7 +24,7 @@ What is done and what is being worked on. Update at the end of every phase.
 | 13 | ID scorer | YAML template loader, fuzzy keywords, weighted evidence, 2-kinds rule, negative cap, bands; unit tests on a toy template | Done | 25 new tests; 334 tests; thresholds are placeholders (medium 5, high 8) until phase 15 |
 | 14 | 5 ID templates | Aadhaar, PAN, Passport, DL, Voter ID wired into `id_card_reason`; medium or high = block whole; old ID tests and blurry-card cases pass | Done | 15 card texts detected (clean, blurry, full-page), 8 non-cards not; 27 new tests; 361 tests, red-team 82/82 |
 | 15 | ID eval | SPECIMEN cards per type, blur 0-3, negative set; thresholds tuned; `eval/results/idcard.md` | Done | split B: cards 72% new vs 53% old (blur 0-1: 100% vs 75%; blur 2: 75% vs 62%; blur 3: 12% vs 0%); false positives 0/24 both; medium threshold 6; 362 ms/image OCR, 3 ms scoring |
-| 16 | Standalone image sanitiser | JPG/PNG: solid boxes with placeholders, faces, QR, ID card blocked, re-encoded without metadata, self-check; 0 leaks on synthetic images | Not started | leaks, ms per image |
+| 16 | Standalone image sanitiser | JPG/PNG: solid boxes with placeholders, faces, QR, ID card blocked, re-encoded without metadata, self-check; 0 leaks on synthetic images | Done | 0 leaks of 20 planted values in 10 images; 16/16 SPECIMEN cards covered whole; median 453 ms per image |
 | 17 | Label rule and OCR fallback | "Name:"-style labels cover the rest of the line; low OCR confidence covers the whole image; images and PDFs | Not started | leaks in lite mode |
 | 18 | `send: file` (Anthropic) | Sanitised PDF/image sent to the LLM; `check_reply` restores; receipt notes page images were sent; fake-LLM tests | Not started | |
 | 19 | `send: file` (OpenAI, CLI, demo) | OpenAI adapter, CLI flag, demo toggle; tests and AppTest pass | Not started | |
@@ -244,12 +244,12 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - [x] Tune weights and thresholds on this set; record the chosen values (medium 5 -> 6 on split A; split B confirmed)
 
 ### Phase 16: Standalone image sanitiser
-- [ ] `sanitize_image()` for JPG and PNG, output in the same format
-- [ ] PII words: solid box with placeholder; faces `[FACE]`; QR `[QR]`; ID card covered whole
-- [ ] New file written: EXIF, GPS, XMP and thumbnail removed
-- [ ] Self-check: OCR the output and scan it; fail closed
-- [ ] `guard redact` accepts images
-- [ ] Tests with synthetic images; speed per image
+- [x] `sanitize_image()` for JPG and PNG, output in the same format (`guard/sanitize/image.py`; shared parts moved to `sanitize/common.py`)
+- [x] PII words: solid box with placeholder; faces `[FACE]`; QR `[QR]`; ID card covered whole
+- [x] New file written: EXIF, GPS, XMP and thumbnail removed (also comments and PNG text chunks; EXIF orientation applied first; ICC profile kept)
+- [x] Self-check: OCR the output and scan it; fail closed
+- [x] `guard redact` accepts images
+- [x] Tests with synthetic images; speed per image (`tests/test_sanitize_image.py`, `eval/run_image_sanitize.py`)
 
 ### Phase 17: Label rule and OCR fallback
 - [ ] Label rule: after "Name:", "Phone:", "DOB:", "Address:" (and similar), cover the rest of the line even if detection misses it
@@ -312,6 +312,7 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - Known over-block (phase 14): a long government form that names "Government of India" and holds a valid Aadhaar number is blocked as an Aadhaar document (strong evidence counts on long text). Safe direction; check in the phase 15 negative set.
 
 - 2026-12-04: Phase 15: ID-card eval on 16 SPECIMEN cards (2 layouts) and 12 other images at blur 0-3. Split A tuned the blocking threshold from 5 to 6 (letters with a typed Aadhaar, rendered card-shaped, scored 5); split B: cards 23/32 (72%) vs 17/32 (53%) for the old marker count, 0/24 false positives for both. Blur 2 misses come from Tesseract dropping whole blurry lines; blur 3 is mostly unreadable. Known over-block measured: a long government form with a valid Aadhaar is flagged 3/4. 361 tests, red-team 82/82.
+- 2026-12-04: Phase 16: standalone image sanitiser (`sanitize_image`, `guard redact x.jpg`). Eval on synthetic images in lite mode with YuNet: 0 leaks of 20 planted values in 10 everyday images, 16/16 SPECIMEN cards covered whole, median 453 ms per image (sanitise and self-check). The eval found that OpenCV can read rows of placeholder boxes as a QR code: the self-check now ignores an undecodable code only where it overlaps a box guard drew. 380 tests, red-team 82/82.
 
 ## Open questions
 

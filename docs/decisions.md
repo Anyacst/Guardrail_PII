@@ -4,6 +4,8 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | Image self-check: a QR code that decodes always counts as a leak; one found but not decodable is ignored only where it overlaps a box guard drew | OpenCV read rows of grey placeholder boxes as a QR code and blocked a clean image; a readable code is never excused |
+| 2026-12-04 | Sanitised images keep their format (JPEG stays JPEG at quality 92, PNG stays PNG with alpha) and their ICC colour profile; EXIF orientation is applied before boxing | Users get back the file type they uploaded; the colour profile holds no personal data; boxes must land where a viewer shows the text |
 | 2026-12-04 | ID-card blocking threshold (medium) 6, tuned on split A of the SPECIMEN set and checked on split B | At 5, letters with a typed Aadhaar in a card-shaped image scored 5 (keyword + number + shape); 6 removed all false positives with no card lost on either split |
 | 2026-12-04 | ID eval uses two layout variants: A tunes, B reports | Numbers measured on the same images used for tuning would be optimistic |
 | 2026-12-04 | ID cards scored by templates; the marker-word count is removed | It missed blurry cards ("INCOMF TAX DEPARTMFNT" with a PAN): fuzzy titles plus a checked number now catch them (was a `futurebug.md` entry) |

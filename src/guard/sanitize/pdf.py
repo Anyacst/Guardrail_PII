@@ -39,17 +39,21 @@ from typing import TYPE_CHECKING, Any
 
 from PIL import Image
 
-from guard.core.rail import Action
 from guard.extract.image import OcrConfig
-from guard.masking.sweep import label_type, sweep
+from guard.sanitize.common import (
+    FACE_MIN_IMAGE_PX,
+    SanitizeError,
+    SanitizeOptions,
+    check_options,
+    load_face_detector,
+    mask_word_groups,
+    ocr_config,
+    text_leaks,
+)
 from guard.sanitize.images import FaceDetector, ImageScan, Word, ocr_words, scan_image
-from guard.sanitize.images import words_to_text as _words_to_text
 
 if TYPE_CHECKING:
     from guard.sdk import Guard
-
-DEFAULT_FACE_MODEL = Path("models/yunet/face_detection_yunet_2023mar.onnx")
-FACE_MIN_IMAGE_PX = 64  # without a face model, images at least this big are dropped whole
 
 LIGHT = (0.88, 0.88, 0.88)  # box behind a placeholder
 DARK = (0.15, 0.15, 0.15)  # box over a face, QR code, ID card or dropped image
@@ -64,26 +68,6 @@ _CATALOG_KEYS = (
 _PAGE_KEYS = (
     "AA", "Annots", "Thumb", "B", "PieceInfo", "Metadata", "StructParents", "SeparationInfo",
 )  # fmt: skip
-
-
-class SanitizeError(Exception):
-    """The PDF could not be sanitised safely; nothing must be sent. Counts only, no values."""
-
-    def __init__(self, message: str, leaks: dict[str, int] | None = None) -> None:
-        self.leaks = dict(leaks or {})
-        detail = ", ".join(f"{k}: {v}" for k, v in sorted(self.leaks.items()))
-        super().__init__(f"{message} ({detail})" if detail else message)
-
-
-@dataclass(slots=True)
-class SanitizeOptions:
-    images: str = "redact"  # "redact": cover faces, QR codes, PII words; "drop": blank all images
-    face_model: str | None = None  # YuNet ONNX file; None = DEFAULT_FACE_MODEL if present
-    verify_ocr: bool = True  # OCR rendered pages to catch glyph tricks and outlined text
-    verify_dpi: int = 200
-    max_image_dpi: int = 300
-    workers: int = 4
-    ocr: OcrConfig | None = None  # default: languages and tessdata from the guard config
 
 
 @dataclass(slots=True)
@@ -188,15 +172,7 @@ class _Sanitizer:
     # --- setup ----------------------------------------------------------------------------
 
     def _face_detector(self) -> FaceDetector | None:
-        if self.opts.images == "drop":
-            return None
-        path = Path(self.opts.face_model) if self.opts.face_model else DEFAULT_FACE_MODEL
-        if not path.is_file():
-            return None  # images that could show a face are then dropped whole
-        try:
-            return FaceDetector(path)
-        except Exception:  # noqa: BLE001 - unusable model: same as missing (fail closed)
-            return None
+        return load_face_detector(self.opts)
 
     def open(self, data: bytes):
         pymupdf = self.pymupdf
@@ -500,14 +476,8 @@ class _Sanitizer:
 
     def mask_words(self, words: list[Word], to_page) -> list[tuple[Any, str]]:
         """Run the detectors on OCR words; return page boxes with their placeholders."""
-        text, owner = _words_to_text(words)
-        if not text.strip():
-            return []
-        m = self.guard.mask(text, self.session, source="document")
         out = []
-        for ent, name in zip(m.entities, m.placeholders, strict=True):
-            self.masked[ent.type] += 1
-            idx = sorted({owner[k] for k in range(ent.start, ent.end) if owner[k] >= 0})
+        for idx, name in mask_word_groups(self.guard, self.session, words, self.masked):
             label = name
             for r in _merge_rects([to_page(words[i].box) for i in idx], self.pymupdf):
                 out.append((r, label))
@@ -664,22 +634,9 @@ class _Sanitizer:
             if b"/ActualText" in (doc.xref_stream(xref) or b""):
                 leaks["hidden_objects"] += 1
 
-        known = [(label_type(p), v) for p, v in self.guard.vault.items(self.session).items()]
-        for kind, text in texts:
-            if not text or not text.strip():
-                continue
-            result = self.guard.scan(text, self.session, source="document")
-            for e in result.entities(Action.MASK) + result.entities(Action.BLOCK):
-                # The names model re-run on edited text (placeholders in place) makes new
-                # guesses, not leaks; names it found before are caught by the sweep below.
-                if e.type not in _MODEL_TYPES:
-                    leaks[f"{kind}:{e.type}"] += 1
-            for e in sweep(text, known, []):
-                leaks[f"{kind}:{e.type}"] += 1
+        leaks += text_leaks(self.guard, self.session, texts)
         return +leaks
 
-
-_MODEL_TYPES = {"PERSON", "ADDRESS"}  # found only by the NER rail (standard mode)
 
 _NULL_KEY = re.compile(r"/[A-Za-z]+ ?null\b")
 
@@ -774,16 +731,12 @@ def sanitize_pdf(
     import hashlib
 
     opts = options or SanitizeOptions()
-    if opts.images not in ("redact", "drop"):
-        raise ValueError("images must be 'redact' or 'drop'")
-    if guard.config.monitor:
-        raise SanitizeError("monitor mode only reports; it cannot produce a sanitised file")
+    check_options(guard, opts)
     if not isinstance(data, bytes):
         data = Path(data).read_bytes()
     sha = hashlib.sha256(data).hexdigest()
     session = session or f"doc:{sha}"
-    cfg = guard.config
-    ocr = opts.ocr or OcrConfig(languages=cfg.ocr_languages, tessdata_dir=cfg.tessdata_dir)
+    ocr = ocr_config(guard, opts)
     s = _Sanitizer(guard, session, opts, ocr)
 
     doc = s.open(data)
@@ -817,3 +770,6 @@ def sanitize_pdf(
     if leaks:
         raise SanitizeError("personal data still found after sanitising", leaks)
     return SanitizedPdf(out, session, sha, pages, dict(s.masked), dict(+s.removed))
+
+
+__all__ = ["SanitizeError", "SanitizeOptions", "SanitizedPdf", "sanitize_pdf"]

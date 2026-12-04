@@ -1,0 +1,324 @@
+[
+ {
+  "name": "receipt",
+  "card": false,
+  "planted": 2,
+  "ms": 770.4104160075076,
+  "outcome": "boxed",
+  "leaks": 0,
+  "masked": 2,
+  "removed": {
+   "image_text_values": 2
+  }
+ },
+ {
+  "name": "letter",
+  "card": false,
+  "planted": 3,
+  "ms": 464.5279999822378,
+  "outcome": "boxed",
+  "leaks": 0,
+  "masked": 3,
+  "removed": {
+   "exif": 1,
+   "gps": 1,
+   "comments": 1,
+   "image_text_values": 3
+  }
+ },
+ {
+  "name": "payment_screenshot",
+  "card": false,
+  "planted": 2,
+  "ms": 520.2182079956401,
+  "outcome": "boxed",
+  "leaks": 0,
+  "masked": 2,
+  "removed": {
+   "image_text_values": 2
+  }
+ },
+ {
+  "name": "bank_slip",
+  "card": false,
+  "planted": 2,
+  "ms": 438.7504579790402,
+  "outcome": "boxed",
+  "leaks": 0,
+  "masked": 2,
+  "removed": {
+   "exif": 1,
+   "gps": 1,
+   "comments": 1,
+   "image_text_values": 2
+  }
+ },
+ {
+  "name": "gst_invoice",
+  "card": false,
+  "planted": 2,
+  "ms": 426.8198749923613,
+  "outcome": "boxed",
+  "leaks": 0,
+  "masked": 2,
+  "removed": {
+   "image_text_values": 2
+  }
+ },
+ {
+  "name": "small_text",
+  "card": false,
+  "planted": 2,
+  "ms": 334.5992089889478,
+  "outcome": "boxed",
+  "leaks": 0,
+  "masked": 2,
+  "removed": {
+   "image_text_values": 2
+  }
+ },
+ {
+  "name": "large_text",
+  "card": false,
+  "planted": 2,
+  "ms": 356.44191698520444,
+  "outcome": "boxed",
+  "leaks": 0,
+  "masked": 2,
+  "removed": {
+   "exif": 1,
+   "gps": 1,
+   "comments": 1,
+   "image_text_values": 2
+  }
+ },
+ {
+  "name": "form",
+  "card": false,
+  "planted": 4,
+  "ms": 480.5100829980802,
+  "outcome": "boxed",
+  "leaks": 0,
+  "masked": 4,
+  "removed": {
+   "image_text_values": 4
+  }
+ },
+ {
+  "name": "grey_background",
+  "card": false,
+  "planted": 1,
+  "ms": 417.17391600832343,
+  "outcome": "boxed",
+  "leaks": 0,
+  "masked": 1,
+  "removed": {
+   "exif": 1,
+   "gps": 1,
+   "comments": 1,
+   "image_text_values": 1
+  }
+ },
+ {
+  "name": "no_pii",
+  "card": false,
+  "planted": 0,
+  "ms": 385.03412500722334,
+  "outcome": "boxed",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {}
+ },
+ {
+  "name": "A/aadhaar_front.png",
+  "card": true,
+  "planted": 0,
+  "ms": 400.0407090061344,
+  "outcome": "covered whole",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {
+   "id_card_images": 1
+  }
+ },
+ {
+  "name": "A/aadhaar_back.png",
+  "card": true,
+  "planted": 0,
+  "ms": 416.98183299740776,
+  "outcome": "covered whole",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {
+   "id_card_images": 1
+  }
+ },
+ {
+  "name": "A/e_aadhaar.png",
+  "card": true,
+  "planted": 0,
+  "ms": 729.9952500034124,
+  "outcome": "covered whole",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {
+   "id_card_images": 1
+  }
+ },
+ {
+  "name": "A/pan.png",
+  "card": true,
+  "planted": 0,
+  "ms": 443.3629170234781,
+  "outcome": "covered whole",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {
+   "id_card_images": 1
+  }
+ },
+ {
+  "name": "A/passport_data.png",
+  "card": true,
+  "planted": 0,
+  "ms": 602.1967919950839,
+  "outcome": "covered whole",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {
+   "id_card_images": 1
+  }
+ },
+ {
+  "name": "A/passport_address.png",
+  "card": true,
+  "planted": 0,
+  "ms": 475.62354200636037,
+  "outcome": "covered whole",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {
+   "id_card_images": 1
+  }
+ },
+ {
+  "name": "A/driving_licence.png",
+  "card": true,
+  "planted": 0,
+  "ms": 453.2622499973513,
+  "outcome": "covered whole",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {
+   "id_card_images": 1
+  }
+ },
+ {
+  "name": "A/voter_id.png",
+  "card": true,
+  "planted": 0,
+  "ms": 443.0667080159765,
+  "outcome": "covered whole",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {
+   "id_card_images": 1
+  }
+ },
+ {
+  "name": "B/aadhaar_front.png",
+  "card": true,
+  "planted": 0,
+  "ms": 432.6605410024058,
+  "outcome": "covered whole",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {
+   "id_card_images": 1
+  }
+ },
+ {
+  "name": "B/aadhaar_back.png",
+  "card": true,
+  "planted": 0,
+  "ms": 432.69766701268964,
+  "outcome": "covered whole",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {
+   "id_card_images": 1
+  }
+ },
+ {
+  "name": "B/e_aadhaar.png",
+  "card": true,
+  "planted": 0,
+  "ms": 710.8880419982597,
+  "outcome": "covered whole",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {
+   "id_card_images": 1
+  }
+ },
+ {
+  "name": "B/pan.png",
+  "card": true,
+  "planted": 0,
+  "ms": 454.65008297469467,
+  "outcome": "covered whole",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {
+   "id_card_images": 1
+  }
+ },
+ {
+  "name": "B/passport_data.png",
+  "card": true,
+  "planted": 0,
+  "ms": 648.6373749794438,
+  "outcome": "covered whole",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {
+   "id_card_images": 1
+  }
+ },
+ {
+  "name": "B/passport_address.png",
+  "card": true,
+  "planted": 0,
+  "ms": 533.743207983207,
+  "outcome": "covered whole",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {
+   "id_card_images": 1
+  }
+ },
+ {
+  "name": "B/driving_licence.png",
+  "card": true,
+  "planted": 0,
+  "ms": 486.29158301628195,
+  "outcome": "covered whole",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {
+   "id_card_images": 1
+  }
+ },
+ {
+  "name": "B/voter_id.png",
+  "card": true,
+  "planted": 0,
+  "ms": 444.33254198520444,
+  "outcome": "covered whole",
+  "leaks": 0,
+  "masked": 0,
+  "removed": {
+   "id_card_images": 1
+  }
+ }
+]

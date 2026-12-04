@@ -1,5 +1,5 @@
 """Command line: `guard scan FILE` and `guard mask FILE` (text, PDF, DOCX or image; `-` = stdin),
-`guard redact FILE.pdf` (sanitised copy of the PDF)."""
+`guard redact FILE` (sanitised copy of a PDF, JPG or PNG)."""
 
 from __future__ import annotations
 
@@ -34,10 +34,10 @@ def main(argv: list[str] | None = None) -> int:
     explain.add_argument("text", help="text to check, or a path to a text file")
 
     redact = sub.add_parser(
-        "redact", help="write a sanitised copy of a PDF (needs the `sanitize` extra)"
+        "redact", help="write a sanitised copy of a PDF (`sanitize` extra), JPG or PNG"
     )
-    redact.add_argument("file", help="PDF file")
-    redact.add_argument("-o", "--output", help="output path (default: NAME.sanitized.pdf)")
+    redact.add_argument("file", help="PDF, JPG or PNG file")
+    redact.add_argument("-o", "--output", help="output path (default: NAME.sanitized.EXT)")
     redact.add_argument(
         "--images", choices=["redact", "drop"], default="redact",
         help="redact: box PII, QR codes and faces in images; drop: cover every image",
@@ -97,21 +97,34 @@ def _explain(guard: Guard, arg: str) -> int:
     return 0
 
 
+IMAGE_TYPES = {".jpg", ".jpeg", ".png"}
+
+
 def _redact(guard: Guard, file: str, output: str | None, images: str) -> int:
-    try:
-        from guard.sanitize import SanitizeError, SanitizeOptions, sanitize_pdf
-    except ImportError:
-        print("guard: redact needs PyMuPDF: pip install 'guard-pii[sanitize]'", file=sys.stderr)
-        return 1
+    from guard.sanitize import SanitizeError, SanitizeOptions, sanitize_image, sanitize_pdf
+
     src = Path(file)
-    out = Path(output) if output else src.with_name(f"{src.stem}.sanitized.pdf")
+    suffix = src.suffix.lower()
+    if suffix != ".pdf" and suffix not in IMAGE_TYPES:
+        print("guard: redact takes a PDF, JPG or PNG file", file=sys.stderr)
+        return 2
+    out = Path(output) if output else src.with_name(f"{src.stem}.sanitized{suffix}")
+    opts = SanitizeOptions(images=images)
     try:
-        result = sanitize_pdf(guard, src, options=SanitizeOptions(images=images))
+        if suffix == ".pdf":
+            result = sanitize_pdf(guard, src, options=opts)
+            extra = {"pages": result.pages}
+        else:
+            result = sanitize_image(guard, src, options=opts)
+            extra = {"format": result.format}
+    except ImportError:
+        print("guard: PDFs need PyMuPDF: pip install 'guard-pii[sanitize]'", file=sys.stderr)
+        return 1
     except (GuardBlocked, SanitizeError) as exc:
         print(f"guard: {exc}", file=sys.stderr)
         return 2
     result.save(out)
-    counts = {"masked": result.masked, "removed": result.removed, "pages": result.pages}
+    counts = {"masked": result.masked, "removed": result.removed, **extra}
     print(json.dumps(counts, indent=2), file=sys.stderr)
     print(out)
     return 0
