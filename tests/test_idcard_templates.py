@@ -7,6 +7,7 @@ from guard.extract.idcard import classify
 from guard.extract.image import id_card_reason
 
 AADHAAR = "4918 2736 4507"  # passes Verhoeff, synthetic
+CARD_SIZE = (856, 540)  # ID-1 shape: adds the weak "shape" evidence
 FILLER = " The applicant agrees to the terms of the scheme and the rules of the office." * 12
 
 
@@ -81,7 +82,7 @@ CARDS = {
 @pytest.mark.parametrize("case", list(CARDS))
 def test_cards_are_detected(case):
     expected, text = CARDS[case]
-    r = classify(text)
+    r = classify(text, size=CARD_SIZE)  # OCR text comes from an image of the card
     assert r.is_id, (case, r)
     assert r.document_type == expected, (case, r)
 
@@ -103,7 +104,7 @@ NOT_CARDS = {
 
 @pytest.mark.parametrize("case", list(NOT_CARDS))
 def test_other_images_are_not_cards(case):
-    r = classify(NOT_CARDS[case])
+    r = classify(NOT_CARDS[case], size=CARD_SIZE)  # even when card-shaped
     assert not r.is_id, (case, r)
 
 
@@ -120,9 +121,10 @@ def test_generic_qr_never_decides():
 
 
 def test_face_and_card_shape_add_weak_evidence():
-    weak = "Government of India\nDOB: 12/03/1994"  # issuer + 1 field = 5
-    assert classify(weak).band == "medium"
-    assert classify(weak, size=(856, 540), faces=1).band == "high"  # + shape + face
+    weak = "Government of India\nDOB: 12/03/1994"  # issuer + 1 field = 5: below medium (6)
+    assert classify(weak).band == "low"
+    assert classify(weak, size=CARD_SIZE).band == "medium"  # + shape
+    assert classify(weak, size=CARD_SIZE, faces=1).band == "high"  # + face
 
 
 def test_reason_names_type_and_evidence_never_values():

@@ -1,0 +1,142 @@
+[
+ {
+  "file": "A/aadhaar_front.png",
+  "split": "A",
+  "expected": "aadhaar"
+ },
+ {
+  "file": "A/aadhaar_back.png",
+  "split": "A",
+  "expected": "aadhaar"
+ },
+ {
+  "file": "A/e_aadhaar.png",
+  "split": "A",
+  "expected": "aadhaar"
+ },
+ {
+  "file": "A/pan.png",
+  "split": "A",
+  "expected": "pan"
+ },
+ {
+  "file": "A/passport_data.png",
+  "split": "A",
+  "expected": "passport"
+ },
+ {
+  "file": "A/passport_address.png",
+  "split": "A",
+  "expected": "passport"
+ },
+ {
+  "file": "A/driving_licence.png",
+  "split": "A",
+  "expected": "driving_licence"
+ },
+ {
+  "file": "A/voter_id.png",
+  "split": "A",
+  "expected": "voter_id"
+ },
+ {
+  "file": "A/invoice.png",
+  "split": "A",
+  "expected": null
+ },
+ {
+  "file": "A/college_id.png",
+  "split": "A",
+  "expected": null
+ },
+ {
+  "file": "A/upi_poster.png",
+  "split": "A",
+  "expected": null
+ },
+ {
+  "file": "A/letter_with_aadhaar.png",
+  "split": "A",
+  "expected": null
+ },
+ {
+  "file": "A/application_form.png",
+  "split": "A",
+  "expected": null
+ },
+ {
+  "file": "A/govt_form_with_aadhaar.png",
+  "split": "A",
+  "expected": null
+ },
+ {
+  "file": "B/aadhaar_front.png",
+  "split": "B",
+  "expected": "aadhaar"
+ },
+ {
+  "file": "B/aadhaar_back.png",
+  "split": "B",
+  "expected": "aadhaar"
+ },
+ {
+  "file": "B/e_aadhaar.png",
+  "split": "B",
+  "expected": "aadhaar"
+ },
+ {
+  "file": "B/pan.png",
+  "split": "B",
+  "expected": "pan"
+ },
+ {
+  "file": "B/passport_data.png",
+  "split": "B",
+  "expected": "passport"
+ },
+ {
+  "file": "B/passport_address.png",
+  "split": "B",
+  "expected": "passport"
+ },
+ {
+  "file": "B/driving_licence.png",
+  "split": "B",
+  "expected": "driving_licence"
+ },
+ {
+  "file": "B/voter_id.png",
+  "split": "B",
+  "expected": "voter_id"
+ },
+ {
+  "file": "B/receipt.png",
+  "split": "B",
+  "expected": null
+ },
+ {
+  "file": "B/business_card.png",
+  "split": "B",
+  "expected": null
+ },
+ {
+  "file": "B/passbook.png",
+  "split": "B",
+  "expected": null
+ },
+ {
+  "file": "B/menu.png",
+  "split": "B",
+  "expected": null
+ },
+ {
+  "file": "B/chat_screenshot.png",
+  "split": "B",
+  "expected": null
+ },
+ {
+  "file": "B/hindi_letter.png",
+  "split": "B",
+  "expected": null
+ }
+]

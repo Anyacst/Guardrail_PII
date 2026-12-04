@@ -40,7 +40,9 @@ visual:
 # strong evidence still counts (full-page e-Aadhaar).
 max_text: 600
 
-# Placeholder values until phase 15 tunes them on SPECIMEN cards.
+# Tuned in phase 15 on SPECIMEN cards, split A (eval/results/idcard.md): medium 6 removed every
+# false positive (letters with a typed Aadhaar scored 5) without losing a card; split B agreed.
+# "medium" blocks; "high" only labels confidence.
 thresholds:
-  medium: 5
+  medium: 6
   high: 8

@@ -48,6 +48,7 @@ visual:
   shape: {ratio: [1.45, 1.75], weight: 1}
   qr:
     id: {weight: 4, patterns: ['re:toyuid=']}
+thresholds: {medium: 5, high: 8}   # fixed here: scorer tests must not depend on tuning
 """
 
 
@@ -177,7 +178,7 @@ def test_inheritance_and_negatives_remove(tmp_path):
         """,
     )
     (t,) = load_templates(tmp_path)
-    assert t.thresholds == {"medium": 5.0, "high": 8.0}  # from base
+    assert t.thresholds == {"medium": 6.0, "high": 8.0}  # from base
     r = classify("Dear Sir\nIdentity Certificate\nSeal", templates=[t])
     assert "negative" not in r.evidence
 

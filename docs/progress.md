@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-14 done; next: phase 15 (ID eval), not started.
+**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-15 done; next: phase 16 (standalone image sanitiser), not started.
 
 ## Phases
 
@@ -23,7 +23,7 @@ What is done and what is being worked on. Update at the end of every phase.
 | 12 | ID validators | Passport MRZ check digits and DL state code/year checks; unit tests pass | Done | 22 new tests (ICAO specimen vector, OCR confusions, DL formats); 309 tests |
 | 13 | ID scorer | YAML template loader, fuzzy keywords, weighted evidence, 2-kinds rule, negative cap, bands; unit tests on a toy template | Done | 25 new tests; 334 tests; thresholds are placeholders (medium 5, high 8) until phase 15 |
 | 14 | 5 ID templates | Aadhaar, PAN, Passport, DL, Voter ID wired into `id_card_reason`; medium or high = block whole; old ID tests and blurry-card cases pass | Done | 15 card texts detected (clean, blurry, full-page), 8 non-cards not; 27 new tests; 361 tests, red-team 82/82 |
-| 15 | ID eval | SPECIMEN cards per type, blur 0-3, negative set; thresholds tuned; `eval/results/idcard.md` | Not started | detection % by type/blur, false-positive %, old vs new |
+| 15 | ID eval | SPECIMEN cards per type, blur 0-3, negative set; thresholds tuned; `eval/results/idcard.md` | Done | split B: cards 72% new vs 53% old (blur 0-1: 100% vs 75%; blur 2: 75% vs 62%; blur 3: 12% vs 0%); false positives 0/24 both; medium threshold 6; 362 ms/image OCR, 3 ms scoring |
 | 16 | Standalone image sanitiser | JPG/PNG: solid boxes with placeholders, faces, QR, ID card blocked, re-encoded without metadata, self-check; 0 leaks on synthetic images | Not started | leaks, ms per image |
 | 17 | Label rule and OCR fallback | "Name:"-style labels cover the rest of the line; low OCR confidence covers the whole image; images and PDFs | Not started | leaks in lite mode |
 | 18 | `send: file` (Anthropic) | Sanitised PDF/image sent to the LLM; `check_reply` restores; receipt notes page images were sent; fake-LLM tests | Not started | |
@@ -238,10 +238,10 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - [x] Remove the blurry-card entry from `futurebug.md` (moved to `decisions.md`)
 
 ### Phase 15: ID eval
-- [ ] SPECIMEN card images for the 5 types (Chrome-rendered, no emblems, no real layouts)
-- [ ] Blur levels 0-3 and a negative image set
-- [ ] `eval/run_idcard.py`, results in `eval/results/idcard.md`: detection % by type and blur, false-positive %, old vs new method
-- [ ] Tune weights and thresholds on this set; record the chosen values
+- [x] SPECIMEN card images for the 5 types (Chrome-rendered, no emblems, no real layouts): 8 cards x 2 layout variants (`eval/make_idcards.py`, `eval/data/idcards/`)
+- [x] Blur levels 0-3 and a negative image set (12 images: invoice, receipt, passbook, menu, college ID, business card, UPI poster, letters with a typed Aadhaar, forms, chat screenshot)
+- [x] `eval/run_idcard.py`, results in `eval/results/idcard.md`: detection % by type and blur, false-positive %, old vs new method
+- [x] Tune weights and thresholds on this set; record the chosen values (medium 5 -> 6 on split A; split B confirmed)
 
 ### Phase 16: Standalone image sanitiser
 - [ ] `sanitize_image()` for JPG and PNG, output in the same format
@@ -311,7 +311,11 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - 2026-12-04: Phase 14: 5 ID templates (Aadhaar, PAN, Passport, DL, Voter ID) wired into `id_card_reason`; Aadhaar QR decisive; long text keeps strong evidence only; fixes found while testing: a letter with a typed Aadhaar scored as a card (reweighted), one number counted twice, "File No." label missed; 27 new tests, 361 total, red-team 82/82. Weights are still placeholders until phase 15.
 - Known over-block (phase 14): a long government form that names "Government of India" and holds a valid Aadhaar number is blocked as an Aadhaar document (strong evidence counts on long text). Safe direction; check in the phase 15 negative set.
 
+- 2026-12-04: Phase 15: ID-card eval on 16 SPECIMEN cards (2 layouts) and 12 other images at blur 0-3. Split A tuned the blocking threshold from 5 to 6 (letters with a typed Aadhaar, rendered card-shaped, scored 5); split B: cards 23/32 (72%) vs 17/32 (53%) for the old marker count, 0/24 false positives for both. Blur 2 misses come from Tesseract dropping whole blurry lines; blur 3 is mostly unreadable. Known over-block measured: a long government form with a valid Aadhaar is flagged 3/4. 361 tests, red-team 82/82.
+
 ## Open questions
+
+- Blurry ID cards: OCR drops whole lines at blur 2 and above. Try upscaling or sharpening before OCR, or a second OCR pass with a different page-segmentation mode.
 
 - Independent injection attack set (classmates write attacks without seeing the rules).
 

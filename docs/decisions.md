@@ -4,6 +4,8 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | ID-card blocking threshold (medium) 6, tuned on split A of the SPECIMEN set and checked on split B | At 5, letters with a typed Aadhaar in a card-shaped image scored 5 (keyword + number + shape); 6 removed all false positives with no card lost on either split |
+| 2026-12-04 | ID eval uses two layout variants: A tunes, B reports | Numbers measured on the same images used for tuning would be optimistic |
 | 2026-12-04 | ID cards scored by templates; the marker-word count is removed | It missed blurry cards ("INCOMF TAX DEPARTMFNT" with a PAN): fuzzy titles plus a checked number now catch them (was a `futurebug.md` entry) |
 | 2026-12-04 | A recognised Aadhaar QR payload decides alone; a generic QR code never does | The Aadhaar payload format identifies the card as surely as a validated number; UPI and URL codes appear on bills and posters |
 | 2026-12-04 | The 600-character OCR limit drops weak evidence only; strong evidence counts on long text | Form pages must not look like cards, but a full-page e-Aadhaar must still be blocked |
