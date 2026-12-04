@@ -4,6 +4,16 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | v2 in small phases (11-21), each ending with tests and recorded numbers | Smaller steps are easier to check and to stop at a working state |
+| 2026-12-04 | Two send modes: `text` (default) and `file` (opt-in) | `text` is fast and the safest; `file` lets the LLM read tables, charts and layout, which masked text loses |
+| 2026-12-04 | `file` mode sends only the sanitised copy whose self-check passed; a failed sanitise blocks the request | Never fall back to the original file (fail closed) |
+| 2026-12-04 | Images: solid boxes with placeholders, never blur or pixelation | Blur and pixelation can be reversed (tools such as Depix; digits can be brute-forced); placeholders keep replies restorable |
+| 2026-12-04 | Label rule: the rest of the line after "Name:", "Phone:" and similar labels is covered | In lite mode names are not detected; the label alone is enough reason to cover the value |
+| 2026-12-04 | Any detected government ID (medium or high confidence) is blocked whole | Missing a card leaks its photo and QR code; wrongly blocking an image costs little |
+| 2026-12-04 | ID cards detected by weighted evidence from per-document templates; regex only collects evidence | One keyword or bare number gives false positives; marker counting missed blurry cards (see `futurebug.md`) |
+| 2026-12-04 | Every ID number format cites an official source, or is marked unverified and counts only after its label | Some formats vary by state or by algorithm (the UDID FAQ says its length may vary) |
+| 2026-12-04 | Devanagari support frozen: kept as is, no new Hindi work; Hinglish kept | Narrows the project; the Hindi parts are already built and tested; Hinglish is how most users type |
+| 2026-12-04 | DOCX sanitiser and signature detection deferred past v2 | PDF and images first; signatures need their own detector |
 | 2026-12-04 | Sanitised PDF: PyMuPDF accepted (AGPL), only in the optional `sanitize` extra | It can find text coordinates and truly remove text, pixels and vector art in place; pypdf/pdfplumber cannot redact. The core install stays free of AGPL code |
 | 2026-12-04 | Redact the original PDF in place by coordinates; never rebuild it | Keeps layout, fonts and images; only the personal data changes |
 | 2026-12-04 | Full hardening checklist: hidden and covered text removed, layers, ActualText/alt text, bookmarks, links, thumbnails, metadata, attachments, JavaScript and form widgets stripped; no incremental history; page OCR; faces | Each of these can carry personal data a viewer does not show |

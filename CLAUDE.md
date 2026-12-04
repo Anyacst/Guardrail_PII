@@ -30,7 +30,7 @@ Build follows the phase table in `docs/progress.md`. Do not skip ahead: each pha
 
 ## Architecture (the big picture)
 
-Core flow: **extract → detect → mask (vault) → LLM → output leak check → restore → receipt**. Only masked text may leave the machine. The placeholder-to-value vault never leaves it.
+Core flow: **extract → detect → mask (vault) → LLM → output leak check → restore → receipt**. Only masked content may leave the machine: masked text (`send: text`, the default) or a sanitised file (`send: file`, opt-in). The original file and the placeholder-to-value vault never leave it.
 
 - **Rails** (`src/guard/core/rail.py`): every check implements one `Rail` interface returning a `RailResult` with an action (`mask` / `block` / `allow` / `warn`). The pipeline runs rails from YAML config. New rails (toxicity and topic later) must plug in without changing the pipeline, including through the `guard.rails` entry point.
 - **Fail closed**: if a detector raises, block the request. Never swallow the exception and send unmasked text.
@@ -38,12 +38,16 @@ Core flow: **extract → detect → mask (vault) → LLM → output leak check �
 - **Detection is two-pass**: regex plus validators on the full text (Aadhaar uses Verhoeff, cards use Luhn, phones accept bare 10-digit numbers starting 6–9), then (in `standard` mode) the Chitragupta NER model through the standard `transformers` pipeline (overlapping windows via `stride`), PERSON and ADDRESS only, plus address-completion rules in `detect/address.py`. Overlaps are resolved by score, length, priority.
 - **Placeholders** are typed and consistent per session or document. Gendered person tags (`<PERSON_F_1>`) keep Hindi verb agreement right. Restore must tolerate LLM-mangled variants ("Person 1", "PERSON_1's") and flag misses.
 - **Vault** sits behind an interface: `MemoryVault` now, `RedisVault` later. Keep it swappable.
-- **Documents**: send the whole masked document to a long-context LLM. RAG, map-reduce and citations are deferred. Never forward the original PDF; send extracted, masked text only. Extraction must cover hidden PDF content: metadata, text under black boxes, incremental-update versions, form fields, annotations, attachments, QR codes and EXIF. Detected ID-card images are blocked whole.
-- **Hindi scope** is limited to detecting names and addresses in Devanagari and Hinglish, `eng+hin` OCR, and gendered placeholders. Nothing more.
+- **Documents**: send the whole masked document to a long-context LLM. RAG, map-reduce and citations are deferred. Never forward the original file. `send: text` sends extracted, masked text; `send: file` sends only the sanitised copy made by `guard.sanitize` (its self-check must pass). Extraction must cover hidden PDF content: metadata, text under black boxes, incremental-update versions, form fields, annotations, attachments, QR codes and EXIF.
+- **ID cards**: any detected government ID image (medium or high confidence) is blocked whole. Detection scores evidence from per-document templates (titles, issuers, labelled fields, validated ID numbers, face, QR, shape); regex only collects evidence, it never decides alone.
+- **Sanitised images**: personal data is covered with solid boxes carrying placeholders, never blurred or pixelated. Output images are re-encoded without metadata.
+- **Hindi scope** is limited to detecting names and addresses in Devanagari and Hinglish, `eng+hin` OCR, and gendered placeholders. Nothing more. Devanagari support is frozen in v2: kept as is, no new Hindi work. Hinglish stays.
 
 ## Constraints
 
 - v1 scope is the PII flow plus the injection rail (`full` mode). Toxicity, topic rail, gateway, RAG and streaming are deferred.
+- v2 scope is phases 11-21 in `docs/progress.md`: send modes, standalone image sanitiser, ID-card templates. DOCX sanitiser and signature detection are deferred.
+- Every ID number format in a template cites an official source (`source:`). An unverified format is marked `verified: false` and counts only after its label.
 - Injection: rule hits block, model-only hits warn, hits inside documents warn. The classifier must see original text, never normalised or masked text (both cause false alarms).
 - Receipts and logs hold counts only, never raw PII values.
 - Test data must be synthetic. ID-card images are marked SPECIMEN, with no government emblems or real layouts.

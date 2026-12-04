@@ -4,7 +4,7 @@ How guard works end to end. Design source of truth for the code. For reasons beh
 
 ## Core rule
 
-Only masked text leaves the machine. The vault that maps placeholders to real values stays local.
+Only masked content leaves the machine: masked text (`send: text`, the default) or a sanitised copy of the file (`send: file`, opt-in). The original file and the vault that maps placeholders to real values stay local.
 
 ![Prompt flow: detect, mask, LLM, leak check, restore](architecture.png)
 
@@ -23,14 +23,14 @@ If any rail returns `block`, the pipeline stops and returns a safe message. If a
 
 1. Open the file locally. Digital pages are read from their text layer; scanned pages go to OCR (`eng+hin`).
 2. Extract hidden parts too: metadata, form fields, annotations, attachments, text under drawn black boxes, older saved versions (incremental updates), hidden layers, QR codes, image EXIF.
-3. Block detected ID-card images (Aadhaar, PAN) as a whole.
+3. Block detected ID-card images as a whole (see [ID-card detection](#id-card-detection)).
 4. Chunk text: about 400 tokens, about 50 tokens overlap.
 5. Detect: regex over the full text, NER over chunks in batches. Map hits back to page and position; merge duplicates from overlaps.
 6. Mask the whole document with consistent placeholders; store the mapping in the vault; cache by file hash.
 7. Send the full masked document plus the question to a long-context LLM, using prompt caching.
 8. Leak check, restore, return the answer with its receipt.
 
-The original file is never forwarded. Upload runs as a background job because OCR is slow; later questions reuse the cached masked text.
+The original file is never forwarded; in `send: file` the sanitised copy is sent instead (see [Send modes](#send-modes)). Upload runs as a background job because OCR is slow; later questions reuse the cached masked text.
 
 Only what a reader sees is sent: page text, OCR of scanned pages, filled form fields, comments and attachments. Metadata, white or tiny text, text under black boxes or under any shape or image drawn on top of it, older saved versions, EXIF and QR payloads are scanned and counted in the receipt's `document` section, never sent. In DOCX the same rules apply to white text, text under 1.5 pt and text hidden directly or through a style. ID-card images are replaced by a "removed" note. The file name is masked like text before it goes into the `<document name=...>` tag.
 
@@ -40,6 +40,20 @@ prepared = guard.prepare_document("loan.pdf", session="u42")
 answer = guard.chat_with_document(prepared, "Summarise the loan history", llm=Anthropic())
 answer.text, answer.receipt.to_dict()["document"]
 ```
+
+## Send modes
+
+v2, phases 18-19. `chat_with_document(..., send="text" | "file")`.
+
+| Mode | What leaves the machine | Use |
+| --- | --- | --- |
+| `text` (default) | Extracted, masked text (the document flow above) | Fast and cheap; most questions |
+| `file` (opt-in) | The sanitised PDF or image (sections below), as a document or image block | Questions about tables, charts, layout or images |
+
+- Only a sanitised copy whose self-check passed is sent. If sanitising fails, the request is blocked (fail closed); it never falls back to the original.
+- The reply goes through `check_reply` as in text mode: leak check, then restore of the placeholders drawn in the file.
+- The receipt states that page images were sent.
+- `file` is less safe than `text`: anything the visual checks miss also leaves (signatures are not detected; a face, handwriting or faint text can be missed). It is therefore opt-in and never the default.
 
 ## Sanitised files (PDF)
 
@@ -56,6 +70,18 @@ A separate output: a copy of the user's PDF with personal data removed **in plac
 9. Document cleanup: metadata, XMP, attachments, bookmarks, JavaScript, open actions, names tree, structure tree, page labels, thumbnails, page actions. Saved as one new file with garbage collection and no encryption.
 10. Self-check (fail closed): the output is read again with guard's pdfplumber/pypdf extractor (visible, hidden and covered text, metadata, old versions, attachments, annotations, fields) and scanned with the regex detectors and a sweep of every value already in the vault. Any hit raises `SanitizeError` and no file is returned. NER types (PERSON, ADDRESS) are left to the sweep: the model re-run on edited text makes new guesses that are not leaks.
 
+### Images (v2, phases 16-17)
+
+Standalone JPG and PNG uploads get the same treatment as images inside PDFs, and are returned in the same format.
+
+1. ID-card check first ([ID-card detection](#id-card-detection)): a detected government ID is covered whole as `[ID CARD]`.
+2. QR codes become `[QR]`; faces (YuNet) `[FACE]`.
+3. OCR words are masked like text; each value becomes a solid box with its placeholder (`<PHONE_1>`). Never blur or pixelation: both can be reversed.
+4. Label rule: after a label such as "Name:", "Phone:", "DOB:" or "Address:", the rest of the line is covered even if detection missed the value.
+5. Low OCR confidence (handwriting, tiny or blurry text): the whole image is covered.
+6. A new file is written: EXIF, GPS, XMP and the embedded thumbnail (a small copy of the original) are dropped.
+7. Self-check: OCR the output and scan it; any hit raises `SanitizeError` (fail closed).
+
 Placeholders are drawn with guard's own embedded Helvetica under a random resource name: a page font named `helv` with a false ToUnicode map would otherwise garble them. Restore works with the same `session` (`guard.check_reply(text, session=result.session)`). Results hold counts only.
 
 ## Components
@@ -65,8 +91,8 @@ Placeholders are drawn with guard's own embedded Helvetica under a random resour
 | `core/` | `Rail` interface and `RailResult`, pipeline (runs rails from config, fails closed, monitor mode), YAML config with zero-config defaults, events, receipt |
 | `detect/` | Regex patterns, validators (Verhoeff, Luhn, PAN/GSTIN shape), NER model wrapper |
 | `masking/` | Placeholder generator, `Vault` interface (`MemoryVault` now, `RedisVault` later), restore |
-| `extract/` | PDF, DOCX, image, OCR, QR, EXIF |
-| `sanitize/` | Sanitised copy of a PDF: in-place redaction (PyMuPDF), image checks (OCR boxes, QR, YuNet faces), self-check |
+| `extract/` | PDF, DOCX, image, OCR, QR, EXIF; ID-card scoring and templates (`idcard.py`, `id_templates/`) |
+| `sanitize/` | Sanitised copy of a PDF or image: in-place redaction (PyMuPDF), image checks (OCR boxes, QR, YuNet faces), self-check |
 | `llm/` | Adapters for OpenAI, Anthropic, Gemini |
 | `sdk.py` | `Guard().chat()`, `chat_with_document()`, `wrap()`, `mask()`, `restore()` |
 | `cli.py` | `guard scan`, `guard mask`, `guard explain`, `guard redact`, `guard demo` |
@@ -76,7 +102,8 @@ src/guard/
   core/       rail.py, pipeline.py, config.py, events.py, receipt.py
   detect/     patterns.py, validators.py, ner.py
   masking/    placeholder.py, vault.py, restore.py
-  extract/    pdf.py, image.py, chunker.py
+  extract/    pdf.py, docx.py, image.py, idcard.py, id_templates/
+  sanitize/   pdf.py, images.py
   llm/        openai.py, anthropic.py, gemini.py
   sdk.py
   cli.py
@@ -114,7 +141,33 @@ Modes: `lite` (regex only, the default), `standard` (+NER), `full` (+injection c
 
 **Names and addresses (standard mode).** The NER rail runs Chitragupta through the standard `transformers` pipeline and keeps only PERSON and ADDRESS. Address rules (`detect/address.py`) then grow each address over neighbouring address words and attach PIN codes; a PIN code the model tags alone becomes an address only when address words precede it. Person spans made only of Hinglish words ("Isko", "janamdin") are dropped.
 
-**Hindi scope.** Limited to three things: names and addresses in Devanagari and Roman-script Hinglish; `eng+hin` OCR; gendered person placeholders so Hindi verbs agree.
+**Hindi scope.** Limited to three things: names and addresses in Devanagari and Roman-script Hinglish; `eng+hin` OCR; gendered person placeholders so Hindi verbs agree. Frozen in v2: kept as is, no new Hindi work. Hinglish stays.
+
+## ID-card detection
+
+v2, phases 12-15 (first 5 types) and 21 (more types). Replaces the marker-word count in `id_card_reason()`; its callers stay unchanged.
+
+Regex and validators **collect evidence**; a weighted score **decides**. Templates are YAML data files in `src/guard/extract/id_templates/`, one per document, extending a shared base.
+
+| Evidence | Examples | Strength |
+| --- | --- | --- |
+| Validated ID number | Aadhaar (Verhoeff), passport MRZ (ICAO check digits) | Strong |
+| Exact title, issuer | "Permanent Account Number Card", "Election Commission of India" | Strong |
+| Structured ID number | PAN structure, DL state code and year, EPIC shape | Medium |
+| Labelled field with a value of the right shape | "DOB: 12/03/1990", "Gender: Female" | Weak, each |
+| Visual | one small face, card shape (ID-1 about 1.59, passport page about 1.42), ID QR payload | Weak to strong |
+| Negative | invoice, receipt, application form, a UPI or URL QR code | Lowers the score |
+
+Rules:
+
+- At least 2 kinds of evidence, one of them strong (title, issuer or validated ID number). A QR code, a face, a bare number or "Government" alone never decides.
+- Negatives cancel only weak evidence, never a validated ID number with its title.
+- Keywords match fuzzily: 1 wrong character in short words, 2 in long words, whole words only.
+- Bands: low = normal image (its PII words are still boxed); medium or high = government ID, **blocked whole**.
+- Each number format cites an official source (`source:`). An unverified format is marked `verified: false` and counts only after its label.
+- Weights and thresholds are tuned on synthetic SPECIMEN cards (blur levels 0-3) and a negative set; the chosen values are recorded in `eval/results/idcard.md`.
+
+First types: Aadhaar (front, back, e-Aadhaar), PAN, Passport, Driving Licence, Voter ID. Later: a generic government ID (fallback), transgender ID, Jan Aadhaar, ECHS, CGHS, Central PPO, certificate of identity.
 
 ## Placeholders and restore
 

@@ -13,7 +13,7 @@ Live version: https://claude.ai/artifact/Usy3wkZidzo1kaHRQerUWY
 
 ## Overview
 
-**guard** is a Python library that sits between an application and any LLM (GPT, Claude, Gemini). It finds Indian personal data in prompts and files, sends the LLM only cleaned text with typed placeholders, and puts the real values back into the reply. The LLM provider never sees real personal data, and the user still gets a personalised answer.
+**guard** is a Python library that sits between an application and any LLM (GPT, Claude, Gemini). It finds Indian personal data in prompts and files, sends the LLM only cleaned text with typed placeholders (or, if the user opts in, a sanitised copy of the file), and puts the real values back into the reply. The LLM provider never sees real personal data, and the user still gets a personalised answer.
 
 It is built as a college major project, so a working demo, measured accuracy and a clear architecture come first. Production infrastructure comes later.
 
@@ -77,6 +77,16 @@ Version 1 does one job well: extract PII from prompts and files, send cleaned te
 - `standard`: adds a small NER model for names and addresses.
 - `full`: adds the optional prompt-injection classifier.
 
+**In v2**
+
+| Feature | What it does |
+| --- | --- |
+| Send modes | `text` (default): masked text only. `file` (opt-in): the sanitised PDF or image is sent, so the LLM can read tables, charts and layout |
+| Sanitised files | Copy of the PDF or image with personal data removed in place: solid boxes with placeholders, never blur; metadata removed |
+| Standalone images | JPG and PNG uploads sanitised the same way |
+| ID-card detection | Per-document templates and an evidence score; any detected government ID is blocked whole |
+| Hindi | Devanagari support kept as is, no new work; Hinglish stays |
+
 **Deferred to later phases:** RAG, map-reduce and verified page citations for very large documents; toxicity rail; topic policy rail; HTTP gateway; Redis vault; streaming; more Indian languages. The prompt-injection rail is optional for v1 and built only after the core.
 
 ## Evaluation plan and test documents
@@ -119,6 +129,8 @@ No guardrail catches 100% of personal data; guard reports its measured recall an
 | Vault holds real values | Sensitive store on the server | Time limit, encryption later, no raw values in logs |
 | Masking is pseudonymisation, not anonymisation | Data is still personal data under DPDP | Documented; vault stays local |
 | Random valid Aadhaar numbers in test data | Could match a real number | Never paired with names or addresses |
+| `send: file` sends page images | Signatures (not detected), missed faces, handwriting or faint text can leave | Opt-in only, `text` is the default; whole image covered when OCR is unsure; receipt says images were sent |
+| ID-card templates built from public descriptions | A card format not covered, or a number format that differs | Each format cites its source or is marked unverified; weighted evidence instead of one regex; measured on SPECIMEN cards |
 
 **Future work**
 
@@ -128,3 +140,4 @@ No guardrail catches 100% of personal data; guard reports its measured recall an
 - More Indian languages: Tamil, Telugu, Bengali, Marathi.
 - Agent and RAG guarding: tool-call arguments and retrieved documents.
 - Presets, auto-patching, a Docker image and an online playground.
+- Sanitised DOCX files and signature detection in images.

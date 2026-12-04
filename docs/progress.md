@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). Next: v2 (phases 11-21), starting with phase 11 (docs). Not started.
+**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phase 11 (docs) done; next: phase 12 (ID validators), not started.
 
 ## Phases
 
@@ -19,7 +19,7 @@ What is done and what is being worked on. Update at the end of every phase.
 | 8 | Demo and CLI | Demo ready for presentation | Done (commit 8e1893c) | offline demo AI; AppTest checks; 236 tests |
 | 9 | Injection rail (optional) | Hinglish attacks blocked | Done | model 35/45, rules 45/45 (optimistic); 0 safe blocked; 262 tests |
 | 10 | Sanitised PDF (wrap-up) | Sanitised copy of the test PDFs has 0 personal values left; layout kept | Done (commit 5f62169) | 0 leaks on all test PDFs; 20 pages: 119 ms/page without page OCR, 663 ms/page with; 287 tests |
-| 11 | v2 docs | CLAUDE.md, `architecture.md`, `decisions.md` updated for send modes, file-mode rules, ID scoring, Hindi freeze; approved by the user | Not started | none (no code) |
+| 11 | v2 docs | CLAUDE.md, `architecture.md`, `decisions.md` updated for send modes, file-mode rules, ID scoring, Hindi freeze; approved by the user | Done | none (no code) |
 | 12 | ID validators | Passport MRZ check digits and DL state code/year checks; unit tests pass | Not started | |
 | 13 | ID scorer | YAML template loader, fuzzy keywords, weighted evidence, 2-kinds rule, negative cap, bands; unit tests on a toy template | Not started | |
 | 14 | 5 ID templates | Aadhaar, PAN, Passport, DL, Voter ID wired into `id_card_reason`; medium or high = block whole; old ID tests and blurry-card cases pass | Not started | |
@@ -200,7 +200,7 @@ What is done and what is being worked on. Update at the end of every phase.
 
 Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbers.
 
-- Two send modes: `send: text` (current, masked text only, fast) and `send: file` (sanitised PDF or image sent to the LLM; opt-in, slower). Needs the docs change in phase 11 first: CLAUDE.md and `architecture.md` now say only masked text leaves and the PDF is never forwarded.
+- Two send modes: `send: text` (current, masked text only, fast) and `send: file` (sanitised PDF or image sent to the LLM; opt-in, slower). Phase 11 changes the rules in CLAUDE.md and `architecture.md`, which said only masked text leaves and the PDF is never forwarded.
 - Images: solid boxes with placeholders, never blur (blur and pixelation can be reversed).
 - Any detected government ID (medium or high confidence) is blocked whole.
 - ID-card detection: regex and validators collect evidence; a weighted score decides. Each number format cites an official source (`source:`), or is marked unverified and used only after a label.
@@ -208,11 +208,11 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - Later, outside v2: DOCX sanitiser, signature detection.
 
 ### Phase 11: v2 docs
-- [ ] CLAUDE.md: core rule becomes "only masked content leaves" (masked text, or a sanitised file in `send: file`); document rule allows the sanitised file, never the original
-- [ ] `architecture.md`: send modes section; image sanitising (solid boxes, placeholders, label rule, re-encode); ID-card scoring (evidence, weights, bands, block on medium or high)
-- [ ] `decisions.md`: send modes, no blur, block any government ID, evidence scoring, `source:` per format, Hindi freeze
-- [ ] `PROJECT.md`: scope and limitations updated (file mode is opt-in and less safe than text mode: signatures not detected)
-- [ ] User reviews and approves the text
+- [x] CLAUDE.md: core rule becomes "only masked content leaves" (masked text, or a sanitised file in `send: file`); document rule allows the sanitised file, never the original
+- [x] `architecture.md`: send modes section; image sanitising (solid boxes, placeholders, label rule, re-encode); ID-card scoring (evidence, weights, bands, block on medium or high)
+- [x] `decisions.md`: send modes, no blur, block any government ID, evidence scoring, `source:` per format, Hindi freeze
+- [x] `PROJECT.md`: scope and limitations updated (file mode is opt-in and less safe than text mode: signatures not detected)
+- [x] User reviews and approves the text
 
 ### Phase 12: ID validators
 - [ ] Passport MRZ: line formats and ICAO 9303 check digits (weights 7, 3, 1)
@@ -301,6 +301,8 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - 2026-12-04: Red-team suite (`redteam/`, 82 tests written to break guard): 75 failed at first. Fixed SDK leaks (wrap endpoints, SDK objects in history, `@guarded` lists, shared default session, restore into links, file names, thread race), detection gaps (Unicode digits and spaces, separators, spelled numbers, autocapitalised IDs, "not personal" words, far labels, CSV columns, Amex, 2-digit DOB, passport/voter ID/DL/VID), document gaps (DOCX white/tiny/style-hidden text, PDF white boxes, UTF-16 text, XML attachments, DOCX total size), injection bypasses and false blocks, config typos, allow-list spellings, overlapping spans, broken plugin rails. Now 82/82 red-team and 267/267 phase tests pass. Eval unchanged: lite F1 93.2% / 91.3%, standard 99.5% / 99.0%, injection rules 45/45 with 0/36 safe blocked. Masking 100 mixed pages: 0.31 s before, 0.38 s after.
 
 - 2026-12-04: Phase 10 (wrap-up): sanitised PDF with in-place PyMuPDF redaction, image checks (OCR, QR, YuNet faces, ID cards), page OCR, cleanup and fail-closed self-check, `guard redact`; 287 tests. Committed and merged to `main` (5f62169).
+
+- 2026-12-04: Phase 11: v2 docs (send modes, image sanitising, ID-card scoring, Hindi freeze) in CLAUDE.md, `architecture.md`, `decisions.md`, `PROJECT.md`. Approved and merged to `main`.
 
 ## Open questions
 
