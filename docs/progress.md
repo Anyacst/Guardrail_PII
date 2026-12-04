@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-17 done; next: phase 18 (`send: file` for Anthropic), not started.
+**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-17 done; next: phase 18 (`send: file` for Gemini), not started. Phases 18-20 moved to Gemini (no Anthropic key; Gemini has a free API key).
 
 ## Phases
 
@@ -26,9 +26,9 @@ What is done and what is being worked on. Update at the end of every phase.
 | 15 | ID eval | SPECIMEN cards per type, blur 0-3, negative set; thresholds tuned; `eval/results/idcard.md` | Done | split B: cards 72% new vs 53% old (blur 0-1: 100% vs 75%; blur 2: 75% vs 62%; blur 3: 12% vs 0%); false positives 0/24 both; medium threshold 6; 362 ms/image OCR, 3 ms scoring |
 | 16 | Standalone image sanitiser | JPG/PNG: solid boxes with placeholders, faces, QR, ID card blocked, re-encoded without metadata, self-check; 0 leaks on synthetic images | Done | 0 leaks of 20 planted values in 10 images; 16/16 SPECIMEN cards covered whole; median 453 ms per image |
 | 17 | Label rule and OCR fallback | "Name:"-style labels cover the rest of the line; low OCR confidence covers the whole image; images and PDFs | Done | lite-mode leaks: hard B (tiny, blur, handwriting fonts) 43 -> 1 of 78 values, labelled 9 -> 1 of 14; 0/17 clean images covered whole; low-confidence share 0.15 |
-| 18 | `send: file` (Anthropic) | Sanitised PDF/image sent to the LLM; `check_reply` restores; receipt notes page images were sent; fake-LLM tests | Not started | |
-| 19 | `send: file` (OpenAI, CLI, demo) | OpenAI adapter, CLI flag, demo toggle; tests and AppTest pass | Not started | |
-| 20 | Text vs file eval | Visual questions (tables, charts), speed, token cost | Not started | answer accuracy, seconds, tokens |
+| 18 | `send: file` (Gemini) | Gemini adapter (`gemini` extra); sanitised PDF/image uploaded to Gemini and deleted after the reply; size and page limits checked; `check_reply` restores; receipt notes the file was sent; fake-client tests, live check with a free key | Not started | seconds to sanitise a 200-page PDF; live check |
+| 19 | `send: file` (Anthropic, OpenAI, CLI, demo) | Anthropic and OpenAI file mode tested with fake clients (no keys); CLI flag, demo toggle; tests and AppTest pass | Not started | |
+| 20 | Text vs file eval | Visual questions (tables, charts), speed, token cost; Gemini free tier | Not started | answer accuracy, seconds, tokens |
 | 21 | More ID templates | Generic govt ID, transgender ID, Jan Aadhaar, ECHS, CGHS, Central PPO, certificate of identity; eval rerun | Not started | detection %, false-positive % |
 
 ## Phase breakdown
@@ -66,7 +66,7 @@ What is done and what is being worked on. Update at the end of every phase.
 
 ### Phase 3: SDK and LLM adapters
 - [x] Adapter interface; Anthropic and OpenAI adapters as optional extras; any function `(messages, system) -> str` also works
-- [ ] Gemini adapter (deferred: its SDK was not verified; a function adapter covers it meanwhile)
+- [ ] Gemini adapter (deferred: its SDK was not verified; a function adapter covers it meanwhile). Moved to phase 18.
 - [x] `guard.chat(messages, llm, model)`: masks every message (assistant history too) and the system prompt, adds a note to keep placeholders unchanged, restores the reply
 - [x] Anthropic: default model `claude-opus-5-5`, server-side refusal fallback on by default, thinking blocks skipped, refusal raises `LLMRefusal`
 - [x] `guard.wrap(client)` for existing Anthropic / OpenAI code; `@guard.guarded()` and `@guarded()` decorators
@@ -257,21 +257,27 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - [x] Applied to standalone images and to images inside PDFs (not to the PDF text layer or page OCR)
 - [x] Tests in lite mode where names are missed by detection (`tests/test_label_rule.py`, image and PDF tests; `eval/run_image_sanitize.py` labelled and hard sets)
 
-### Phase 18: `send: file` (Anthropic)
+### Phase 18: `send: file` (Gemini)
+- [ ] Check the `google-genai` SDK, its Files API and current model names in the official docs before coding
+- [ ] Gemini adapter (`gemini` extra) for text chat, like the Anthropic and OpenAI adapters; key from `GEMINI_API_KEY`
 - [ ] `send="text" | "file"` option on `chat_with_document` (default `text`)
-- [ ] Anthropic adapter sends the sanitised PDF or image as a document or image block, with prompt caching
+- [ ] File mode: only the sanitised PDF or image (self-check passed) is uploaded with the Files API and deleted after the reply (Gemini otherwise keeps it 48 hours); sanitising fails = request blocked, never the original
+- [ ] Limits checked before upload: 50 MB and 1,000 pages per PDF; over the limit = blocked with a clear message
 - [ ] Reply goes through `check_reply` (leak check, restore)
-- [ ] Receipt notes that page images were sent
-- [ ] Fake-LLM tests; check provider page and size limits
+- [ ] Receipt notes that the file was sent (pages, images), counts only
+- [ ] Fake-client tests (no key, no network); live check with a free AI Studio key, skipped without `GEMINI_API_KEY`
+- [ ] Measure seconds to sanitise a 200-page PDF
 
-### Phase 19: `send: file` (OpenAI, CLI, demo)
-- [ ] OpenAI adapter file mode
-- [ ] CLI flag and demo toggle
+### Phase 19: `send: file` (Anthropic, OpenAI, CLI, demo)
+- [ ] Anthropic adapter file mode: document or image block, with prompt caching; fake-client tests (no key)
+- [ ] OpenAI adapter file mode; fake-client tests (no key)
+- [ ] CLI flag and demo toggle (Gemini by default)
 - [ ] Tests and AppTest pass
 
 ### Phase 20: Text vs file eval
 - [ ] Question set on synthetic documents with tables, charts and images
-- [ ] Compare answer accuracy, seconds and tokens for text and file modes
+- [ ] Compare answer accuracy, seconds and tokens for text and file modes, on the Gemini free tier
+- [ ] Answers saved as they arrive, so a run can resume on the next day when the free daily quota runs out
 - [ ] Results in `eval/results/`
 
 ### Phase 21: More ID templates

@@ -43,16 +43,18 @@ answer.text, answer.receipt.to_dict()["document"]
 
 ## Send modes
 
-v2, phases 18-19. `chat_with_document(..., send="text" | "file")`.
+v2, phases 18-19 (Gemini first, then Anthropic and OpenAI). `chat_with_document(..., send="text" | "file")`.
 
 | Mode | What leaves the machine | Use |
 | --- | --- | --- |
 | `text` (default) | Extracted, masked text (the document flow above) | Fast and cheap; most questions |
-| `file` (opt-in) | The sanitised PDF or image (sections below), as a document or image block | Questions about tables, charts, layout or images |
+| `file` (opt-in) | The sanitised PDF or image (sections below): uploaded with the Gemini Files API and deleted after the reply; a document or image block for Anthropic and OpenAI | Questions about tables, charts, layout or images |
 
 - Only a sanitised copy whose self-check passed is sent. If sanitising fails, the request is blocked (fail closed); it never falls back to the original.
 - The reply goes through `check_reply` as in text mode: leak check, then restore of the placeholders drawn in the file.
-- The receipt states that page images were sent.
+- Limits are checked before upload (Gemini: 50 MB and 1,000 pages per PDF); over the limit, the request is blocked.
+- The receipt states that the file was sent.
+- Gemini's free tier may use what it receives for training. Only the sanitised copy is sent; the docs say so.
 - `file` is less safe than `text`: anything the visual checks miss also leaves (signatures are not detected; a face, handwriting or faint text can be missed). It is therefore opt-in and never the default.
 
 ## Sanitised files (PDF)
