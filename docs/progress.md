@@ -207,6 +207,79 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - Hindi: Devanagari support frozen (kept, no new work); Hinglish kept.
 - Later, outside v2: DOCX sanitiser, signature detection.
 
+### Phase 11: v2 docs
+- [ ] CLAUDE.md: core rule becomes "only masked content leaves" (masked text, or a sanitised file in `send: file`); document rule allows the sanitised file, never the original
+- [ ] `architecture.md`: send modes section; image sanitising (solid boxes, placeholders, label rule, re-encode); ID-card scoring (evidence, weights, bands, block on medium or high)
+- [ ] `decisions.md`: send modes, no blur, block any government ID, evidence scoring, `source:` per format, Hindi freeze
+- [ ] `PROJECT.md`: scope and limitations updated (file mode is opt-in and less safe than text mode: signatures not detected)
+- [ ] User reviews and approves the text
+
+### Phase 12: ID validators
+- [ ] Passport MRZ: line formats and ICAO 9303 check digits (weights 7, 3, 1)
+- [ ] Driving licence: state-code list and plausible year
+- [ ] Reuse Verhoeff (Aadhaar) and PAN structure from `detect/validators.py`
+- [ ] Unit tests with synthetic valid and invalid values
+
+### Phase 13: ID scorer
+- [ ] Template schema (YAML in `src/guard/extract/id_templates/`): titles, issuers, keywords, ID labels and values, fields, visual signals, negatives, weights, `source:`, `verified:`
+- [ ] Loader with a shared base template and per-document overrides
+- [ ] OCR text normalisation and fuzzy word matching (1 error for short words, 2 for long)
+- [ ] Evidence collection: labels must be followed by a value of the right shape
+- [ ] Score rules: at least 2 kinds of evidence, one strong (title, issuer or valid ID number); negatives cancel only weak evidence; QR, face, a bare number or "Government" alone never decide
+- [ ] Bands low / medium / high
+- [ ] Unit tests on a toy template
+
+### Phase 14: 5 ID templates
+- [ ] Templates: Aadhaar (front, back, e-Aadhaar), PAN, Passport (data and address pages), Driving Licence, Voter ID
+- [ ] `id_card_reason()` calls the scorer; same return value, so the 4 callers stay unchanged; optional `size=` and `faces=`
+- [ ] Medium or high confidence = block whole
+- [ ] Old `ID_CARD_MARKERS` replaced; their Devanagari words kept as keywords
+- [ ] Tests: each type, blurry OCR text (cases from `futurebug.md`), negatives (invoice, form with a typed Aadhaar, college ID, business card, UPI poster, letter); existing ID tests pass
+- [ ] Remove the blurry-card entry from `futurebug.md`
+
+### Phase 15: ID eval
+- [ ] SPECIMEN card images for the 5 types (Chrome-rendered, no emblems, no real layouts)
+- [ ] Blur levels 0-3 and a negative image set
+- [ ] `eval/run_idcard.py`, results in `eval/results/idcard.md`: detection % by type and blur, false-positive %, old vs new method
+- [ ] Tune weights and thresholds on this set; record the chosen values
+
+### Phase 16: Standalone image sanitiser
+- [ ] `sanitize_image()` for JPG and PNG, output in the same format
+- [ ] PII words: solid box with placeholder; faces `[FACE]`; QR `[QR]`; ID card covered whole
+- [ ] New file written: EXIF, GPS, XMP and thumbnail removed
+- [ ] Self-check: OCR the output and scan it; fail closed
+- [ ] `guard redact` accepts images
+- [ ] Tests with synthetic images; speed per image
+
+### Phase 17: Label rule and OCR fallback
+- [ ] Label rule: after "Name:", "Phone:", "DOB:", "Address:" (and similar), cover the rest of the line even if detection misses it
+- [ ] Low OCR confidence (handwriting, tiny or blurry text): cover the whole image
+- [ ] Applied to standalone images and to images inside PDFs
+- [ ] Tests in lite mode where names are missed by detection
+
+### Phase 18: `send: file` (Anthropic)
+- [ ] `send="text" | "file"` option on `chat_with_document` (default `text`)
+- [ ] Anthropic adapter sends the sanitised PDF or image as a document or image block, with prompt caching
+- [ ] Reply goes through `check_reply` (leak check, restore)
+- [ ] Receipt notes that page images were sent
+- [ ] Fake-LLM tests; check provider page and size limits
+
+### Phase 19: `send: file` (OpenAI, CLI, demo)
+- [ ] OpenAI adapter file mode
+- [ ] CLI flag and demo toggle
+- [ ] Tests and AppTest pass
+
+### Phase 20: Text vs file eval
+- [ ] Question set on synthetic documents with tables, charts and images
+- [ ] Compare answer accuracy, seconds and tokens for text and file modes
+- [ ] Results in `eval/results/`
+
+### Phase 21: More ID templates
+- [ ] Generic government ID (fallback, lowest priority; issuer, card word, 2 fields and face required)
+- [ ] Transgender ID, Jan Aadhaar, ECHS, CGHS, Central PPO, certificate of identity, each with a checked `source:`
+- [ ] Tests and negatives (private employee badge, bank passbook, Kisan Credit Card)
+- [ ] Rerun the ID eval
+
 ## Done
 
 - 2026-12-03: Scope, features and architecture decided.
