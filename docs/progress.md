@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-17 done; next: phase 18 (`send: file` for Gemini), not started. Phases 18-20 moved to Gemini (no Anthropic key; Gemini has a free API key).
+**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-17 done; phases 18-20 moved to Gemini (no Anthropic key; Gemini has a free API key); phase 18 done; next: phase 19 (`send: file` for Anthropic, OpenAI, CLI, demo), not started.
 
 ## Phases
 
@@ -26,7 +26,7 @@ What is done and what is being worked on. Update at the end of every phase.
 | 15 | ID eval | SPECIMEN cards per type, blur 0-3, negative set; thresholds tuned; `eval/results/idcard.md` | Done | split B: cards 72% new vs 53% old (blur 0-1: 100% vs 75%; blur 2: 75% vs 62%; blur 3: 12% vs 0%); false positives 0/24 both; medium threshold 6; 362 ms/image OCR, 3 ms scoring |
 | 16 | Standalone image sanitiser | JPG/PNG: solid boxes with placeholders, faces, QR, ID card blocked, re-encoded without metadata, self-check; 0 leaks on synthetic images | Done | 0 leaks of 20 planted values in 10 images; 16/16 SPECIMEN cards covered whole; median 453 ms per image |
 | 17 | Label rule and OCR fallback | "Name:"-style labels cover the rest of the line; low OCR confidence covers the whole image; images and PDFs | Done | lite-mode leaks: hard B (tiny, blur, handwriting fonts) 43 -> 1 of 78 values, labelled 9 -> 1 of 14; 0/17 clean images covered whole; low-confidence share 0.15 |
-| 18 | `send: file` (Gemini) | Gemini adapter (`gemini` extra); sanitised PDF/image uploaded to Gemini and deleted after the reply; size and page limits checked; `check_reply` restores; receipt notes the file was sent; fake-client tests, live check with a free key | Not started | seconds to sanitise a 200-page PDF; live check |
+| 18 | `send: file` (Gemini) | Gemini adapter (`gemini` extra); sanitised PDF/image uploaded to Gemini and deleted after the reply; size and page limits checked; `check_reply` restores; receipt notes the file was sent; fake-client tests, live check with a free key | Done | 200-page PDF sanitised in 39 s lite (0.20 s/page) or 103 s standard (0.51 s/page, names covered), 0.2 MB sent; follow-up questions reuse the copy; live: gemini-3.5-flash-lite answered in 9 s, PAN restored, no PII in the reply (3.8 Flash returned 503 high demand) |
 | 19 | `send: file` (Anthropic, OpenAI, CLI, demo) | Anthropic and OpenAI file mode tested with fake clients (no keys); CLI flag, demo toggle; tests and AppTest pass | Not started | |
 | 20 | Text vs file eval | Visual questions (tables, charts), speed, token cost; Gemini free tier | Not started | answer accuracy, seconds, tokens |
 | 21 | More ID templates | Generic govt ID, transgender ID, Jan Aadhaar, ECHS, CGHS, Central PPO, certificate of identity; eval rerun | Not started | detection %, false-positive % |
@@ -258,15 +258,15 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - [x] Tests in lite mode where names are missed by detection (`tests/test_label_rule.py`, image and PDF tests; `eval/run_image_sanitize.py` labelled and hard sets)
 
 ### Phase 18: `send: file` (Gemini)
-- [ ] Check the `google-genai` SDK, its Files API and current model names in the official docs before coding
-- [ ] Gemini adapter (`gemini` extra) for text chat, like the Anthropic and OpenAI adapters; key from `GEMINI_API_KEY`
-- [ ] `send="text" | "file"` option on `chat_with_document` (default `text`)
-- [ ] File mode: only the sanitised PDF or image (self-check passed) is uploaded with the Files API and deleted after the reply (Gemini otherwise keeps it 48 hours); sanitising fails = request blocked, never the original
-- [ ] Limits checked before upload: 50 MB and 1,000 pages per PDF; over the limit = blocked with a clear message
-- [ ] Reply goes through `check_reply` (leak check, restore)
-- [ ] Receipt notes that the file was sent (pages, images), counts only
-- [ ] Fake-client tests (no key, no network); live check with a free AI Studio key, skipped without `GEMINI_API_KEY`
-- [ ] Measure seconds to sanitise a 200-page PDF
+- [x] Check the `google-genai` SDK, its Files API and current model names in the official docs before coding (SDK 3.7.0; `generate_content`, not the Interactions API)
+- [x] Gemini adapter (`gemini` extra) for text chat, like the Anthropic and OpenAI adapters; key from `GEMINI_API_KEY` (`llm/gemini_adapter.py`; a `google.genai` client is recognised by `as_adapter`)
+- [x] `send="text" | "file"` option on `chat_with_document` (default `text`); `prepare_file()` caches the sanitised copy
+- [x] File mode: only the sanitised PDF or image (self-check passed) is uploaded with the Files API and deleted after the reply (Gemini otherwise keeps it 48 hours); sanitising fails = request blocked, never the original
+- [x] Limits checked before upload: 50 MB and 1,000 pages per PDF; over the limit = blocked with a clear message (`FileLimitError`)
+- [x] Reply goes through `check_reply` (leak check, restore)
+- [x] Receipt notes that the file was sent (pages, images), counts only; injection warnings from sanitising are kept
+- [x] Fake-client tests (no key, no network; `tests/test_file_mode.py`); live check with a free AI Studio key, skipped without `GEMINI_API_KEY` (`eval/run_file_mode.py --live [--model ...]`): passed with gemini-3.5-flash-lite
+- [x] Measure seconds to sanitise a 200-page PDF (39 s, `eval/results/file_mode.md`)
 
 ### Phase 19: `send: file` (Anthropic, OpenAI, CLI, demo)
 - [ ] Anthropic adapter file mode: document or image block, with prompt caching; fake-client tests (no key)
@@ -320,8 +320,11 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - 2026-12-04: Phase 15: ID-card eval on 16 SPECIMEN cards (2 layouts) and 12 other images at blur 0-3. Split A tuned the blocking threshold from 5 to 6 (letters with a typed Aadhaar, rendered card-shaped, scored 5); split B: cards 23/32 (72%) vs 17/32 (53%) for the old marker count, 0/24 false positives for both. Blur 2 misses come from Tesseract dropping whole blurry lines; blur 3 is mostly unreadable. Known over-block measured: a long government form with a valid Aadhaar is flagged 3/4. 361 tests, red-team 82/82.
 - 2026-12-04: Phase 16: standalone image sanitiser (`sanitize_image`, `guard redact x.jpg`). Eval on synthetic images in lite mode with YuNet: 0 leaks of 20 planted values in 10 everyday images, 16/16 SPECIMEN cards covered whole, median 453 ms per image (sanitise and self-check). The eval found that OpenCV can read rows of placeholder boxes as a QR code: the self-check now ignores an undecodable code only where it overlaps a box guard drew. 380 tests, red-team 82/82.
 - 2026-12-04: Phase 17: label rule and low-OCR-confidence fallback for images (standalone and inside PDFs). Eval in lite mode, pixel-based leak check: labelled images 9 -> 1 leak of 14 values; hard set B (tiny text, blur, handwriting-style fonts; A tuned the share) 43 -> 1 of 78; 0 of 17 clean images covered whole. Remaining leaks: a value on the line below its label, and dates whose "DOB" label OCR misread ("008:"). The eval also found OCR splitting "name@bank" at the "@" (now joined) and a stray quote before labels (now stripped). 410 tests, red-team 82/82.
+- 2026-12-04: Phase 18: `send="file"` with Gemini. `GeminiAdapter` (google-genai 3.7.0, `generate_content`, default `gemini-3.5-flash-lite`), `prepare_file()` with a cached sanitised copy, `complete_file()` on adapters (others fail before sanitising), upload deleted after the reply, Gemini limits checked, masked display name, injection warnings kept in the receipt. A synthetic 200-page PDF sanitises in 39 s (0.20 s per page, lite mode) to 0.2 MB. 17 new tests, 427 in all, red-team 82/82. Live check on the free tier: `gemini-3.8-flash` returned 503 (high demand); `gemini-3.5-flash-lite` answered a 2-page sanitised PDF in 9 s, the PAN placeholder was restored, no personal data in the reply. In lite mode the borrower's name in the PDF text reached Gemini (no names model), as the open question below says. Standard mode (local names model) covered all 200 names: 620 values on 200 pages in 103 s, name absent from the sanitised copy (`eval/results/file_mode_standard.md`). Default model switched to `gemini-3.5-flash-lite`. Live runs in standard mode and with an image wait for the key.
 
 ## Open questions
+
+- File mode in lite mode: names in a PDF's text layer are not covered (no names model; the label rule is for images only), the same gap as text mode in lite mode. Standard mode covers them. Seen in the live check: the synthetic borrower name reached Gemini. Standard mode covers it (checked locally on 200 pages).
 
 - Image label rule misses: a value on the line below its label ("Name" then "Sunita Rao") and labels OCR misreads ("DOB" read as "008"). Text under about 9 px gives no OCR words at all, so the low-confidence check cannot see it.
 

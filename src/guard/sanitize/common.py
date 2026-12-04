@@ -194,16 +194,27 @@ def low_confidence(words: list[Word]) -> bool:
     return len(unsure) >= LOW_CONF_MIN_WORDS and len(unsure) >= LOW_CONF_SHARE * len(content)
 
 
+def add_warnings(into: list[str], new: list[str]) -> None:
+    into += [w for w in new if w not in into]
+
+
 def mask_word_groups(
-    guard: Guard, session: str, words: list[Word], masked: Counter, labels: bool = True
+    guard: Guard,
+    session: str,
+    words: list[Word],
+    masked: Counter,
+    labels: bool = True,
+    warnings: list[str] | None = None,
 ) -> list[tuple[list[int], str, str]]:
     """Run the detectors on OCR words; return (word indexes, placeholder, rule) per value,
     where rule is "detect" or "label" (the label rule, when `labels`). Counts each value in
-    `masked` by type."""
+    `masked` by type; receipt warnings (possible injection) go to `warnings`."""
     text, owner = words_to_text(words)
     if not text.strip():
         return []
     m = guard.mask(text, session, source="document")
+    if warnings is not None:
+        add_warnings(warnings, m.receipt.warnings)
     out = []
     for ent, name in zip(m.entities, m.placeholders, strict=True):
         masked[ent.type] += 1

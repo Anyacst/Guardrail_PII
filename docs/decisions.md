@@ -4,6 +4,10 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | Gemini adapter uses `generate_content`, not the Interactions API; default model `gemini-3.5-flash-lite` | `generate_content` is stateless and not deprecated in google-genai 3.7.0; Interactions stores conversations on Google's side by default. 3.5 Flash-Lite is Stable and free; `gemini-3.8-flash` (also free) returned 503 high demand in the live check. Pass `model=` for another |
+| 2026-12-04 | `send="file"`: adapters implement `complete_file`; an LLM without it fails before sanitising | Sanitising a long PDF takes tens of seconds; failing after that would waste it. Anthropic and OpenAI get file mode in phase 19 |
+| 2026-12-04 | File mode shares the `doc:<hash>` session with the text flow and caches the sanitised copy per session and file | Same placeholders in both modes; follow-up questions do not sanitise again (200 pages took 39 s) |
+| 2026-12-04 | Sanitisers return the injection warnings found while masking | File mode must warn about injected instructions in a file as text mode does |
 | 2026-12-04 | `send: file` is built and checked live on Gemini first (phase 18); Anthropic and OpenAI file mode follow with fake-client tests (phase 19) | No Anthropic key; Gemini has a free API key and reads PDFs up to 1,000 pages and 50 MB (a 200-page file is about 52k tokens). Free-tier limits: low requests per day, and Google may use free-tier content for training; only the sanitised copy is sent, and the report states this |
 | 2026-12-04 | Files uploaded to Gemini are deleted after the reply | The Files API keeps uploads for 48 hours otherwise; even a sanitised copy should not stay longer than needed |
 | 2026-12-04 | Low OCR confidence covers the whole image when at least 3 words (2+ letters or digits) are below confidence 60 and they are at least 15% of the words | Sweep on hard set A (tiny text, blur, handwriting-style fonts): 0.10 and 0.15 both left 1 leak with no clean image covered; 0.15 keeps more margin for real photos. Set B: 1 leak at 0.15 vs 3 at 0.30 |

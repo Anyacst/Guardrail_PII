@@ -66,6 +66,7 @@ class SanitizedImage:
     size: tuple[int, int]
     masked: dict[str, int] = field(default_factory=dict)  # placeholders drawn, by type
     removed: dict[str, int] = field(default_factory=dict)  # what was removed, counts only
+    warnings: list[str] = field(default_factory=list)  # e.g. possible prompt injection
 
     def save(self, path: str | Path) -> Path:
         path = Path(path)
@@ -190,6 +191,7 @@ def sanitize_image(
     work = img.convert("RGBA" if alpha and fmt == "PNG" else "RGB")
     rgb = work.convert("RGB")
     masked: Counter = Counter()
+    warnings: list[str] = []
 
     whole = None
     if opts.images == "drop":
@@ -221,7 +223,7 @@ def sanitize_image(
             drawn.append(_pad(b, work.size, 0))
             _fill(draw, drawn[-1], "[FACE]", DARK, (255, 255, 255))
             removed["faces"] += 1
-        groups = mask_word_groups(guard, session, res.words, masked, opts.label_rule)
+        groups = mask_word_groups(guard, session, res.words, masked, opts.label_rule, warnings)
         for idx, name, rule in groups:
             label = name
             for b in _merge([res.words[i].box for i in idx]):
@@ -244,6 +246,7 @@ def sanitize_image(
         size=work.size,
         masked=dict(masked),
         removed=dict(+removed),
+        warnings=warnings,
     )
 
 

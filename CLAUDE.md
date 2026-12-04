@@ -21,7 +21,7 @@ Build follows the phase table in `docs/progress.md`. Do not skip ahead: each pha
 ## Commands
 
 - Environment: `uv` with **Python 3.12** (pinned in `.python-version`). The system `python3` is 3.15; do not use it for the project venv.
-- Install: `uv sync --all-extras` (extras: `standard` = transformers + torch for the names model, `anthropic`, `openai`, `demo` = Streamlit, `sanitize` = PyMuPDF for sanitised PDFs). A plain `uv sync` removes the extras.
+- Install: `uv sync --all-extras` (extras: `standard` = transformers + torch for the names model, `anthropic`, `openai`, `gemini` = google-genai, `demo` = Streamlit, `sanitize` = PyMuPDF for sanitised PDFs). A plain `uv sync` removes the extras.
 - Tests: `uv run pytest`; a single test: `uv run pytest tests/test_masking.py::test_restore_exact`. Tests need no network; OCR tests skip without `tesseract`.
 - Lint / format: `uv run ruff check .` and `uv run ruff format .`
 - Eval: `uv run python eval/run_eval.py`; with the model and baseline: `uv run --group eval --extra standard python eval/run_eval.py --mode lite standard --baseline presidio`
@@ -34,7 +34,7 @@ Core flow: **extract → detect → mask (vault) → LLM → output leak check �
 
 - **Rails** (`src/guard/core/rail.py`): every check implements one `Rail` interface returning a `RailResult` with an action (`mask` / `block` / `allow` / `warn`). The pipeline runs rails from YAML config. New rails (toxicity and topic later) must plug in without changing the pipeline, including through the `guard.rails` entry point.
 - **Fail closed**: if a detector raises, block the request. Never swallow the exception and send unmasked text.
-- **Replies**: `check_reply()` runs the output rails on the raw LLM reply (real IDs become `[TYPE removed]`), then restores placeholders. Every reply path (`chat`, `chat_with_document`, `wrap`, `@guarded`) must go through it.
+- **Replies**: `check_reply()` runs the output rails on the raw LLM reply (real IDs become `[TYPE removed]`), then restores placeholders. Every reply path (`chat`, `chat_with_document` in both send modes, `wrap`, `@guarded`) must go through it.
 - **Detection is two-pass**: regex plus validators on the full text (Aadhaar uses Verhoeff, cards use Luhn, phones accept bare 10-digit numbers starting 6–9), then (in `standard` mode) the Chitragupta NER model through the standard `transformers` pipeline (overlapping windows via `stride`), PERSON and ADDRESS only, plus address-completion rules in `detect/address.py`. Overlaps are resolved by score, length, priority.
 - **Placeholders** are typed and consistent per session or document. Gendered person tags (`<PERSON_F_1>`) keep Hindi verb agreement right. Restore must tolerate LLM-mangled variants ("Person 1", "PERSON_1's") and flag misses.
 - **Vault** sits behind an interface: `MemoryVault` now, `RedisVault` later. Keep it swappable.

@@ -44,6 +44,7 @@ from guard.sanitize.common import (
     FACE_MIN_IMAGE_PX,
     SanitizeError,
     SanitizeOptions,
+    add_warnings,
     check_options,
     load_face_detector,
     low_confidence,
@@ -79,6 +80,7 @@ class SanitizedPdf:
     pages: int
     masked: dict[str, int] = field(default_factory=dict)  # placeholders drawn, by type
     removed: dict[str, int] = field(default_factory=dict)  # what was removed, counts only
+    warnings: list[str] = field(default_factory=list)  # e.g. possible prompt injection
 
     def save(self, path: str | Path) -> Path:
         path = Path(path)
@@ -162,6 +164,7 @@ class _Sanitizer:
         self.ocr = ocr
         self.masked: Counter = Counter()
         self.removed: Counter = Counter()
+        self.warnings: list[str] = []  # from the masking receipts (injection), no values
         self.faces = self._face_detector()
         # Labels are drawn with guard's own embedded font under a random resource name: a
         # page font called "helv" with a lying ToUnicode map would otherwise garble them.
@@ -354,6 +357,7 @@ class _Sanitizer:
         if not text.strip():
             return
         m = self.guard.mask(text, self.session, source="document")
+        add_warnings(self.warnings, m.receipt.warnings)
         for ent, name in zip(m.entities, m.placeholders, strict=True):
             self.masked[ent.type] += 1
             by_page: dict[int, list] = defaultdict(list)
@@ -481,7 +485,9 @@ class _Sanitizer:
         """Run the detectors on OCR words; return page boxes with their placeholders. `labels`
         adds the label rule (images only: page OCR must match the masked text layer)."""
         out = []
-        groups = mask_word_groups(self.guard, self.session, words, self.masked, labels)
+        groups = mask_word_groups(
+            self.guard, self.session, words, self.masked, labels, self.warnings
+        )
         for idx, name, rule in groups:
             if rule == "label":
                 self.removed["label_rule_values"] += 1
@@ -516,6 +522,7 @@ class _Sanitizer:
     def draw_forms(self, doc, forms, plans: dict[int, _PagePlan]) -> None:
         for pno, rect, value in forms:
             masked = self.guard.mask(value, self.session, source="document")
+            add_warnings(self.warnings, masked.receipt.warnings)
             for e in masked.entities:
                 self.masked[e.type] += 1
             page = doc[pno]
@@ -776,7 +783,9 @@ def sanitize_pdf(
     leaks = s.self_check(out)
     if leaks:
         raise SanitizeError("personal data still found after sanitising", leaks)
-    return SanitizedPdf(out, session, sha, pages, dict(s.masked), dict(+s.removed))
+    return SanitizedPdf(
+        out, session, sha, pages, dict(s.masked), dict(+s.removed), list(s.warnings)
+    )
 
 
 __all__ = ["SanitizeError", "SanitizeOptions", "SanitizedPdf", "sanitize_pdf"]

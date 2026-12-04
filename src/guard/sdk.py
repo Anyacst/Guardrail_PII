@@ -96,6 +96,7 @@ class Guard:
         from guard.documents import DocumentCache
 
         self.documents = DocumentCache()
+        self.files = DocumentCache()  # sanitised copies for send="file"
         self._doc_executor = None
         rails = default_rails(self.config) if rails is None else rails
         self.pipeline = Pipeline(rails, self.config, self.events)
@@ -290,14 +291,17 @@ class Guard:
         *,
         session: str | None = None,
         system: str | None = None,
+        send: str = "text",
         **llm_kwargs: Any,
     ) -> ChatResult:
-        """Ask an LLM about a file. Only masked, visible content is sent; the answer is restored."""
+        """Ask an LLM about a file; the answer is restored. `send="text"` (default) sends only
+        masked, visible text; `send="file"` (opt-in) a sanitised copy of the PDF or image."""
         from guard.documents import chat_with_document
 
         return chat_with_document(
-            self, source, question, llm, model, session=session, system=system, **llm_kwargs
-        )
+            self, source, question, llm, model, session=session, system=system, send=send,
+            **llm_kwargs,
+        )  # fmt: skip
 
 
 def _non_overlapping(entities: list[Entity], text: str | None = None) -> list[Entity]:

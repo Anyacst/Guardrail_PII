@@ -90,7 +90,14 @@ class Receipt:
         if ents.get("allow"):
             lines.append(f"Sent as is (allowed by settings): {_list(ents['allow'])}")
         doc = self.document
-        if doc:
+        if doc.get("sent") == "file":
+            removed = doc.get("removed") or {}
+            lines.append(
+                f"File: a sanitised copy was sent ({doc.get('pages', 1)} page(s), "
+                f"{doc.get('format', 'file')}); personal data in it is covered by boxes"
+                + (f"; removed: {_list(removed)}" if removed else "")
+            )
+        elif doc:
             not_sent = [f"{doc[k]} {label}" for k, label in DOC_PARTS.items() if doc.get(k)]
             pages = f"{doc['pages']} page(s)" if doc.get("pages") else "read"
             ocr_part = f"; {doc['ocr']} read by OCR" if doc.get("ocr") else ""

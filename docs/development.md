@@ -22,6 +22,7 @@ uv sync                       # core only (lite mode)
 uv sync --extra standard      # + names/addresses model libraries (transformers, torch)
 uv sync --extra full          # + injection classifier (extra added in Phase 9)
 uv sync --extra sanitize      # + PyMuPDF (AGPL) for sanitised PDFs (`guard redact`)
+uv sync --extra gemini        # + google-genai: Gemini adapter, send="file" (key: GEMINI_API_KEY)
 
 # Face detector for sanitised PDFs (OpenCV YuNet, 230 KB). Without it, images of 64 px or more
 # are covered whole in sanitised PDFs.
@@ -65,6 +66,7 @@ uv run python eval/injection.py && uv run --extra standard python eval/run_injec
 uv run guard scan notes.txt                          # CLI: counts of PII found
 uv run guard mask notes.txt -o clean.txt             # CLI: masked copy (- = stdin)
 uv run python scripts/live_chat.py                   # one real, billed Anthropic call
+uv run python eval/run_file_mode.py [--live]         # send="file": 200-page sanitise time; --live asks Gemini
 uv run guard demo                                    # Streamlit demo (http://localhost:8501)
 GUARD_DEMO_MODE=lite uv run guard demo               # demo without the names model
 uv run guard explain "PAN ABCPE1234F"                # what was detected and why
@@ -87,6 +89,7 @@ uv run guard explain "PAN ABCPE1234F"                # what was detected and why
 | PDF | pypdf, pdfplumber (pypdfium2 for rendering); PyMuPDF only in `sanitize/` (optional extra) | PyMuPDF anywhere else (AGPL) |
 | OCR, QR | pytesseract (`eng+hin`), OpenCV QR detector | pyzbar (needs a system library) |
 | Test document generation | reportlab + pypdf (PDFs), Chrome headless (Devanagari images), qrcode, Pillow | reportlab or Pillow for Hindi text (no shaping) |
+| LLM providers | anthropic, openai, google-genai (`generate_content`, Files API) | Gemini Interactions API (stores conversations by default) |
 | Demo | Streamlit | |
 | Later | FastAPI, Redis | |
 

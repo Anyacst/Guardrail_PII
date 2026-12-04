@@ -51,6 +51,9 @@ v2, phases 18-19 (Gemini first, then Anthropic and OpenAI). `chat_with_document(
 | `file` (opt-in) | The sanitised PDF or image (sections below): uploaded with the Gemini Files API and deleted after the reply; a document or image block for Anthropic and OpenAI | Questions about tables, charts, layout or images |
 
 - Only a sanitised copy whose self-check passed is sent. If sanitising fails, the request is blocked (fail closed); it never falls back to the original.
+- `prepare_file()` sanitises once per session and file (PDF via `sanitize_pdf`, PNG/JPEG via `sanitize_image`, type taken from the file's first bytes) and caches the copy, so follow-up questions do not sanitise again. Without a session the file uses `doc:<hash>`, shared with the text flow, so placeholders match in both modes. The file name is masked before it is sent as the upload's display name.
+- Adapters implement `complete_file(file, messages, system, warnings)`. An LLM without it fails before sanitising starts. Gemini (`GeminiAdapter`, default model `gemini-3.5-flash-lite`) uses `generate_content`, which keeps no conversation on Google's side; the Interactions API is not used because it stores conversations by default. The upload is deleted in a `finally` block; a failed delete is a receipt warning, not an error.
+- Injection warnings found while sanitising (text, OCR words, form values) are carried into the receipt, as in text mode.
 - The reply goes through `check_reply` as in text mode: leak check, then restore of the placeholders drawn in the file.
 - Limits are checked before upload (Gemini: 50 MB and 1,000 pages per PDF); over the limit, the request is blocked.
 - The receipt states that the file was sent.
@@ -97,7 +100,7 @@ Placeholders are drawn with guard's own embedded Helvetica under a random resour
 | `masking/` | Placeholder generator, `Vault` interface (`MemoryVault` now, `RedisVault` later), restore |
 | `extract/` | PDF, DOCX, image, OCR, QR, EXIF; ID-card scoring and templates (`idcard.py`, `id_templates/`) |
 | `sanitize/` | Sanitised copy of a PDF or image: in-place redaction (PyMuPDF), image checks (OCR boxes, QR, YuNet faces), self-check |
-| `llm/` | Adapters for OpenAI, Anthropic, Gemini |
+| `llm/` | Adapters for OpenAI, Anthropic, Gemini; `SentFile` and `complete_file` for `send="file"` |
 | `sdk.py` | `Guard().chat()`, `chat_with_document()`, `wrap()`, `mask()`, `restore()` |
 | `cli.py` | `guard scan`, `guard mask`, `guard explain`, `guard redact`, `guard demo` |
 
