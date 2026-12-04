@@ -58,6 +58,7 @@ v2, phases 18-19 (Gemini first, then Anthropic and OpenAI). `chat_with_document(
 - CLI: `guard ask FILE QUESTION --send text|file --llm gemini|anthropic|openai`. Demo: provider list includes Gemini; a send-mode toggle shows the sanitised copy before sending.
 - The reply goes through `check_reply` as in text mode: leak check, then restore of the placeholders drawn in the file.
 - Limits are checked before upload (Gemini: 50 MB and 1,000 pages per PDF); over the limit, the request is blocked.
+- Measured in phase 20 (`eval/results/text_vs_file.md`): on visual questions file mode was right more often (16/18 vs 12/18) at about 6x the seconds and 2.4x the prompt tokens.
 - The receipt states that the file was sent.
 - Gemini's free tier may use what it receives for training. Only the sanitised copy is sent; the docs say so.
 - `file` is less safe than `text`: anything the visual checks miss also leaves (signatures are not detected; a face, handwriting or faint text can be missed). It is therefore opt-in and never the default.
@@ -179,7 +180,10 @@ Rules:
 - Each number format cites an official source (`source:`). An unverified format is marked `verified: false` and counts only after its label.
 - Weights and thresholds are tuned on synthetic SPECIMEN cards (blur levels 0-3) and a negative set; the chosen values are recorded in `eval/results/idcard.md`.
 
-First types: Aadhaar (front, back, e-Aadhaar), PAN, Passport, Driving Licence, Voter ID. Later: a generic government ID (fallback), transgender ID, Jan Aadhaar, ECHS, CGHS, Central PPO, certificate of identity.
+First types: Aadhaar (front, back, e-Aadhaar), PAN, Passport, Driving Licence, Voter ID. Phase 21 added transgender ID, Jan Aadhaar, ECHS, CGHS, Central PPO, certificate of identity, and a generic government ID.
+
+- The generic government ID is a fallback (`priority: -10`, medium 8). Its `requires` key demands an issuer, a card word, a face and 2 labelled fields together; an unknown face count (text flow) counts as missing, so it fires only in the sanitisers. Any specific template that detects the image wins over it.
+- Template keys `requires: {kinds: [...], fields: n}` and `negatives_add: [...]` (added to the base negatives) are available to every template.
 
 ## Placeholders and restore
 

@@ -2,7 +2,7 @@
 
 What is done and what is being worked on. Update at the end of every phase.
 
-**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-17 done; phases 18-20 moved to Gemini (no Anthropic key; Gemini has a free API key); phases 18-19 done; next: phase 20 (text vs file eval), in progress.
+**Current:** all 9 phases and DOCX support on `main` (d65d9ab). Wrap-up: red-team suite and fixes merged to `main`. Sanitised PDF merged to `main` (5f62169). v2 (phases 11-21): phases 11-17 done; phases 18-20 moved to Gemini (no Anthropic key; Gemini has a free API key); phases 18-21 done; v2 complete.
 
 ## Phases
 
@@ -28,8 +28,8 @@ What is done and what is being worked on. Update at the end of every phase.
 | 17 | Label rule and OCR fallback | "Name:"-style labels cover the rest of the line; low OCR confidence covers the whole image; images and PDFs | Done | lite-mode leaks: hard B (tiny, blur, handwriting fonts) 43 -> 1 of 78 values, labelled 9 -> 1 of 14; 0/17 clean images covered whole; low-confidence share 0.15 |
 | 18 | `send: file` (Gemini) | Gemini adapter (`gemini` extra); sanitised PDF/image uploaded to Gemini and deleted after the reply; size and page limits checked; `check_reply` restores; receipt notes the file was sent; fake-client tests, live check with a free key | Done | 200-page PDF sanitised in 39 s lite (0.20 s/page) or 103 s standard (0.51 s/page, names covered), 0.2 MB sent; follow-up questions reuse the copy; live: gemini-3.5-flash-lite answered in 9 s, PAN restored, no PII in the reply (3.8 Flash returned 503 high demand) |
 | 19 | `send: file` (Anthropic, OpenAI, CLI, demo) | Anthropic and OpenAI file mode tested with fake clients (no keys); CLI flag, demo toggle; tests and AppTest pass | Done | 19 new tests (446 in all), red-team 82/82; live `guard ask` on Gemini: image in file mode and PDF in text mode answered and restored; standard-mode file mode live: name and PAN covered and restored |
-| 20 | Text vs file eval | Visual questions (tables, charts), speed, token cost; Gemini free tier | Not started | answer accuracy, seconds, tokens |
-| 21 | More ID templates | Generic govt ID, transgender ID, Jan Aadhaar, ECHS, CGHS, Central PPO, certificate of identity; eval rerun | Not started | detection %, false-positive % |
+| 20 | Text vs file eval | Visual questions (tables, charts), speed, token cost; Gemini free tier | Done | gemini-3.5-flash-lite, lite mode, 6 documents x 3 questions: correct text 12/18, file 16/18; median 1.5 s vs 8.9 s per answer; mean prompt tokens 312 vs 756. File mode wins on the chart (3/3 vs 0/3) and tick boxes (3/3 vs 0/3); loses on the scanned letter (1/3 vs 3/3: a phantom QR box covered the amount) |
+| 21 | More ID templates | Generic govt ID, transgender ID, Jan Aadhaar, ECHS, CGHS, Central PPO, certificate of identity; eval rerun | Done | 12 templates. Phase-15 types unchanged (23/32 per split); new types 18/28 per split in the text flow, 20/28 (A) and 21/28 (B) with the face signal; all new types found at blur 0-1, none at blur 3; generic ID 2/4 (A) and 3/4 (B) with a face, never without; false positives 0/32 (A), 0/36 (B), including the employee badge, Kisan Credit Card and Jan Dhan passbook; medium 6 still best |
 
 ## Phase breakdown
 
@@ -275,16 +275,16 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - [x] Tests and AppTest pass (`tests/test_file_mode_providers.py`, `tests/test_demo.py`)
 
 ### Phase 20: Text vs file eval
-- [ ] Question set on synthetic documents with tables, charts and images
-- [ ] Compare answer accuracy, seconds and tokens for text and file modes, on the Gemini free tier
-- [ ] Answers saved as they arrive, so a run can resume on the next day when the free daily quota runs out
-- [ ] Results in `eval/results/`
+- [x] Question set on synthetic documents with tables, charts and images (`eval/make_text_vs_file.py`: bank statement, bar chart picture, scanned letter, receipt, invoice, form with tick boxes; 3 questions each with a scoring rule)
+- [x] Compare answer accuracy, seconds and tokens for text and file modes, on the Gemini free tier (`eval/run_text_vs_file.py`; `GeminiAdapter.last_usage` holds the token counts)
+- [x] Answers saved as they arrive, so a run can resume on the next day when the free daily quota runs out (JSON lines keyed by document, question, mode and model; a 429 stops the run cleanly; a 503 is retried, then recorded as failed; `--fake` results go to a separate file)
+- [x] Results in `eval/results/` (`text_vs_file.md`, `text_vs_file.jsonl`)
 
 ### Phase 21: More ID templates
-- [ ] Generic government ID (fallback, lowest priority; issuer, card word, 2 fields and face required)
-- [ ] Transgender ID, Jan Aadhaar, ECHS, CGHS, Central PPO, certificate of identity, each with a checked `source:`
-- [ ] Tests and negatives (private employee badge, bank passbook, Kisan Credit Card)
-- [ ] Rerun the ID eval
+- [x] Generic government ID (fallback, lowest priority; issuer, card word, 2 fields and face required). New template keys `requires` (kinds and field count; an unknown face count counts as missing) and `negatives_add`; threshold medium 8; any specific template that detects the image wins over it
+- [x] Transgender ID, Jan Aadhaar, ECHS, CGHS, Central PPO, certificate of identity, each with a checked `source:`. Only the PPO number (12 digits, CPAO) is a verified format; the others are not published and are `verified: false` (count only after their label)
+- [x] Tests and negatives (private employee badge, bank passbook, Kisan Credit Card, Jan Dhan passbook). Passing a face showed an old false positive: a passbook or KCC with "Government of India", a photo and a card shape scored as an Aadhaar card. Bank and private-company words are now base negatives
+- [x] Rerun the ID eval (`eval/results/idcard.md`; a "with face" column uses the generator's face count as the sanitiser's face signal)
 
 ## Done
 
@@ -322,6 +322,8 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - 2026-12-04: Phase 17: label rule and low-OCR-confidence fallback for images (standalone and inside PDFs). Eval in lite mode, pixel-based leak check: labelled images 9 -> 1 leak of 14 values; hard set B (tiny text, blur, handwriting-style fonts; A tuned the share) 43 -> 1 of 78; 0 of 17 clean images covered whole. Remaining leaks: a value on the line below its label, and dates whose "DOB" label OCR misread ("008:"). The eval also found OCR splitting "name@bank" at the "@" (now joined) and a stray quote before labels (now stripped). 410 tests, red-team 82/82.
 - 2026-12-04: Phase 18: `send="file"` with Gemini. `GeminiAdapter` (google-genai 3.7.0, `generate_content`, default `gemini-3.5-flash-lite`), `prepare_file()` with a cached sanitised copy, `complete_file()` on adapters (others fail before sanitising), upload deleted after the reply, Gemini limits checked, masked display name, injection warnings kept in the receipt. A synthetic 200-page PDF sanitises in 39 s (0.20 s per page, lite mode) to 0.2 MB. 17 new tests, 427 in all, red-team 82/82. Live check on the free tier: `gemini-3.8-flash` returned 503 (high demand); `gemini-3.5-flash-lite` answered a 2-page sanitised PDF in 9 s, the PAN placeholder was restored, no personal data in the reply. In lite mode the borrower's name in the PDF text reached Gemini (no names model), as the open question below says. Standard mode (local names model) covered all 200 names: 620 values on 200 pages in 103 s, name absent from the sanitised copy (`eval/results/file_mode_standard.md`). Default model switched to `gemini-3.5-flash-lite`. Live runs in standard mode and with an image: done in phase 19 (see below).
 - 2026-12-04: Phase 19: `send="file"` for Anthropic and OpenAI (base64 content blocks, provider limits checked, fake-client tests; no keys for live checks), `guard ask` CLI command, demo provider "Gemini" and send-mode toggle with a preview of the sanitised copy (pdfplumber, no PyMuPDF in the demo), offline Demo AI file mode. Live on Gemini (`gemini-3.5-flash-lite`): `guard ask` on a receipt image in file mode covered name (label rule), PAN and phone and restored the answer; a 2-page PDF in standard mode had name and PAN covered and restored. Gemini returned 503 (high demand) on some calls; a retry worked. 446 tests, red-team 82/82. Started by a subagent that stopped at the usage limit; finished in the main session.
+- 2026-12-04: Phase 20: text vs file eval on Gemini (`gemini-3.5-flash-lite`, lite mode, 36 requests in 438 s, none failed). File mode 16/18 correct vs text 12/18; it answers what text cannot carry (bar heights in a chart picture, ticked boxes) at about 6x the seconds and 2.4x the prompt tokens. On the scanned letter the sanitiser drew a large [QR] box over text with no QR code in it, hiding the loan amount. Started by a subagent that stopped at the usage limit; finished in the main session.
+- 2026-12-04: Phase 21: 7 new ID templates (generic fallback, transgender ID, Jan Aadhaar, ECHS, CGHS, Central PPO, certificate of identity), `requires` and `negatives_add` template keys, bank and private-company base negatives, ID eval rerun with new SPECIMEN cards and negatives. 475 tests (with phases 19-20), red-team 82/82.
 
 ## Open questions
 
@@ -330,6 +332,10 @@ Agreed 2026-12-04. Small phases; each ends with passing tests and recorded numbe
 - Image label rule misses: a value on the line below its label ("Name" then "Sunita Rao") and labels OCR misreads ("DOB" read as "008"). Text under about 9 px gives no OCR words at all, so the low-confidence check cannot see it.
 
 - Blurry ID cards: OCR drops whole lines at blur 2 and above. Try upscaling or sharpening before OCR, or a second OCR pass with a different page-segmentation mode.
+
+- Phantom QR on scanned text (phase 20): OpenCV found a QR code where none was and the sanitiser covered half a scanned page. Safe, but it hides content in file mode. Consider covering an undecodable QR only when its box is roughly square and small relative to the page.
+
+- ID formats not published (transgender ID, Jan Aadhaar, ECHS, CGHS, certificate of identity): marked `verified: false`; check them against the issuers if official specifications appear.
 
 - Independent injection attack set (classmates write attacks without seeing the rules).
 

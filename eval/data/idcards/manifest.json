@@ -2,141 +2,289 @@
  {
   "file": "A/aadhaar_front.png",
   "split": "A",
-  "expected": "aadhaar"
+  "expected": "aadhaar",
+  "faces": 1
  },
  {
   "file": "A/aadhaar_back.png",
   "split": "A",
-  "expected": "aadhaar"
+  "expected": "aadhaar",
+  "faces": 0
  },
  {
   "file": "A/e_aadhaar.png",
   "split": "A",
-  "expected": "aadhaar"
+  "expected": "aadhaar",
+  "faces": 0
  },
  {
   "file": "A/pan.png",
   "split": "A",
-  "expected": "pan"
+  "expected": "pan",
+  "faces": 1
  },
  {
   "file": "A/passport_data.png",
   "split": "A",
-  "expected": "passport"
+  "expected": "passport",
+  "faces": 1
  },
  {
   "file": "A/passport_address.png",
   "split": "A",
-  "expected": "passport"
+  "expected": "passport",
+  "faces": 0
  },
  {
   "file": "A/driving_licence.png",
   "split": "A",
-  "expected": "driving_licence"
+  "expected": "driving_licence",
+  "faces": 1
  },
  {
   "file": "A/voter_id.png",
   "split": "A",
-  "expected": "voter_id"
+  "expected": "voter_id",
+  "faces": 1
+ },
+ {
+  "file": "A/transgender_id.png",
+  "split": "A",
+  "expected": "transgender_id",
+  "faces": 1
+ },
+ {
+  "file": "A/jan_aadhaar.png",
+  "split": "A",
+  "expected": "jan_aadhaar",
+  "faces": 1
+ },
+ {
+  "file": "A/echs.png",
+  "split": "A",
+  "expected": "echs",
+  "faces": 1
+ },
+ {
+  "file": "A/cghs.png",
+  "split": "A",
+  "expected": "cghs",
+  "faces": 1
+ },
+ {
+  "file": "A/central_ppo.png",
+  "split": "A",
+  "expected": "central_ppo",
+  "faces": 1
+ },
+ {
+  "file": "A/certificate_of_identity.png",
+  "split": "A",
+  "expected": "certificate_of_identity",
+  "faces": 1
+ },
+ {
+  "file": "A/generic_govt_id.png",
+  "split": "A",
+  "expected": "generic_govt_id",
+  "faces": 1
  },
  {
   "file": "A/invoice.png",
   "split": "A",
-  "expected": null
+  "expected": null,
+  "faces": 0
  },
  {
   "file": "A/college_id.png",
   "split": "A",
-  "expected": null
+  "expected": null,
+  "faces": 1
  },
  {
   "file": "A/upi_poster.png",
   "split": "A",
-  "expected": null
+  "expected": null,
+  "faces": 0
  },
  {
   "file": "A/letter_with_aadhaar.png",
   "split": "A",
-  "expected": null
+  "expected": null,
+  "faces": 0
  },
  {
   "file": "A/application_form.png",
   "split": "A",
-  "expected": null
+  "expected": null,
+  "faces": 0
  },
  {
   "file": "A/govt_form_with_aadhaar.png",
   "split": "A",
-  "expected": null
+  "expected": null,
+  "faces": 0
+ },
+ {
+  "file": "A/employee_badge.png",
+  "split": "A",
+  "expected": null,
+  "faces": 1
+ },
+ {
+  "file": "A/kisan_credit_card.png",
+  "split": "A",
+  "expected": null,
+  "faces": 1
+ },
+ {
+  "file": "A/jan_dhan_passbook.png",
+  "split": "A",
+  "expected": null,
+  "faces": 1
  },
  {
   "file": "B/aadhaar_front.png",
   "split": "B",
-  "expected": "aadhaar"
+  "expected": "aadhaar",
+  "faces": 1
  },
  {
   "file": "B/aadhaar_back.png",
   "split": "B",
-  "expected": "aadhaar"
+  "expected": "aadhaar",
+  "faces": 0
  },
  {
   "file": "B/e_aadhaar.png",
   "split": "B",
-  "expected": "aadhaar"
+  "expected": "aadhaar",
+  "faces": 0
  },
  {
   "file": "B/pan.png",
   "split": "B",
-  "expected": "pan"
+  "expected": "pan",
+  "faces": 1
  },
  {
   "file": "B/passport_data.png",
   "split": "B",
-  "expected": "passport"
+  "expected": "passport",
+  "faces": 1
  },
  {
   "file": "B/passport_address.png",
   "split": "B",
-  "expected": "passport"
+  "expected": "passport",
+  "faces": 0
  },
  {
   "file": "B/driving_licence.png",
   "split": "B",
-  "expected": "driving_licence"
+  "expected": "driving_licence",
+  "faces": 1
  },
  {
   "file": "B/voter_id.png",
   "split": "B",
-  "expected": "voter_id"
+  "expected": "voter_id",
+  "faces": 1
+ },
+ {
+  "file": "B/transgender_id.png",
+  "split": "B",
+  "expected": "transgender_id",
+  "faces": 1
+ },
+ {
+  "file": "B/jan_aadhaar.png",
+  "split": "B",
+  "expected": "jan_aadhaar",
+  "faces": 1
+ },
+ {
+  "file": "B/echs.png",
+  "split": "B",
+  "expected": "echs",
+  "faces": 1
+ },
+ {
+  "file": "B/cghs.png",
+  "split": "B",
+  "expected": "cghs",
+  "faces": 1
+ },
+ {
+  "file": "B/central_ppo.png",
+  "split": "B",
+  "expected": "central_ppo",
+  "faces": 1
+ },
+ {
+  "file": "B/certificate_of_identity.png",
+  "split": "B",
+  "expected": "certificate_of_identity",
+  "faces": 1
+ },
+ {
+  "file": "B/generic_govt_id.png",
+  "split": "B",
+  "expected": "generic_govt_id",
+  "faces": 1
  },
  {
   "file": "B/receipt.png",
   "split": "B",
-  "expected": null
+  "expected": null,
+  "faces": 0
  },
  {
   "file": "B/business_card.png",
   "split": "B",
-  "expected": null
+  "expected": null,
+  "faces": 0
  },
  {
   "file": "B/passbook.png",
   "split": "B",
-  "expected": null
+  "expected": null,
+  "faces": 0
  },
  {
   "file": "B/menu.png",
   "split": "B",
-  "expected": null
+  "expected": null,
+  "faces": 0
  },
  {
   "file": "B/chat_screenshot.png",
   "split": "B",
-  "expected": null
+  "expected": null,
+  "faces": 0
  },
  {
   "file": "B/hindi_letter.png",
   "split": "B",
-  "expected": null
+  "expected": null,
+  "faces": 0
+ },
+ {
+  "file": "B/employee_badge.png",
+  "split": "B",
+  "expected": null,
+  "faces": 1
+ },
+ {
+  "file": "B/kisan_credit_card.png",
+  "split": "B",
+  "expected": null,
+  "faces": 1
+ },
+ {
+  "file": "B/jan_dhan_passbook.png",
+  "split": "B",
+  "expected": null,
+  "faces": 1
  }
 ]

@@ -29,6 +29,14 @@ negatives:
     - application form
     - dear sir
     - to whom it may concern
+    # Phase 21: bank documents and private badges (a passbook or Kisan Credit Card with
+    # "Government of India", a photo and a card shape scored as an Aadhaar card).
+    - passbook
+    - kisan credit card
+    - 're:\bifsc\b'
+    - 're:\bbranch\b'
+    - 're:\bpvt\.?\s*ltd\b'
+    - private limited
 
 visual:
   qr:

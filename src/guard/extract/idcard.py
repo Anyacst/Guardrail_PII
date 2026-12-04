@@ -49,8 +49,11 @@ VALIDATORS: dict[str, Callable[[str], bool]] = {
 _TOP_KEYS = {
     "document_type", "extends", "abstract", "label", "sensitive", "priority", "titles",
     "issuers", "keywords", "id_numbers", "fields", "mrz", "visual", "negatives",
-    "negatives_remove", "value_shapes", "thresholds", "fuzzy", "source", "max_text",
+    "negatives_remove", "negatives_add", "value_shapes", "thresholds", "fuzzy", "source",
+    "max_text", "requires",
 }  # fmt: skip
+_REQUIRE_KINDS = {"title", "issuer", "keyword", "field", "face", "shape", "mrz", "qr_id",
+                  "id_valid", "id_structured", "id_labelled"}  # fmt: skip
 _ID_KEYS = {"name", "pattern", "validator", "weight", "label", "verified", "source", "strength"}
 
 
@@ -175,6 +178,10 @@ class Template:
     qr_negative: _Group | None
     thresholds: dict[str, float]
     max_text: int | None
+    # Evidence kinds that must all be present, and the least number of labelled fields
+    # (a generic fallback template sets these so it cannot fire on weak evidence alone).
+    requires: frozenset[str] = frozenset()
+    min_fields: int = 0
 
 
 def _merge(base: dict, child: dict) -> dict:
@@ -224,6 +231,18 @@ def _build(raw: dict[str, Any], name: str) -> Template:
     neg = copy.deepcopy(raw.get("negatives"))
     if neg and remove:
         neg["patterns"] = [p for p in neg.get("patterns", []) if p not in remove]
+    if raw.get("negatives_add"):
+        neg = neg or {"weight": 5, "patterns": []}
+        neg["patterns"] = [*neg.get("patterns", []), *raw["negatives_add"]]
+
+    req = raw.get("requires") or {}
+    if set(req) - {"kinds", "fields"}:
+        raise TemplateError(
+            f"{name}.requires: unknown keys {sorted(set(req) - {'kinds', 'fields'})}"
+        )
+    req_kinds = frozenset(req.get("kinds") or [])
+    if req_kinds - _REQUIRE_KINDS:
+        raise TemplateError(f"{name}.requires: unknown kinds {sorted(req_kinds - _REQUIRE_KINDS)}")
 
     groups = {}
     for key, raw_group in (
@@ -298,6 +317,8 @@ def _build(raw: dict[str, Any], name: str) -> Template:
         qr_negative=_group(qr.get("negative"), f"{name}.visual.qr.negative", fuzzy),
         thresholds={k: _num(v, f"{name}.thresholds") for k, v in thresholds.items()},
         max_text=int(raw["max_text"]) if raw.get("max_text") else None,
+        requires=req_kinds,
+        min_fields=int(req.get("fields", 0)),
     )
 
 
@@ -463,6 +484,9 @@ def score_template(
         tally.names = [(k, n) for k, n in tally.names if k in STRONG or k == "negative"]
     score = tally.strong + max(0.0, tally.weak + tally.negative)
     enough = decisive or (len(tally.kinds) >= 2 and bool(tally.kinds & STRONG))
+    if t.requires or t.min_fields:  # an unknown signal (faces=None) counts as missing
+        n_fields = sum(1 for kind, _ in tally.names if kind == "field")
+        enough = enough and t.requires <= tally.kinds and n_fields >= t.min_fields
     if decisive:
         score = max(score, t.thresholds["high"])
     if not enough or score < t.thresholds["medium"]:
@@ -492,8 +516,9 @@ def classify(
     upper = text.upper()
     qr = list(qr)
     results = [score_template(t, norm, tokens, upper, qr, size, faces) for t in temps]
-    # Ties go to the higher `priority` (a generic fallback template sets a low one).
-    return max(results, key=lambda r: (BANDS.index(r.band), r.score, _priority(r, temps)))
+    # A detected card beats a non-card; among cards a fallback template with a lower
+    # `priority` (the generic government ID) loses to any specific one, then band and score.
+    return max(results, key=lambda r: (r.is_id, _priority(r, temps), BANDS.index(r.band), r.score))
 
 
 def _priority(result: IdMatch, temps: Sequence[Template]) -> int:

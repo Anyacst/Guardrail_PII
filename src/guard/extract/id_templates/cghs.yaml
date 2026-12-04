@@ -1,0 +1,46 @@
+# CGHS card (Central Government Health Scheme, Ministry of Health and Family Welfare).
+# The beneficiary ID format is not published: counts only after its label.
+document_type: cghs
+extends: base
+label: CGHS card
+source: https://cghs.mohfw.gov.in/
+
+titles:
+  weight: 5
+  patterns:
+    - central government health scheme
+    - 're:\bcghs\b'
+issuers:
+  weight: 4
+  patterns:
+    - ministry of health and family welfare
+    - 're:ministry\s+of\s+health\s*(?:&|and)\s*family\s+welfare'
+keywords:
+  weight: 2
+  patterns:
+    - beneficiary
+    - wellness centre
+    - dispensary
+    - government of india
+
+id_numbers:
+  - name: ben_id
+    pattern: '\b\d{6,12}\b'
+    label: 'ben(?:eficiary)?\.?\s*id|card\s+no'
+    verified: false
+    weight: 2
+
+fields:
+  weight: 1
+  max: 3
+  items:
+    name: {label: '\bname\b', value: words}
+    dob: {label: 'date\s+of\s+birth|\bdob\b|year\s+of\s+birth', value: date_or_year}
+    blood: {label: 'blood\s+group', value: '(?:a|b|ab|o)\s*[+-]?'}
+    valid: {label: 'valid\s+(?:up\s*to|upto|till)', value: date_or_year}
+    centre: {label: 'wellness\s+centre|dispensary', value: text}
+    category: {label: '\bcategory\b|\bentitlement\b', value: text}
+
+visual:
+  face: {count: 1, weight: 2}
+  shape: {ratio: [1.45, 1.75], weight: 1}

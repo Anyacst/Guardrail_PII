@@ -4,6 +4,11 @@ Important design decisions and the reasons for them. Newest first. Add new decis
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-04 | Generic government ID is a fallback: `priority: -10`, medium 8, and it needs an issuer, a card word, a face and 2 fields (`requires`); an unknown face count counts as missing | Many issuers and layouts share these words with badges and bank cards; requiring them all keeps false positives at 0. In the text flow the face count is unknown, so the generic template only fires in the sanitisers (it still masks the values field by field) |
+| 2026-12-04 | Among detected cards a specific template always beats the generic one, then band, then score | A CGHS card also looks like a generic government ID; the specific label is the useful one |
+| 2026-12-04 | Bank and private-company words (passbook, Kisan Credit Card, IFSC, branch, Pvt Ltd) are base negatives | With a face counted, a Jan Dhan passbook ("Government of India", photo, card shape) scored as an Aadhaar card. Negatives cancel only weak evidence, so real cards with validated numbers are not affected (phase-15 cards unchanged) |
+| 2026-12-04 | ID numbers with no published format (transgender ID, Jan Aadhaar, ECHS, CGHS, certificate of identity) are `verified: false` | The rule is that every format cites an official source; the issuers' sites do not publish the formats. Only the 12-digit PPO number is stated by CPAO |
+| 2026-12-04 | Text vs file eval scores restored answers against gold answers per question rule; fake-client runs go to a separate file | Keeps pipeline checks from ever being reported as model results |
 | 2026-12-04 | Anthropic and OpenAI file mode send the sanitised copy as base64 content blocks, not through their Files APIs | Nothing is stored on the provider side, so there is nothing to delete afterwards; the copy is small (a 200-page PDF sanitised to 0.2 MB) |
 | 2026-12-04 | New CLI command `guard ask FILE QUESTION --send text|file --llm gemini|anthropic|openai` | The plan asked for a CLI flag, but no command talked to an LLM; answer on stdout, receipt (counts only) on stderr |
 | 2026-12-04 | Demo file mode shows the sanitised copy before anything is sent; the offline Demo AI supports file mode | Users see exactly what leaves the device; the demo still works without any key |

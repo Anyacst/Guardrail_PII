@@ -1,0 +1,59 @@
+# Generic government ID: fallback for identity cards that no specific template covers.
+# Lowest priority: any specific template that detects the image wins. It needs a government
+# issuer, a card word, a face and 2 labelled fields together, and a higher threshold, so a
+# private badge, a bank passbook or a Kisan Credit Card (issued by banks) does not match.
+document_type: generic_govt_id
+extends: base
+label: Government ID
+priority: -10
+source: https://www.india.gov.in/
+
+issuers:
+  weight: 4
+  patterns:
+    - government of india
+    - 're:govt\.?\s+of\s+india'
+    - 're:\bgovernment\s+of\s+[a-z]+(?:\s+[a-z]+)?\b'
+    - 're:\bgovt\.?\s+of\s+[a-z]+\b'
+    - 're:\bministry\s+of\b'
+    - district magistrate
+    - 're:\bcommissioner(?:ate)?\s+of\b'
+keywords:
+  weight: 2
+  patterns:
+    - identity card
+    - 're:\bi\.?\s?d\.?\s+card\b'
+    - 're:\bcard\s+(?:no|number)\b'
+    - 're:\bidentity\s+certificate\b'
+    - 're:\bcertificate\s+of\s+identity\b'
+
+fields:
+  weight: 1
+  max: 3
+  items:
+    name: {label: '\bname\b', value: words}
+    relation: {label: "(?:father|husband|mother|guardian)'?s?\\s+name|\\b[sdwc]/o\\b", value: words}
+    dob: {label: 'date\s+of\s+birth|\bdob\b|\bd\.o\.b\b', value: date}
+    gender: {label: '\b(?:sex|gender)\b', value: gender}
+    blood: {label: 'blood\s+group', value: '(?:a|b|ab|o)\s*[+-]?'}
+    valid: {label: 'valid\s+(?:up\s*to|upto|till)|date\s+of\s+expiry', value: date_or_year}
+    address: {label: '\baddress\b', value: text}
+
+requires:
+  kinds: [issuer, keyword, face]
+  fields: 2
+
+negatives_add:  # on top of base (bank, passbook, KCC, private company)
+  - 're:\bbank\b'
+  - 're:\bstudent\b'
+  - 're:\bcollege\b'
+  - 're:\buniversity\b'
+  - 're:\bschool\b'
+
+visual:
+  face: {count: 1, weight: 2}
+  shape: {ratio: [1.45, 1.75], weight: 1}
+
+thresholds:
+  medium: 8
+  high: 10

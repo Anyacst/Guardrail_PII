@@ -1,0 +1,48 @@
+# Transgender identity card and certificate of identity (Transgender Persons (Protection of
+# Rights) Act, 2019, sections 6-7; issued by the District Magistrate through the National
+# Portal for Transgender Persons).
+document_type: transgender_id
+extends: base
+label: Transgender ID
+source: https://www.indiacode.nic.in/bitstream/123456789/13091/1/A2019-40.pdf
+
+titles:
+  weight: 5
+  patterns:
+    - transgender identity card
+    - 're:\btransgender\s+(?:person\s+)?(?:id|identity)\b'
+    - national portal for transgender persons
+issuers:
+  weight: 4
+  patterns:
+    - district magistrate
+    - ministry of social justice and empowerment
+keywords:
+  weight: 2
+  patterns:
+    - certificate of identity
+    - 're:\btransgender\b'
+    - identity card
+    - government of india
+
+id_numbers:
+  - name: tg_card
+    # The number format is not published in the Act or Rules: counts only after its label.
+    pattern: '\b[a-z0-9][a-z0-9/-]{5,24}\b'
+    label: 'card\s+no|certificate\s+no|id\s+no|application\s+no'
+    verified: false
+    weight: 2
+
+fields:
+  weight: 1
+  max: 3
+  items:
+    name: {label: '\bname\b', value: words}
+    gender: {label: '\b(?:sex|gender)\b', value: '(?:transgender|trans\s+woman|trans\s+man|male|female)'}
+    dob: {label: 'date\s+of\s+birth|\bdob\b', value: date}
+    address: {label: '\baddress\b', value: text}
+    issue: {label: 'date\s+of\s+issue', value: date}
+
+visual:
+  face: {count: 1, weight: 2}
+  shape: {ratio: [1.45, 1.75], weight: 1}

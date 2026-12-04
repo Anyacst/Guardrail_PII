@@ -1,0 +1,47 @@
+# Identity Certificate / Certificate of Identity: travel document for Tibetan refugees and
+# stateless persons, issued by the Regional Passport Office (Ministry of External Affairs).
+# The number format is not published: counts only after its label.
+document_type: certificate_of_identity
+extends: base
+label: Identity Certificate (travel document)
+source: https://passportindia.gov.in/AppOnlineProject/online/faqIdentityCertificate
+
+titles:
+  weight: 5
+  patterns:
+    - identity certificate
+    - certificate of identity
+issuers:
+  weight: 4
+  patterns:
+    - regional passport office
+    - ministry of external affairs
+    - 're:\bpassport\s+office\b'
+keywords:
+  weight: 2
+  patterns:
+    - 're:\btibetan\b'
+    - 're:\bstateless\b'
+    - travel document
+    - government of india
+
+id_numbers:
+  - name: ic_number
+    pattern: '\b[a-z]{0,3}\d{5,10}\b'
+    label: 'certificate\s+no|\bic\s+no|document\s+no'
+    verified: false
+    weight: 2
+
+fields:
+  weight: 1
+  max: 3
+  items:
+    name: {label: '\bname\b|\bsurname\b|given\s+names?', value: words}
+    dob: {label: 'date\s+of\s+birth|\bdob\b', value: date}
+    birthplace: {label: 'place\s+of\s+birth', value: text}
+    issue: {label: 'date\s+of\s+issue', value: date}
+    expiry: {label: 'date\s+of\s+expiry|valid\s+(?:up\s*to|till)', value: date}
+
+visual:
+  face: {count: 1, weight: 2}
+  shape: {ratio: [1.3, 1.5], weight: 1}

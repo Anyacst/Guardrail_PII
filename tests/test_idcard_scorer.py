@@ -211,4 +211,38 @@ def test_broken_templates_raise(tmp_path, body, message):
 def test_shipped_templates_load():
     assert (TEMPLATE_DIR / "base.yaml").is_file()
     types = {t.document_type for t in load_templates()}
-    assert types == {"aadhaar", "pan", "passport", "driving_licence", "voter_id"}
+    assert types == {
+        "aadhaar", "pan", "passport", "driving_licence", "voter_id", "generic_govt_id",
+        "transgender_id", "jan_aadhaar", "echs", "cghs", "central_ppo", "certificate_of_identity",
+    }  # fmt: skip
+
+
+def test_requires_and_negatives_add(tmp_path):
+    write(
+        tmp_path,
+        "fallback",
+        """
+        document_type: fallback
+        extends: base
+        issuers: {weight: 4, patterns: ["ministry of toys"]}
+        keywords: {weight: 2, patterns: ["identity card"]}
+        fields: {weight: 1, items: {name: {label: '\\bname\\b', value: words}}}
+        requires: {kinds: [issuer, face], fields: 1}
+        negatives_add: ["toy shop"]
+        visual: {face: {count: 1, weight: 2}}
+        """,
+    )
+    (t,) = load_templates(tmp_path)
+    text = "Ministry of Toys\nIdentity Card\nName: Test Person"
+    assert classify(text, faces=1, templates=[t]).is_id
+    assert not classify(text, faces=None, templates=[t]).is_id  # unknown face: missing
+    assert not classify(text.replace("Name: Test Person", ""), faces=1, templates=[t]).is_id
+    assert "negative" in classify(text + "\nToy Shop", faces=1, templates=[t]).evidence
+
+
+def test_requires_rejects_unknown_kinds(tmp_path):
+    (tmp_path / "x.yaml").write_text(
+        "document_type: x\nextends: base\nrequires: {kinds: [smell]}\n", encoding="utf-8"
+    )
+    with pytest.raises(TemplateError, match="unknown kinds"):
+        load_templates(tmp_path)

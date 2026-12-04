@@ -255,7 +255,99 @@ and holds no real person's data.</p>""",
             CARD,
         ),
     }
+    out.update(more_cards(v, name, father, dob, sex[0]))
     return out
+
+
+def card(v: str, body: str, face: bool = True, size: tuple[int, int] = CARD) -> tuple:
+    body = f"{SPEC}\n{body}"
+    return page(with_face(v, body) if face else body, v, size), size
+
+
+def more_cards(v: str, name: str, father: str, dob: str, sex: str) -> dict:
+    """Phase 21 types: invented layouts, SPECIMEN, no emblems."""
+    a = v == "A"
+    fam_id = "1234567890" if a else "2345678901"
+    ppo = "123456789012" if a else "234567890123"
+    out = {
+        "transgender_id": card(
+            v,
+            f"""<div style="font-weight:bold">National Portal for
+Transgender Persons</div><div>Transgender Identity Card</div>
+<div>Issued by District Magistrate, Test District</div><div>Name: {name}</div>
+<div>Gender: Transgender</div><div>Card No: TG/2026/{"000123" if a else "004567"}</div>""",
+        ),
+        "jan_aadhaar": card(
+            v,
+            f"""<div style="font-weight:bold">Government of Rajasthan</div>
+<div class="big">Jan Aadhaar</div><div>Jan Aadhaar No: {fam_id}</div>
+<div>Head of Family: {name}</div><div>Address: 12 Test Lane, Jaipur</div>""",
+        ),
+        "echs": card(
+            v,
+            f"""<div style="font-weight:bold">Ex-Servicemen Contributory Health
+Scheme</div><div>Ministry of Defence</div><div>Card No: {"DL1234567890" if a else "PN9876543210"}
+</div><div>Name: {name}</div><div>Relation: Self</div><div>Parent Polyclinic: Test Cantt</div>""",
+        ),
+        "cghs": card(
+            v,
+            f"""<div style="font-weight:bold">Central Government Health Scheme</div>
+<div>Ministry of Health and Family Welfare</div><div>Ben ID: {"12345678" if a else "87654321"}</div>
+<div>Name: {name}</div><div>Blood Group: B+</div><div>Valid upto: 2030</div>""",
+        ),
+        "central_ppo": card(
+            v,
+            f"""<div style="font-size:28px;font-weight:bold">Central Pension
+Accounting Office</div><div class="big">Pension Payment Order</div><p>PPO No: {ppo}</p>
+<p>Name of the Pensioner: {name}<br>Date of Birth: {dob}<br>Date of Retirement: 31/03/2026</p>
+<p>Basic pension and family pension are payable as authorised in this order. The disbursing
+authority shall pay the pension on the last working day of each month and record each payment.
+This order is a synthetic specimen made for software testing and holds no real data.</p>""",
+            size=A4,
+        ),
+        "certificate_of_identity": card(
+            v,
+            f"""<div style="font-weight:bold">Identity
+Certificate</div><div>Regional Passport Office, Delhi</div>
+<div>Certificate No: {"1234567" if a else "7654321"}</div>
+<div>Surname: {name.split()[1].upper()}</div><div>Given Name: {name.split()[0].upper()}</div>
+<div>Place of Birth: Test Town</div><div>Date of Issue: 01/01/2026</div>""",
+            size=PAGE,
+        ),
+        "generic_govt_id": card(
+            v,
+            f"""<div style="font-weight:bold">Government of
+Testland</div><div>Department Identity Card</div><div>Name: {name}</div>
+<div>Father's Name: {father}</div><div>DOB: {dob}</div><div>Blood Group: O+</div>""",
+        ),
+    }
+    return {k: (k, html_, size) for k, (html_, size) in out.items()}
+
+
+def more_negatives(v: str) -> dict:
+    """Phase 21 negatives: a private badge, a Kisan Credit Card, a Jan Dhan passbook."""
+    name = "Ravi Specimen" if v == "A" else "Asha Testcase"
+    out = {
+        "employee_badge": card(
+            v,
+            f"""<div style="font-weight:bold">Testcorp Software Pvt
+Ltd</div><div>Employee Identity Card</div><div>Name: {name}</div><div>Emp ID: TC12345</div>
+<div>Blood Group: A+</div><div>Valid upto: 2027</div>""",
+        ),
+        "kisan_credit_card": card(
+            v,
+            f"""<div style="font-weight:bold">Test Gramin Bank</div>
+<div>Kisan Credit Card</div><div>Interest subvention scheme, Government of India</div>
+<div>Card No: 1234 5678 9012</div><div>Name: {name}</div><div>Valid upto: 2029</div>""",
+        ),
+        "jan_dhan_passbook": card(
+            v,
+            f"""<div style="font-weight:bold">Pradhan Mantri Jan Dhan
+Yojana</div><div>Government of India</div><div>Test Bank, Test Branch - Passbook</div>
+<div>Name: {name}</div><div>Account No: 123456789012</div><div>DOB: 01/01/1985</div>""",
+        ),
+    }
+    return {k: (None, html_, size) for k, (html_, size) in out.items()}
 
 
 UPI_PAYLOAD = "upi://pay?pa=teststore@okicici&pn=Test%20Store"
@@ -415,11 +507,15 @@ def main() -> None:
     for v in ("A", "B"):
         folder = OUT / v
         folder.mkdir(parents=True, exist_ok=True)
-        for name, (expected, markup, size) in {**cards(v), **negatives(v)}.items():
+        items = {**cards(v), **negatives(v), **more_negatives(v)}
+        for name, (expected, markup, size) in items.items():
             img = shot(markup, size)
             path = folder / f"{name}.png"
             img.save(path, optimize=True)
-            manifest.append({"file": f"{v}/{name}.png", "split": v, "expected": expected})
+            faces = markup.count(FACE)  # face signal for the sanitiser path (no detector)
+            manifest.append(
+                {"file": f"{v}/{name}.png", "split": v, "expected": expected, "faces": faces}
+            )
             print(path.relative_to(OUT), img.size)
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
 

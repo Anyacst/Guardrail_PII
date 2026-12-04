@@ -1,0 +1,48 @@
+# Central Pension Payment Order (PPO), Central Pension Accounting Office. Often a full page:
+# the title and issuer (strong) still count on long text.
+document_type: central_ppo
+extends: base
+label: Pension Payment Order
+source: https://cpao.nic.in/
+
+titles:
+  weight: 5
+  patterns:
+    - pension payment order
+    - 're:\be-?ppo\b'
+issuers:
+  weight: 4
+  patterns:
+    - central pension accounting office
+    - 're:\bcpao\b'
+    - controller general of accounts
+    - 're:\bpay\s+(?:and|&)\s+accounts\s+office\b'
+keywords:
+  weight: 2
+  patterns:
+    - pensioner
+    - family pension
+    - government of india
+    - ministry of finance
+
+id_numbers:
+  - name: ppo
+    # 12 digits, unique per pensioner; first 5 digits are the PAO code (CPAO). No published
+    # check algorithm, so it counts only after its label.
+    pattern: '\b\d{12}\b'
+    label: '\bppo\s*(?:no|number)'
+    weight: 3
+    source: https://cpao.nic.in/pdf/24.09.2009_1.pdf
+
+fields:
+  weight: 1
+  max: 3
+  items:
+    name: {label: 'name\s+of\s+(?:the\s+)?pensioner|\bname\b', value: words}
+    dob: {label: 'date\s+of\s+birth|\bdob\b', value: date}
+    retirement: {label: 'date\s+of\s+retirement', value: date}
+    pension: {label: '(?:basic|family)\s+pension', value: text}
+    bank: {label: 'disbursing\s+bank|\bbank\b', value: text}
+
+visual:
+  face: {count: '>=1', weight: 2}

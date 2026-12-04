@@ -133,3 +133,100 @@ def test_reason_names_type_and_evidence_never_values():
     assert reason.startswith("PAN card (")
     assert "ABCPE1234F" not in reason and "1990" not in reason
     assert id_card_reason(NOT_CARDS["invoice"], []) is None
+
+
+# --- phase 21: more types, generic fallback, negatives -------------------------------------
+
+MORE_CARDS = {
+    "transgender id": (
+        "transgender_id",
+        "National Portal for Transgender Persons\nTransgender Identity Card\n"
+        "Issued by District Magistrate, Test District\nName: Test Specimen\n"
+        "Gender: Transgender\nCard No: TG/2026/000123",
+    ),
+    "jan aadhaar": (
+        "jan_aadhaar",
+        "Government of Rajasthan\nJan Aadhaar\nJan Aadhaar No: 1234567890\n"
+        "Head of Family: Test Specimen\nAddress: 12 Test Lane, Jaipur",
+    ),
+    "echs": (
+        "echs",
+        "Ex-Servicemen Contributory Health Scheme\nMinistry of Defence\nCard No: DL1234567890\n"
+        "Name: Test Specimen\nRelation: Self\nParent Polyclinic: Test Cantt",
+    ),
+    "cghs": (
+        "cghs",
+        "Central Government Health Scheme\nMinistry of Health and Family Welfare\n"
+        "Ben ID: 12345678\nName: Test Specimen\nBlood Group: B+\nValid upto: 2030",
+    ),
+    "central ppo, full page": (
+        "central_ppo",
+        "Central Pension Accounting Office\nPension Payment Order\nPPO No: 123456789012\n"
+        "Name of the Pensioner: Test Specimen\nDate of Retirement: 31/03/2026\n" + FILLER,
+    ),
+    "certificate of identity": (
+        "certificate_of_identity",
+        "Identity Certificate\nRegional Passport Office, Delhi\nCertificate No: 1234567\n"
+        "Surname: SPECIMEN\nPlace of Birth: Test Town\nDate of Issue: 01/01/2026",
+    ),
+}
+
+
+@pytest.mark.parametrize("case", list(MORE_CARDS))
+def test_more_id_types_are_detected(case):
+    expected, text = MORE_CARDS[case]
+    r = classify(text, size=CARD_SIZE)
+    assert r.is_id and r.document_type == expected, (case, r)
+
+
+GENERIC = (
+    "Government of Testland\nDepartment Identity Card\nName: Test Specimen\n"
+    "Father's Name: Test Father\nDOB: 01/01/1990\nBlood Group: O+"
+)
+
+
+def test_generic_government_id_needs_a_face():
+    r = classify(GENERIC, size=CARD_SIZE, faces=1)
+    assert r.is_id and r.document_type == "generic_govt_id", r
+    assert not classify(GENERIC, size=CARD_SIZE, faces=0).is_id
+    assert not classify(GENERIC, size=CARD_SIZE).is_id  # face unknown counts as missing
+
+
+def test_generic_needs_two_fields_and_a_card_word():
+    one_field = "Government of Testland\nIdentity Card\nName: Test Specimen"
+    assert not classify(one_field, size=CARD_SIZE, faces=1).is_id
+    no_card_word = GENERIC.replace("Department Identity Card", "Department Pass")
+    assert not classify(no_card_word, size=CARD_SIZE, faces=1).is_id
+
+
+def test_specific_template_beats_generic():
+    text = MORE_CARDS["cghs"][1] + "\nGovernment of India\nIdentity Card\nDOB: 01/01/1990"
+    r = classify(text, size=CARD_SIZE, faces=1)
+    assert r.document_type == "cghs", r
+
+
+MORE_NOT_CARDS = {
+    "private employee badge": (
+        "Testcorp Software Pvt Ltd\nEmployee Identity Card\nName: Test Specimen\n"
+        "Emp ID: TC12345\nBlood Group: A+\nValid upto: 2027"
+    ),
+    "bank passbook": (
+        "Test Gramin Bank\nSavings Account Passbook\nName: Test Specimen\n"
+        "Account No: 123456789012\nIFSC: TEST0001234\nBranch: Test Nagar\nDOB: 01/01/1980"
+    ),
+    "kisan credit card": (
+        "Test Gramin Bank\nKisan Credit Card\nInterest subvention scheme, Government of India\n"
+        "Card No: 1234 5678 9012\nName: Test Farmer\nFather's Name: Test Father\n"
+        "Valid upto: 2029"
+    ),
+    "jan dhan passbook": (
+        "Pradhan Mantri Jan Dhan Yojana\nGovernment of India\nTest Bank, Test Branch\n"
+        "Passbook\nName: Test Specimen\nAccount No: 123456789012\nDOB: 01/01/1985"
+    ),
+}
+
+
+@pytest.mark.parametrize("case", list(MORE_NOT_CARDS))
+def test_badges_passbooks_and_kcc_are_not_ids(case):
+    r = classify(MORE_NOT_CARDS[case], size=CARD_SIZE, faces=1)  # even with a face
+    assert not r.is_id, (case, r)

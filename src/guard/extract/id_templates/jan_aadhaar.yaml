@@ -1,0 +1,50 @@
+# Jan Aadhaar card (Rajasthan family card; Rajasthan Jan Aadhaar Authority Act, 2020).
+# 10-digit family ID and 11-digit member ID per the Authority's portal and secondary guides;
+# the official page could not be checked, so both formats count only after their label.
+document_type: jan_aadhaar
+extends: base
+label: Jan Aadhaar card
+source: https://janaadhaar.rajasthan.gov.in/
+
+titles:
+  weight: 5
+  patterns:
+    - 're:\bjan[\s-]?aadhaar\b'
+    - rajasthan jan aadhaar authority
+issuers:
+  weight: 4
+  patterns:
+    - government of rajasthan
+    - 're:govt\.?\s+of\s+rajasthan'
+    - department of information technology and communication
+keywords:
+  weight: 2
+  patterns:
+    - family card
+    - 're:\bhead\s+of\s+(?:the\s+)?family\b'
+    - 're:\bfamily\s+id\b'
+
+id_numbers:
+  - name: family_id
+    pattern: '\b\d{10}\b'
+    label: 'jan[\s-]?aadhaar\s*(?:no|number|id)|family\s+id|enrolment\s+(?:no|id)'
+    verified: false
+    weight: 2
+  - name: member_id
+    pattern: '\b\d{11}\b'
+    label: 'member\s+id'
+    verified: false
+    weight: 2
+
+fields:
+  weight: 1
+  max: 3
+  items:
+    head: {label: 'head\s+of\s+(?:the\s+)?family|\bname\b', value: words}
+    members: {label: 'family\s+members|members', value: text}
+    address: {label: '\baddress\b', value: text}
+    category: {label: '\bcategory\b', value: text}
+
+visual:
+  face: {count: '>=1', weight: 2}
+  shape: {ratio: [1.45, 1.75], weight: 1}
