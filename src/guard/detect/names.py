@@ -78,6 +78,16 @@ NOT_NAMES = frozenset(
 )
 
 
+# Form and table labels the model sometimes tags as a person ("Phone" in a "Field | Value"
+# table, seen in a 169-page stress test). One such false name would be swept everywhere.
+FIELD_LABELS = frozenset(
+    """
+    name phone mobile email e-mail address pan aadhaar dob gender card account ifsc upi
+    signature date field value type number no id contact
+    """.split()
+)
+
+
 def is_not_name(span: str) -> bool:
-    words = [w.strip(".,!?").casefold() for w in span.split()]
-    return bool(words) and all(w in NOT_NAMES for w in words)
+    words = [w.strip(".,!?:").casefold() for w in span.split()]
+    return bool(words) and all(w in NOT_NAMES or w in FIELD_LABELS for w in words)

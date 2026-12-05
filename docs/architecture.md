@@ -63,6 +63,15 @@ v2, phases 18-19 (Gemini first, then Anthropic and OpenAI). `chat_with_document(
 - Gemini's free tier may use what it receives for training. Only the sanitised copy is sent; the docs say so.
 - `file` is less safe than `text`: anything the visual checks miss also leaves (signatures are not detected; a face, handwriting or faint text can be missed). It is therefore opt-in and never the default.
 
+### Attacker check (phase 22)
+
+`guard.audit.audit(guard, file, llm, send="text"|"file")` (demo button, `guard audit FILE`) shows whether an LLM can find personal data in what guard sends.
+
+- It sends exactly what the chosen mode sends (masked text or the sanitised copy) with an auditor prompt: list every personal value you can read, as JSON; placeholders and markers do not count.
+- Judged on the device: every real value in the session's vault is searched for in the raw reply (case and punctuation ignored); a part of a name counts as partial. Listed values that are not in the vault are scanned by guard's detectors and counted as possible misses.
+- The raw reply never leaves the function: not shown, not returned, not logged. The result holds counts per type and pages.
+- It is a second, independent attacker; the sanitiser's self-check stays the main check. A clean result is evidence for what this LLM could read, not proof that nothing leaked.
+
 ## Sanitised files (PDF)
 
 A separate output: a copy of the user's PDF with personal data removed **in place**, using coordinates. The page is not rebuilt, so layout, fonts and images stay. `guard.sanitize.sanitize_pdf(guard, "x.pdf")` or `guard redact x.pdf`. It needs the `sanitize` extra (PyMuPDF, AGPL) and does not change the text flow above.
@@ -71,10 +80,10 @@ A separate output: a copy of the user's PDF with personal data removed **in plac
 2. Remove ActualText and alt text (dictionaries and marked content), before any text is read: MuPDF reads ActualText in place of the glyphs.
 3. Delete comments, links and form widgets. Text form values are kept for step 7.
 4. Classify every character (`get_texttrace`, `get_bboxlog`, `get_drawings`): visible, hidden (off layer, under 1.5 pt, transparent, off page, render mode 3 not over an image, white with nothing under it), covered (an opaque paint drawn later covers its centre), or OCR layer (invisible text over a scan: treated as visible).
-5. Hidden and covered characters are removed without a box. Visible text of all pages is masked once, in one session, so placeholders match across pages. Each value's characters become a light-grey box with its placeholder; the text and the pixels under it are removed.
+5. Hidden and covered characters are removed without a box. Letter-spaced runs (comb-box form fields, one letter per box: "R A M E S H") are joined before detection (`extract/unspace.py`), and letters drawn one by one on the same baseline are kept on one line; the joined text maps back to each letter's box. The text flow (`send: text`) and the self-check join them too. Visible text of all pages is masked once, in one session, so placeholders match across pages. Each value's characters become a light-grey box with its placeholder; the text and the pixels under it are removed.
 6. Images are rendered at their own resolution (at most 300 DPI) and checked in 4 threads: QR codes become `[QR]`, faces (YuNet detection) `[FACE]`, OCR words are masked like text. An ID card, a failed check, the `drop` policy, or an image of 64 px or more with no face model is covered whole (`[ID CARD]` / `[IMAGE]`).
 7. Text form values are masked and drawn flat in the field's place.
-8. Page OCR at 200 DPI on pages with text or drawings catches glyphs whose text layer lies (edited ToUnicode) and text drawn as outlines. Boxes guard drew are skipped.
+8. Page OCR at 200 DPI on pages with text or drawings catches glyphs whose text layer lies (edited ToUnicode) and text drawn as outlines. Boxes guard drew are skipped. Values learned this late (from OCR of images and pages) are then swept over the text layer once more, including text that now lies under an image guard covered whole, so every copy of a value in the vault is removed.
 9. Document cleanup: metadata, XMP, attachments, bookmarks, JavaScript, open actions, names tree, structure tree, page labels, thumbnails, page actions. Saved as one new file with garbage collection and no encryption.
 10. Self-check (fail closed): the output is read again with guard's pdfplumber/pypdf extractor (visible, hidden and covered text, metadata, old versions, attachments, annotations, fields) and scanned with the regex detectors and a sweep of every value already in the vault. Any hit raises `SanitizeError` and no file is returned. NER types (PERSON, ADDRESS) are left to the sweep: the model re-run on edited text makes new guesses that are not leaks.
 
@@ -82,10 +91,11 @@ A separate output: a copy of the user's PDF with personal data removed **in plac
 
 Standalone JPG and PNG uploads get the same treatment as images inside PDFs, and are returned in the same format.
 
-1. ID-card check first ([ID-card detection](#id-card-detection)): a detected government ID is covered whole as `[ID CARD]`.
-2. QR codes become `[QR]`; faces (YuNet) `[FACE]`.
-3. OCR words are masked like text; each value becomes a solid box with its placeholder (`<PHONE_1>`). Never blur or pixelation: both can be reversed.
-4. Label rule: after a label such as "Name:", "Phone:", "DOB:" or "Address:" (list in `sanitize/common.py`, a separator is needed except after S/O, D/O, W/O, C/O), the rest of the line up to the next label is covered even if detection missed the value. Words detection already covered are left to it; the rest get a typed placeholder (`<PERSON_1>`, `<DOB_1>`) stored in the vault, so the reply restores.
+1. ID-card check first ([ID-card detection](#id-card-detection)): a detected government ID is covered whole as `[ID CARD]`. An image with a face, a QR code or little text that is not detected gets a second OCR pass for this check (grey, contrast-stretched, upscaled to 1600 px, sparse-text mode): photos of cards lose their titles to the guilloche background in the first pass.
+   Transparent images are read as a viewer shows them (over white): text or a QR code drawn only in the alpha channel is otherwise invisible to guard. A PNG keeps its alpha channel, but its colour channels are replaced by that flattened view, so an app that ignores alpha sees exactly the pixels guard checked.
+2. QR codes become `[QR]`; faces (YuNet) `[FACE]`. A QR code that is found but not decoded is covered only if a second detector (OpenCV's ArUco-based one) also finds it: the first detector alone boxed seals and guilloche patterns.
+3. OCR words are masked like text; each value becomes a solid box with its placeholder (`<PHONE_1>`). Never blur or pixelation: both can be reversed. Forms with letters written one per box (comb fields) defeat plain OCR: when an image has 8 or more short box sides, each row of boxes is found, its rules are removed (only straight runs longer than 1.5 letter heights), and the row is read again on its own (upscaled, English letters and digits only, raw-line mode `--psm 13`); those words replace the first pass inside the row.
+4. Label rule: after a label such as "Name:", "Phone:", "DOB:" or "Address:" (list in `sanitize/common.py`, a separator is needed except after S/O, D/O, W/O, C/O; in labels of two or more words one word may be one OCR letter off, "Date of Barth:"), the rest of the line up to the next label is covered even if detection missed the value. Words detection already covered are left to it; the rest get a typed placeholder (`<PERSON_1>`, `<DOB_1>`) stored in the vault, so the reply restores.
 5. Low OCR confidence (handwriting, tiny or blurry text): when at least 3 words are below Tesseract confidence 60 and they make up at least 15% of the words, the whole image is covered (`[IMAGE]`). Text too small for OCR to return any words is not caught.
 6. A new file is written from the pixels: EXIF, GPS, XMP, comments, PNG text chunks and the embedded thumbnail (a small copy of the original) are dropped. EXIF orientation is applied first, so boxes land where a viewer shows the text. The ICC colour profile is kept.
 7. Self-check: OCR the output and scan it, check for metadata, QR codes, an ID card and faces; any hit raises `SanitizeError` (fail closed). A QR code found but not decodable is ignored only where it overlaps a box guard drew.
@@ -149,7 +159,7 @@ employee_id = "acme_rails:EmployeeIdRail"
 
 Modes: `lite` (regex only, the default), `standard` (+NER), `full` (+injection classifier). A model downloads only when its rail is on.
 
-**Names and addresses (standard mode).** The NER rail runs Chitragupta through the standard `transformers` pipeline and keeps only PERSON and ADDRESS. Address rules (`detect/address.py`) then grow each address over neighbouring address words and attach PIN codes; a PIN code the model tags alone becomes an address only when address words precede it. Person spans made only of Hinglish words ("Isko", "janamdin") are dropped.
+**Names and addresses (standard mode).** The NER rail runs Chitragupta through the standard `transformers` pipeline and keeps only PERSON and ADDRESS. Address rules (`detect/address.py`) then grow each address over neighbouring address words and attach PIN codes; a PIN code the model tags alone, or any PIN code found by pattern, becomes an address only when address words and an address keyword or city precede it (one line break may be crossed: an address can wrap before its PIN). The pattern anchor exists because the model's confidence in the same address changes with where it falls in a long document's windows. Person spans made only of Hinglish words ("Isko", "janamdin") are dropped.
 
 **Hindi scope.** Limited to three things: names and addresses in Devanagari and Roman-script Hinglish; `eng+hin` OCR; gendered person placeholders so Hindi verbs agree. Frozen in v2: kept as is, no new Hindi work. Hinglish stays.
 

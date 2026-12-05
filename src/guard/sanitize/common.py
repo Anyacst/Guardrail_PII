@@ -11,6 +11,8 @@ from typing import TYPE_CHECKING
 
 from guard.core.rail import Action, Entity
 from guard.extract.image import OcrConfig
+from guard.extract.unspace import unspace, unspace_text
+from guard.masking.placeholder import PLACEHOLDER_RE
 from guard.masking.sweep import label_type, sweep
 from guard.sanitize.images import FaceDetector, Word, words_to_text
 
@@ -115,6 +117,29 @@ def _norm(token: str) -> str:
     return t.strip(_SEPARATORS).rstrip(".").strip(_QUOTES)
 
 
+def _one_edit(a: str, b: str) -> bool:
+    """At most one inserted, deleted or changed character."""
+    if abs(len(a) - len(b)) > 1:
+        return False
+    i = 0
+    while i < min(len(a), len(b)) and a[i] == b[i]:
+        i += 1
+    return a[i + 1 :] == b[i + 1 :] or a[i + 1 :] == b[i:] or a[i:] == b[i + 1 :]
+
+
+def _matches(words: list[str], tokens: tuple[str, ...]) -> bool:
+    """A label as OCR read it: exact, or, in a label of 2+ words, one word of 4+ letters one
+    character off ("Date of Barth"). Single-word labels must be exact ("Contract" is not
+    "contact"). The label still needs its separator."""
+    off = [i for i, (w, t) in enumerate(zip(words, tokens, strict=True)) if w != t]
+    if not off:
+        return True
+    if len(tokens) < 2 or len(off) > 1:
+        return False
+    w, t = words[off[0]], tokens[off[0]]
+    return len(t) >= 4 and _one_edit(w, t)
+
+
 def _ends_with_separator(token: str) -> bool:
     return token.rstrip(".")[-1:] in _SEPARATORS if token else False
 
@@ -141,11 +166,11 @@ def find_labels(words: list[Word]) -> list[tuple[int, int, str]]:
             last = span[-1].text
             head, colon, tail = last.partition(":")
             if colon and tail and _norm(head) == tokens[-1]:  # "Name:Priya" read as one word
-                if all(_norm(w.text) == t for w, t in zip(span[:-1], tokens[:-1], strict=True)):
+                if _matches([_norm(w.text) for w in span[:-1]] + [tokens[-1]], tokens):
                     hit = (i, i + k - 1, etype)  # the value is in this word: cover it
                     break
                 continue
-            if any(_norm(w.text) != t for w, t in zip(span, tokens, strict=True)):
+            if not _matches([_norm(w.text) for w in span], tokens):
                 continue
             if _ends_with_separator(last):
                 hit = (i, i + k, etype)
@@ -212,6 +237,9 @@ def mask_word_groups(
     text, owner = words_to_text(words)
     if not text.strip():
         return []
+    joined, index = unspace(text)  # letters OCR'd one per box: "B Q W P V 4 8 2 1 K"
+    if index is not None:
+        text, owner = joined, [owner[i] for i in index]
     m = guard.mask(text, session, source="document")
     if warnings is not None:
         add_warnings(warnings, m.receipt.warnings)
@@ -238,11 +266,21 @@ def text_leaks(guard: Guard, session: str, texts: list[tuple[str, str]]) -> Coun
     every value already in the session's vault. The names model is left to the sweep: re-run
     on edited text (placeholders in place) it makes new guesses that are not leaks."""
     leaks: Counter = Counter()
-    known = [(label_type(p), v) for p, v in guard.vault.items(session).items()]
+    # <LITERAL_n> values are placeholder-like text (guard's own labels read back by OCR),
+    # not personal data.
+    known = [
+        (label_type(p), v)
+        for p, v in guard.vault.items(session).items()
+        if not p.startswith("<LITERAL")
+    ]
     for kind, text in texts:
         if not text or not text.strip():
             continue
-        result = guard.scan(text, session, source="document")
+        # A placeholder's name is not evidence: "<PHONE_4>" next to "Version 9.876543210"
+        # would count as a phone context word and turn the version number into a "leak".
+        neutral = PLACEHOLDER_RE.sub(lambda m: "<" + "X" * (len(m.group(0)) - 2) + ">", text)
+        neutral, text = unspace_text(neutral), unspace_text(text)  # comb-box form fields
+        result = guard.scan(neutral, session, source="document")
         for e in result.entities(Action.MASK) + result.entities(Action.BLOCK):
             if e.type not in MODEL_TYPES:
                 leaks[f"{kind}:{e.type}"] += 1

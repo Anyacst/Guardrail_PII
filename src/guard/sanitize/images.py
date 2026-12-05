@@ -13,7 +13,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from guard.extract.image import OcrConfig, id_card_reason
+from guard.extract.image import OcrConfig, card_like, flatten, id_card_reason, ocr_sparse
 
 Box = tuple[int, int, int, int]  # x0, y0, x1, y1 in pixels
 
@@ -40,14 +40,26 @@ class ImageScan:
     error: str | None = None  # analysis failed: the caller must drop the image whole
 
 
-def ocr_words(image: Image.Image, config: OcrConfig) -> list[Word]:
-    """Words with their boxes (`pytesseract.image_to_data`)."""
+MIN_BOX_SIDES = 8  # short vertical rules before an image counts as a boxed form
+STRIP_BLOCK = 10_000  # line ids of words read from box strips start here (no clash)
+STRIP_SCALE = 2  # box strips are upscaled before their own OCR pass
+
+
+STRIP_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@.-/,"
+
+
+def _words(
+    image: Image.Image, config: OcrConfig, block_offset: int = 0, strip: bool = False
+) -> list[Word]:
     import pytesseract
 
+    cfg = config.tesseract_config()
+    if strip:  # one line of boxed letters; leftovers of the removed rules are not letters
+        cfg += f" --psm 13 -c tessedit_char_whitelist={STRIP_CHARS}"
     d = pytesseract.image_to_data(
-        image.convert("RGB"),
-        lang=config.resolved_languages(),
-        config=config.tesseract_config(),
+        image,
+        lang="eng" if strip else config.resolved_languages(),
+        config=cfg.strip(),
         output_type=pytesseract.Output.DICT,
     )
     words = []
@@ -55,9 +67,96 @@ def ocr_words(image: Image.Image, config: OcrConfig) -> list[Word]:
         if not text or not text.strip() or str(d["conf"][i]) == "-1":
             continue
         x, y, w, h = d["left"][i], d["top"][i], d["width"][i], d["height"][i]
-        line = (d["block_num"][i], d["par_num"][i], d["line_num"][i])
+        line = (d["block_num"][i] + block_offset, d["par_num"][i], d["line_num"][i])
         conf = float(d["conf"][i])
         words.append(Word(text.strip(), (x, y, x + w, y + h), line, conf))
+    return words
+
+
+def _text_height(words: list[Word], ink) -> int:
+    """Typical letter height: from the first OCR pass, else from the ink's small blobs."""
+    import statistics
+
+    import cv2
+
+    tall = [w.box[3] - w.box[1] for w in words if sum(c.isalnum() for c in w.text) >= 2]
+    if tall:
+        return int(statistics.median(tall))
+    blobs = [
+        s[3] for s in cv2.connectedComponentsWithStats(ink)[2][1:] if 6 <= s[3] < ink.shape[0] / 4
+    ]
+    return int(sorted(blobs)[len(blobs) * 3 // 10]) if blobs else 20
+
+
+def box_strips(image: Image.Image, words: list[Word] | None = None):
+    """Rows of letter boxes (comb fields) and the image with all form rules removed, or
+    None if the image has few boxes. Only straight runs longer than 1.5 letter heights are
+    removed, so letters keep their strokes."""
+    import cv2
+    import numpy as np
+
+    grey = np.array(image.convert("L"))
+    ink = cv2.threshold(grey, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
+    h = ink.shape[0]
+    k = max(12, int(1.5 * _text_height(words or [], ink)) + 1)
+    vertical = cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones((k, 1), np.uint8))
+    sides = [s for s in cv2.connectedComponentsWithStats(vertical)[2][1:] if s[3] < h / 3]
+    if len(sides) < MIN_BOX_SIDES:  # box sides, not page borders
+        return None
+    horizontal = cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones((1, k), np.uint8))
+    rules = cv2.dilate(vertical | horizontal, np.ones((3, 3), np.uint8))
+    # A strip: neighbouring box sides of the same height on one row.
+    sides = sorted((int(x), int(y), int(x + w), int(y + hh)) for x, y, w, hh, _ in sides)
+    strips: list[list[int]] = []
+    for x0, y0, x1, y1 in sorted(sides, key=lambda b: (b[1] // max(1, k), b[0])):
+        for st in strips:
+            same_row = abs(st[1] - y0) < k / 2 and abs(st[3] - y1) < k / 2
+            if same_row and x0 - st[2] < 3 * (y1 - y0):
+                st[2], st[1], st[3] = max(st[2], x1), min(st[1], y0), max(st[3], y1)
+                break
+        else:
+            strips.append([x0, y0, x1, y1])
+    strips = [st for st in strips if st[2] - st[0] > 2 * (st[3] - st[1])]  # 3+ boxes wide
+    grey[rules > 0] = 255
+    return Image.fromarray(grey), [tuple(st) for st in strips]
+
+
+def without_box_lines(image: Image.Image, words: list[Word] | None = None) -> Image.Image | None:
+    found = box_strips(image, words)
+    return found[0] if found else None
+
+
+def _strip_words(cleaned: Image.Image, strip: Box, config: OcrConfig, n: int) -> list[Word]:
+    """OCR one strip alone, rules removed, upscaled, as one raw line (`--psm 13`): the
+    letter gaps of comb fields break the usual modes into fragments ("AK TPS661 2L"), while
+    the raw-line mode reads "AKTPS6612L" and still splits words at an empty box."""
+    x0, y0, x1, y1 = strip
+    crop = cleaned.crop((x0, y0, x1, y1))
+    crop = crop.resize((crop.width * STRIP_SCALE, crop.height * STRIP_SCALE), Image.LANCZOS)
+    out = []
+    for w in _words(crop, config, STRIP_BLOCK + n, strip=True):
+        bx = [v // STRIP_SCALE for v in w.box]
+        box = (bx[0] + x0, bx[1] + y0, bx[2] + x0, bx[3] + y0)
+        out.append(Word(w.text, box, (STRIP_BLOCK + n, 1, 1), w.conf))
+    return out
+
+
+def _inside(box: Box, area: Box) -> bool:
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    return area[0] <= cx <= area[2] and area[1] <= cy <= area[3]
+
+
+def ocr_words(image: Image.Image, config: OcrConfig) -> list[Word]:
+    """Words with their boxes (`pytesseract.image_to_data`). Letters written one per box
+    (comb fields) are lost to Tesseract while the box sides are there: in an image with box
+    strips, each strip is read again without its rules and replaces the first pass there."""
+    flat = flatten(image)
+    words = _words(flat, config)
+    found = box_strips(flat, words)
+    if found:
+        cleaned, strips = found
+        boxed = [w for n, st in enumerate(strips) for w in _strip_words(cleaned, st, config, n)]
+        words = [w for w in words if not any(_inside(w.box, st) for st in strips)] + boxed
     return words
 
 
@@ -80,37 +179,56 @@ def words_to_text(words: list[Word]) -> tuple[str, list[int]]:
     return "".join(parts), owner
 
 
+def _confirmed(arr, box: Box) -> bool:
+    """A second detector (OpenCV's ArUco-based one) also sees a QR code at `box`. The first
+    detector alone sometimes boxes seals and guilloche patterns: covering those hid real
+    content (a "phantom" QR on a scanned letter, a seal on a card)."""
+    import cv2
+
+    x0, y0, x1, y1 = box
+    m = int(0.15 * max(x1 - x0, y1 - y0))
+    h, w = arr.shape[:2]
+    crop = arr[max(0, y0 - m) : min(h, y1 + m), max(0, x0 - m) : min(w, x1 + m)]
+    if crop.size == 0:
+        return False
+    ok, _ = cv2.QRCodeDetectorAruco().detect(crop)
+    return bool(ok)
+
+
 def find_qr(image: Image.Image) -> tuple[list[str], list[Box]]:
     """Decoded payloads and boxes of QR codes. A code that is found but cannot be decoded
-    still gets a box: it is covered either way."""
+    still gets a box when a second detector confirms it: it is covered either way."""
     import cv2
     import numpy as np
 
-    arr = np.array(image.convert("RGB"))
+    arr = np.array(flatten(image))
     det = cv2.QRCodeDetector()
     payloads: list[str] = []
     boxes: list[Box] = []
 
-    def add_box(pts) -> None:
+    def add_box(pts, decoded: bool = True) -> None:
         pts = np.asarray(pts).reshape(-1, 2)
         x0, y0 = pts.min(axis=0)
         x1, y1 = pts.max(axis=0)
         pad = 0.08 * max(x1 - x0, y1 - y0)  # quiet zone
-        boxes.append((int(x0 - pad), int(y0 - pad), int(x1 + pad), int(y1 + pad)))
+        box = (int(x0 - pad), int(y0 - pad), int(x1 + pad), int(y1 + pad))
+        if decoded or _confirmed(arr, box):
+            boxes.append(box)
 
     ok, decoded, points, _ = det.detectAndDecodeMulti(arr)
     if points is not None:
         for j, pts in enumerate(points):
-            add_box(pts)
-            if ok and j < len(decoded) and decoded[j]:
-                payloads.append(decoded[j])
+            text = decoded[j] if ok and j < len(decoded) else ""
+            add_box(pts, bool(text))
+            if text:
+                payloads.append(text)
     if not boxes:
         gray = cv2.cvtColor(arr, cv2.COLOR_RGB2GRAY)
         binary = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]
         for candidate in (arr, binary):
             text, pts, _ = det.detectAndDecode(candidate)
             if pts is not None:
-                add_box(pts)
+                add_box(pts, bool(text))
                 if text:
                     payloads.append(text)
                 break
@@ -143,7 +261,7 @@ class FaceDetector:
 
         w, h = image.size
         scale = min(1.0, max_side / max(w, h))
-        img = image.convert("RGB")
+        img = flatten(image)
         if scale < 1.0:
             img = img.resize((max(1, round(w * scale)), max(1, round(h * scale))))
         arr = cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
@@ -169,12 +287,13 @@ def scan_image(
         res.words = ocr_words(image, config)
         if faces is not None and min(image.size) >= MIN_FACE_PX:
             res.faces = faces.detect(image)
-        res.id_card = id_card_reason(
-            words_to_text(res.words)[0],
-            res.qr_payloads,
-            size=image.size,
-            faces=len(res.faces) if faces is not None else None,
-        )
+        text = words_to_text(res.words)[0]
+        n_faces = len(res.faces) if faces is not None else None
+        res.id_card = id_card_reason(text, res.qr_payloads, size=image.size, faces=n_faces)
+        if res.id_card is None and card_like(text, len(res.qr_boxes), n_faces):
+            res.id_card = id_card_reason(
+                ocr_sparse(image, config), res.qr_payloads, size=image.size, faces=n_faces
+            )
     except Exception as exc:  # noqa: BLE001 - any failure means the image is dropped
         res.error = type(exc).__name__
     return res

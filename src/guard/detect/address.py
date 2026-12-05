@@ -66,7 +66,12 @@ def _addressy(tok: str) -> bool:
 def expand_back(text: str, start: int, floor: int = 0) -> tuple[int, bool]:
     """Earliest start of an address ending at `start`, and whether it has an address word."""
     lo = max(floor, start - _MAX_BACK)
-    boundary = max(text.rfind(ch, lo, start) for ch in ".!?\n")
+    # An address may wrap once ("..., Bengaluru\n560034"): one line break is crossed, and
+    # the walk still stops at the first word that is not address-like ("Address:").
+    newline = text.rfind("\n", lo, start)
+    if newline >= lo:
+        newline = text.rfind("\n", lo, newline)
+    boundary = max([text.rfind(ch, lo, start) for ch in ".!?"] + [newline])
     if boundary >= lo:
         lo = boundary + 1
     tokens = list(_TOKEN.finditer(text, lo, start))

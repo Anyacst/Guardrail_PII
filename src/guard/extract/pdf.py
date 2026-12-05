@@ -28,6 +28,8 @@ def _is_white(color) -> bool:
     if color is None:
         return False
     c = tuple(color) if isinstance(color, (list, tuple)) else (color,)
+    if not all(isinstance(v, (int, float)) for v in c):  # a pattern name such as "P0"
+        return False
     if len(c) == 1:
         return c[0] >= 0.95
     if len(c) == 3:
@@ -41,6 +43,8 @@ def _is_dark(color) -> bool:
     if color is None:
         return False
     c = tuple(color) if isinstance(color, (list, tuple)) else (color,)
+    if not all(isinstance(v, (int, float)) for v in c):  # a pattern name such as "P0"
+        return False
     if len(c) == 1:
         return c[0] <= 0.2
     if len(c) == 3:

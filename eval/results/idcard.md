@@ -85,4 +85,4 @@ Known over-block (long government form with a valid Aadhaar): flagged 3/4 times 
 | 8 | 40/60 | 0/32 | 40/60 | 0/36 |
 | 9 | 35/60 | 0/32 | 36/60 | 0/36 |
 
-Speed: OCR + QR 374 ms per image; scoring 11.3 ms per image.
+Speed: OCR + QR 546 ms per image; scoring 16.9 ms per image.

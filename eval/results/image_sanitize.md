@@ -10,8 +10,8 @@ A value leaks if OCR still reads it or more than 35% of its ink is left.
 | everyday | 10 | 20 | 0 | 0 | 0 | 0 |
 | labelled | 7 | 14 | 1 | 0 | 8 | 9 |
 | hard A | 13 | 78 | 1 | 7 | 24 | 54 |
-| hard B | 13 | 78 | 1 | 7 | 24 | 43 |
-| cards | 16 | 0 | 0 | 16 | 0 | - |
+| hard B | 13 | 78 | 1 | 7 | 25 | 45 |
+| cards | 30 | 0 | 0 | 28 | 4 | - |
 
 ## Low-OCR-confidence sweep (word confidence < 60, at least 3 unsure words)
 
@@ -23,71 +23,85 @@ Leaks left with the fallback at each share of unsure words; clean images = every
 | 0.15 | 1 | 1 | 0/17 |
 | 0.2 | 2 | 3 | 0/17 |
 | 0.25 | 3 | 3 | 0/17 |
-| 0.3 | 6 | 3 | 0/17 |
+| 0.3 | 3 | 3 | 0/17 |
 | 0.4 | 6 | 4 | 0/17 |
 
-Speed: median 453 ms per image, slowest 1075 ms (sanitise and self-check; M1).
+Speed: median 595 ms per image, slowest 1101 ms (sanitise and self-check; M1).
 
 ## Per image
 
 | Set | Image | Outcome | Planted | Masked | Label rule | Leaks | ms |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| everyday | receipt | boxed | 2 | 2 | 0 | 0 | 1075 |
-| everyday | letter | boxed | 3 | 3 | 0 | 0 | 491 |
-| everyday | payment_screenshot | boxed | 2 | 2 | 0 | 0 | 513 |
-| everyday | bank_slip | boxed | 2 | 2 | 0 | 0 | 446 |
-| everyday | gst_invoice | boxed | 2 | 2 | 0 | 0 | 429 |
-| everyday | small_text | boxed | 2 | 2 | 0 | 0 | 321 |
-| everyday | large_text | boxed | 2 | 2 | 0 | 0 | 351 |
-| everyday | form | boxed | 4 | 4 | 0 | 0 | 408 |
-| everyday | grey_background | boxed | 1 | 1 | 0 | 0 | 395 |
-| everyday | no_pii | boxed | 0 | 0 | 0 | 0 | 373 |
-| labelled | patient_record | boxed | 4 | 4 | 3 | 0 | 453 |
-| labelled | relation_label | boxed | 1 | 1 | 1 | 0 | 394 |
-| labelled | dash_separator | boxed | 2 | 2 | 1 | 0 | 409 |
-| labelled | two_labels_one_line | boxed | 2 | 2 | 1 | 0 | 278 |
-| labelled | address_with_pin | boxed | 1 | 1 | 1 | 0 | 363 |
-| labelled | lowercase_labels | boxed | 2 | 2 | 1 | 0 | 383 |
-| labelled | value_on_next_line | boxed: Suni... (76% ink) | 2 | 1 | 0 | 1 | 352 |
-| hard A | tiny_12px | boxed: 12/0... (80% ink) | 6 | 6 | 4 | 1 | 452 |
-| hard A | tiny_10px | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 361 |
-| hard A | tiny_9px | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 351 |
-| hard A | blur_2 | boxed | 6 | 7 | 4 | 0 | 568 |
-| hard A | blur_3 | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 623 |
-| hard A | font_bradley | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 630 |
-| hard A | font_snellroundhand | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 675 |
-| hard A | font_zapfino | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 676 |
-| hard A | font_savoye | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 611 |
-| hard A | font_apple | boxed | 6 | 7 | 4 | 0 | 594 |
-| hard A | font_chalkduster | boxed | 6 | 5 | 4 | 0 | 650 |
-| hard A | font_noteworthy | boxed | 6 | 6 | 4 | 0 | 659 |
-| hard A | font_markerfelt | boxed | 6 | 7 | 4 | 0 | 591 |
-| hard B | tiny_11px | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 383 |
-| hard B | tiny_10px | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 369 |
-| hard B | tiny_9px | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 365 |
-| hard B | blur_2.5 | boxed | 6 | 6 | 4 | 0 | 678 |
-| hard B | blur_3.5 | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 657 |
-| hard B | font_bradley | boxed | 6 | 7 | 4 | 0 | 1024 |
-| hard B | font_snellroundhand | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 709 |
-| hard B | font_zapfino | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 770 |
-| hard B | font_savoye | boxed | 6 | 7 | 4 | 0 | 665 |
-| hard B | font_apple | boxed | 6 | 7 | 4 | 0 | 669 |
-| hard B | font_chalkduster | boxed: 05/1... (100% ink) | 6 | 6 | 4 | 1 | 775 |
-| hard B | font_noteworthy | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 603 |
-| hard B | font_markerfelt | boxed | 6 | 7 | 4 | 0 | 597 |
-| cards | A/aadhaar_front.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 387 |
-| cards | A/aadhaar_back.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 405 |
-| cards | A/e_aadhaar.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 700 |
-| cards | A/pan.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 431 |
-| cards | A/passport_data.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 588 |
-| cards | A/passport_address.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 463 |
-| cards | A/driving_licence.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 437 |
-| cards | A/voter_id.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 431 |
-| cards | B/aadhaar_front.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 418 |
-| cards | B/aadhaar_back.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 419 |
-| cards | B/e_aadhaar.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 698 |
-| cards | B/pan.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 443 |
-| cards | B/passport_data.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 629 |
-| cards | B/passport_address.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 446 |
-| cards | B/driving_licence.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 465 |
-| cards | B/voter_id.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 430 |
+| everyday | receipt | boxed | 2 | 2 | 0 | 0 | 884 |
+| everyday | letter | boxed | 3 | 3 | 0 | 0 | 664 |
+| everyday | payment_screenshot | boxed | 2 | 2 | 0 | 0 | 644 |
+| everyday | bank_slip | boxed | 2 | 2 | 0 | 0 | 569 |
+| everyday | gst_invoice | boxed | 2 | 2 | 0 | 0 | 573 |
+| everyday | small_text | boxed | 2 | 2 | 0 | 0 | 453 |
+| everyday | large_text | boxed | 2 | 2 | 0 | 0 | 469 |
+| everyday | form | boxed | 4 | 4 | 0 | 0 | 595 |
+| everyday | grey_background | boxed | 1 | 1 | 0 | 0 | 523 |
+| everyday | no_pii | boxed | 0 | 0 | 0 | 0 | 523 |
+| labelled | patient_record | boxed | 4 | 4 | 3 | 0 | 622 |
+| labelled | relation_label | boxed | 1 | 1 | 1 | 0 | 530 |
+| labelled | dash_separator | boxed | 2 | 2 | 1 | 0 | 544 |
+| labelled | two_labels_one_line | boxed | 2 | 2 | 1 | 0 | 389 |
+| labelled | address_with_pin | boxed | 1 | 1 | 1 | 0 | 497 |
+| labelled | lowercase_labels | boxed | 2 | 2 | 1 | 0 | 536 |
+| labelled | value_on_next_line | boxed: Suni... (100% ink) | 2 | 1 | 0 | 1 | 481 |
+| hard A | tiny_12px | boxed: 12/0... (80% ink) | 6 | 6 | 4 | 1 | 600 |
+| hard A | tiny_10px | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 651 |
+| hard A | tiny_9px | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 578 |
+| hard A | blur_2 | boxed | 6 | 7 | 4 | 0 | 822 |
+| hard A | blur_3 | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 971 |
+| hard A | font_bradley | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 889 |
+| hard A | font_snellroundhand | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 1019 |
+| hard A | font_zapfino | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 1022 |
+| hard A | font_savoye | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 865 |
+| hard A | font_apple | boxed | 6 | 7 | 4 | 0 | 796 |
+| hard A | font_chalkduster | boxed | 6 | 5 | 4 | 0 | 940 |
+| hard A | font_noteworthy | boxed | 6 | 6 | 4 | 0 | 913 |
+| hard A | font_markerfelt | boxed | 6 | 7 | 4 | 0 | 825 |
+| hard B | tiny_11px | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 592 |
+| hard B | tiny_10px | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 596 |
+| hard B | tiny_9px | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 596 |
+| hard B | blur_2.5 | boxed | 6 | 7 | 5 | 0 | 1101 |
+| hard B | blur_3.5 | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 1077 |
+| hard B | font_bradley | boxed | 6 | 7 | 4 | 0 | 927 |
+| hard B | font_snellroundhand | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 1079 |
+| hard B | font_zapfino | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 1042 |
+| hard B | font_savoye | boxed | 6 | 7 | 4 | 0 | 930 |
+| hard B | font_apple | boxed | 6 | 7 | 4 | 0 | 863 |
+| hard B | font_chalkduster | boxed: 05/1... (100% ink) | 6 | 6 | 4 | 1 | 1052 |
+| hard B | font_noteworthy | covered whole (images_low_ocr_confidence) | 6 | 0 | 0 | 0 | 889 |
+| hard B | font_markerfelt | boxed | 6 | 7 | 4 | 0 | 895 |
+| cards | A/aadhaar_front.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 394 |
+| cards | A/aadhaar_back.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 409 |
+| cards | A/e_aadhaar.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 724 |
+| cards | A/pan.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 441 |
+| cards | A/passport_data.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 600 |
+| cards | A/passport_address.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 470 |
+| cards | A/driving_licence.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 451 |
+| cards | A/voter_id.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 438 |
+| cards | A/transgender_id.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 439 |
+| cards | A/jan_aadhaar.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 421 |
+| cards | A/echs.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 424 |
+| cards | A/cghs.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 428 |
+| cards | A/central_ppo.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 653 |
+| cards | A/certificate_of_identity.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 452 |
+| cards | A/generic_govt_id.png | boxed | 0 | 3 | 2 | 0 | 703 |
+| cards | B/aadhaar_front.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 423 |
+| cards | B/aadhaar_back.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 426 |
+| cards | B/e_aadhaar.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 720 |
+| cards | B/pan.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 446 |
+| cards | B/passport_data.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 636 |
+| cards | B/passport_address.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 455 |
+| cards | B/driving_licence.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 473 |
+| cards | B/voter_id.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 438 |
+| cards | B/transgender_id.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 440 |
+| cards | B/jan_aadhaar.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 421 |
+| cards | B/echs.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 436 |
+| cards | B/cghs.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 425 |
+| cards | B/central_ppo.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 651 |
+| cards | B/certificate_of_identity.png | covered whole (id_card_images) | 0 | 0 | 0 | 0 | 459 |
+| cards | B/generic_govt_id.png | boxed | 0 | 3 | 2 | 0 | 657 |

@@ -14,11 +14,12 @@ import threading
 from typing import Any
 
 from guard.core.rail import Context, Entity, Rail, RailResult
-from guard.detect.address import complete_addresses
+from guard.detect.address import PIN_RE, complete_addresses
 from guard.detect.names import is_not_name
 
 DEFAULT_MODEL = "LatentAILabs/chitragupta-pii-indic"
 PIN_ANCHOR_SCORE = 0.3
+REGEX_PIN_SCORE = 0.6  # score of an address anchored on a PIN found by pattern
 
 # Only names and addresses are taken from the model; the regex rules own the IDs.
 # PINCODE spans are used as anchors to complete short addresses (see detect/address.py).
@@ -107,6 +108,14 @@ class NerRail(Rail):
             if label not in ("ADDRESS", "PINCODE"):
                 stops.append((start, end))
 
+        # PIN codes found by pattern are anchors too: the model's confidence in an address
+        # changes with where it falls in a long text's windows. The address rules still need
+        # an address word or a city before the PIN.
+        pins += [
+            (m.start(), m.end(), REGEX_PIN_SCORE)
+            for m in PIN_RE.finditer(text)
+            if not any(s < m.end() and m.start() < e for s, e in stops)
+        ]
         out = [Entity("PERSON", text[s:e], s, e, round(score, 3), "ner") for s, e, score in persons]
         for s, e, score in complete_addresses(text, addresses, pins, stops):
             out.append(Entity("ADDRESS", text[s:e], s, e, round(score, 3), "ner"))

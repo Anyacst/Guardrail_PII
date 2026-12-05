@@ -6,7 +6,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 1074.94958298048,
+   "ms": 883.6043329793029,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -17,7 +17,7 @@
    "planted": 3,
    "leaks": 0,
    "leaked": [],
-   "ms": 490.85541698150337,
+   "ms": 663.7826249934733,
    "outcome": "boxed",
    "masked": 3,
    "label_rule": 0
@@ -28,7 +28,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 512.5865829759277,
+   "ms": 644.4320000009611,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -39,7 +39,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 446.03279102011584,
+   "ms": 569.2340000241529,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -50,7 +50,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 428.63037501228973,
+   "ms": 572.5133749947418,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -61,7 +61,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 321.27358301659115,
+   "ms": 452.56816601613536,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -72,7 +72,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 350.7987910124939,
+   "ms": 468.9415829780046,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -83,7 +83,7 @@
    "planted": 4,
    "leaks": 0,
    "leaked": [],
-   "ms": 408.2396249868907,
+   "ms": 595.1132090121973,
    "outcome": "boxed",
    "masked": 4,
    "label_rule": 0
@@ -94,7 +94,7 @@
    "planted": 1,
    "leaks": 0,
    "leaked": [],
-   "ms": 395.29787498759106,
+   "ms": 522.7579580096062,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0
@@ -105,7 +105,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 373.2097499887459,
+   "ms": 522.7648750005756,
    "outcome": "boxed",
    "masked": 0,
    "label_rule": 0
@@ -116,7 +116,7 @@
    "planted": 4,
    "leaks": 0,
    "leaked": [],
-   "ms": 452.74637499824166,
+   "ms": 621.7082499933895,
    "outcome": "boxed",
    "masked": 4,
    "label_rule": 3
@@ -127,7 +127,7 @@
    "planted": 1,
    "leaks": 0,
    "leaked": [],
-   "ms": 394.44329199614003,
+   "ms": 530.050624976866,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 1
@@ -138,7 +138,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 409.40341699752025,
+   "ms": 544.412832998205,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 1
@@ -149,7 +149,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 278.4022499981802,
+   "ms": 388.8919159944635,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 1
@@ -160,7 +160,7 @@
    "planted": 1,
    "leaks": 0,
    "leaked": [],
-   "ms": 363.22866697446443,
+   "ms": 496.69825000455603,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 1
@@ -171,7 +171,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 383.1910000008065,
+   "ms": 536.3949579768814,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 1
@@ -182,9 +182,9 @@
    "planted": 2,
    "leaks": 1,
    "leaked": [
-    "Suni... (76% ink)"
+    "Suni... (100% ink)"
    ],
-   "ms": 351.8999590014573,
+   "ms": 480.87683302583173,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0
@@ -197,7 +197,7 @@
    "leaked": [
     "12/0... (80% ink)"
    ],
-   "ms": 452.36200001090765,
+   "ms": 599.758041993482,
    "outcome": "boxed",
    "masked": 6,
    "label_rule": 4
@@ -208,7 +208,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 360.9602079959586,
+   "ms": 650.9755830047652,
    "outcome": "covered whole (images_low_ocr_confidence)",
    "masked": 0,
    "label_rule": 0
@@ -219,7 +219,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 351.4717499783728,
+   "ms": 577.9601669928525,
    "outcome": "covered whole (images_low_ocr_confidence)",
    "masked": 0,
    "label_rule": 0
@@ -230,7 +230,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 568.4156249917578,
+   "ms": 822.1759170119185,
    "outcome": "boxed",
    "masked": 7,
    "label_rule": 4
@@ -241,7 +241,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 623.1489170168061,
+   "ms": 971.161416004179,
    "outcome": "covered whole (images_low_ocr_confidence)",
    "masked": 0,
    "label_rule": 0
@@ -252,7 +252,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 630.4255410213955,
+   "ms": 889.1063749906607,
    "outcome": "covered whole (images_low_ocr_confidence)",
    "masked": 0,
    "label_rule": 0
@@ -263,7 +263,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 675.183957995614,
+   "ms": 1019.2054999934044,
    "outcome": "covered whole (images_low_ocr_confidence)",
    "masked": 0,
    "label_rule": 0
@@ -274,7 +274,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 675.5841669801157,
+   "ms": 1022.359915979905,
    "outcome": "covered whole (images_low_ocr_confidence)",
    "masked": 0,
    "label_rule": 0
@@ -285,7 +285,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 610.906874993816,
+   "ms": 865.3837080055382,
    "outcome": "covered whole (images_low_ocr_confidence)",
    "masked": 0,
    "label_rule": 0
@@ -296,7 +296,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 593.8250829931349,
+   "ms": 796.0124589735642,
    "outcome": "boxed",
    "masked": 7,
    "label_rule": 4
@@ -307,7 +307,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 649.786750000203,
+   "ms": 940.0252920167986,
    "outcome": "boxed",
    "masked": 5,
    "label_rule": 4
@@ -318,7 +318,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 658.8982499961276,
+   "ms": 912.7179589995649,
    "outcome": "boxed",
    "masked": 6,
    "label_rule": 4
@@ -329,7 +329,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 590.8942079986446,
+   "ms": 825.0889170158189,
    "outcome": "boxed",
    "masked": 7,
    "label_rule": 4
@@ -340,7 +340,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 383.068541996181,
+   "ms": 592.447999981232,
    "outcome": "covered whole (images_low_ocr_confidence)",
    "masked": 0,
    "label_rule": 0
@@ -351,7 +351,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 369.4926669995766,
+   "ms": 596.307625004556,
    "outcome": "covered whole (images_low_ocr_confidence)",
    "masked": 0,
    "label_rule": 0
@@ -362,7 +362,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 365.179459011415,
+   "ms": 596.4015829958953,
    "outcome": "covered whole (images_low_ocr_confidence)",
    "masked": 0,
    "label_rule": 0
@@ -373,10 +373,10 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 677.8211249911692,
+   "ms": 1101.0255420114845,
    "outcome": "boxed",
-   "masked": 6,
-   "label_rule": 4
+   "masked": 7,
+   "label_rule": 5
   },
   {
    "group": "hard B",
@@ -384,7 +384,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 657.2473749984056,
+   "ms": 1077.2573339927476,
    "outcome": "covered whole (images_low_ocr_confidence)",
    "masked": 0,
    "label_rule": 0
@@ -395,7 +395,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 1023.5927089815959,
+   "ms": 927.1739170071669,
    "outcome": "boxed",
    "masked": 7,
    "label_rule": 4
@@ -406,7 +406,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 708.6946250055917,
+   "ms": 1079.4446250074543,
    "outcome": "covered whole (images_low_ocr_confidence)",
    "masked": 0,
    "label_rule": 0
@@ -417,7 +417,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 770.0218749814667,
+   "ms": 1042.2672500135377,
    "outcome": "covered whole (images_low_ocr_confidence)",
    "masked": 0,
    "label_rule": 0
@@ -428,7 +428,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 664.8877080006059,
+   "ms": 930.2467080124188,
    "outcome": "boxed",
    "masked": 7,
    "label_rule": 4
@@ -439,7 +439,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 669.2206249863375,
+   "ms": 862.5542079971638,
    "outcome": "boxed",
    "masked": 7,
    "label_rule": 4
@@ -452,7 +452,7 @@
    "leaked": [
     "05/1... (100% ink)"
    ],
-   "ms": 774.8761670081876,
+   "ms": 1052.3497920075897,
    "outcome": "boxed",
    "masked": 6,
    "label_rule": 4
@@ -463,7 +463,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 603.415416990174,
+   "ms": 889.2358750163112,
    "outcome": "covered whole (images_low_ocr_confidence)",
    "masked": 0,
    "label_rule": 0
@@ -474,7 +474,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 596.8227499979548,
+   "ms": 894.527124997694,
    "outcome": "boxed",
    "masked": 7,
    "label_rule": 4
@@ -485,7 +485,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 387.0944169757422,
+   "ms": 394.16595801594667,
    "outcome": "covered whole (id_card_images)",
    "masked": 0,
    "label_rule": 0
@@ -496,7 +496,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 404.77262501372024,
+   "ms": 409.01387500343844,
    "outcome": "covered whole (id_card_images)",
    "masked": 0,
    "label_rule": 0
@@ -507,7 +507,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 700.386166019598,
+   "ms": 724.2191660043318,
    "outcome": "covered whole (id_card_images)",
    "masked": 0,
    "label_rule": 0
@@ -518,7 +518,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 431.1667909787502,
+   "ms": 441.4608330116607,
    "outcome": "covered whole (id_card_images)",
    "masked": 0,
    "label_rule": 0
@@ -529,7 +529,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 588.190750015201,
+   "ms": 599.5270840066951,
    "outcome": "covered whole (id_card_images)",
    "masked": 0,
    "label_rule": 0
@@ -540,7 +540,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 462.99312499468215,
+   "ms": 469.7782500006724,
    "outcome": "covered whole (id_card_images)",
    "masked": 0,
    "label_rule": 0
@@ -551,7 +551,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 437.115457985783,
+   "ms": 450.9109999926295,
    "outcome": "covered whole (id_card_images)",
    "masked": 0,
    "label_rule": 0
@@ -562,10 +562,87 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 430.94212500727735,
+   "ms": 437.882541998988,
    "outcome": "covered whole (id_card_images)",
    "masked": 0,
    "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/transgender_id.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 439.40091601689346,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/jan_aadhaar.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 421.2603750056587,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/echs.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 424.0419169946108,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/cghs.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 427.54229198908433,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/central_ppo.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 653.1557920097839,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/certificate_of_identity.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 451.5008750022389,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/generic_govt_id.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 702.839125005994,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 2
   },
   {
    "group": "cards",
@@ -573,7 +650,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 418.04429100011475,
+   "ms": 422.7472500060685,
    "outcome": "covered whole (id_card_images)",
    "masked": 0,
    "label_rule": 0
@@ -584,7 +661,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 418.5741660185158,
+   "ms": 426.33383299107663,
    "outcome": "covered whole (id_card_images)",
    "masked": 0,
    "label_rule": 0
@@ -595,7 +672,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 697.5444160052575,
+   "ms": 720.2563750033733,
    "outcome": "covered whole (id_card_images)",
    "masked": 0,
    "label_rule": 0
@@ -606,7 +683,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 443.0390420020558,
+   "ms": 446.4662499958649,
    "outcome": "covered whole (id_card_images)",
    "masked": 0,
    "label_rule": 0
@@ -617,7 +694,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 628.7393329839688,
+   "ms": 636.2807089753915,
    "outcome": "covered whole (id_card_images)",
    "masked": 0,
    "label_rule": 0
@@ -628,7 +705,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 446.4042920153588,
+   "ms": 454.7763339942321,
    "outcome": "covered whole (id_card_images)",
    "masked": 0,
    "label_rule": 0
@@ -639,7 +716,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 465.1777080143802,
+   "ms": 473.4381250164006,
    "outcome": "covered whole (id_card_images)",
    "masked": 0,
    "label_rule": 0
@@ -650,10 +727,87 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 429.72912499681115,
+   "ms": 438.2402089831885,
    "outcome": "covered whole (id_card_images)",
    "masked": 0,
    "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/transgender_id.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 439.832917007152,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/jan_aadhaar.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 420.5210410000291,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/echs.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 435.5663330061361,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/cghs.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 425.3265419974923,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/central_ppo.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 651.0324590199161,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/certificate_of_identity.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 458.70137499878183,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/generic_govt_id.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 656.5062500012573,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 2
   }
  ],
  "sweep_rows": [
@@ -663,7 +817,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 435.73766699410044,
+   "ms": 602.0195829914883,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0,
@@ -676,7 +830,7 @@
    "planted": 3,
    "leaks": 0,
    "leaked": [],
-   "ms": 476.0905000148341,
+   "ms": 644.8471670155413,
    "outcome": "boxed",
    "masked": 3,
    "label_rule": 0,
@@ -689,7 +843,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 496.8854999751784,
+   "ms": 643.7212910095695,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0,
@@ -702,7 +856,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 437.47491599060595,
+   "ms": 565.8654590079095,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0,
@@ -715,7 +869,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 429.25362498499453,
+   "ms": 570.3991659975145,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0,
@@ -728,7 +882,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 319.822874997044,
+   "ms": 451.5653340204153,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0,
@@ -741,7 +895,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 353.9197080244776,
+   "ms": 467.38262500730343,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0,
@@ -754,7 +908,7 @@
    "planted": 4,
    "leaks": 0,
    "leaked": [],
-   "ms": 408.7317079829518,
+   "ms": 592.4902910192031,
    "outcome": "boxed",
    "masked": 4,
    "label_rule": 0,
@@ -767,7 +921,7 @@
    "planted": 1,
    "leaks": 0,
    "leaked": [],
-   "ms": 394.2679580068216,
+   "ms": 523.7668339977972,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0,
@@ -780,7 +934,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 371.7892079730518,
+   "ms": 524.5189589913934,
    "outcome": "boxed",
    "masked": 0,
    "label_rule": 0,
@@ -793,7 +947,7 @@
    "planted": 4,
    "leaks": 0,
    "leaked": [],
-   "ms": 448.53741698898375,
+   "ms": 618.5350000159815,
    "outcome": "boxed",
    "masked": 4,
    "label_rule": 3,
@@ -806,7 +960,7 @@
    "planted": 1,
    "leaks": 0,
    "leaked": [],
-   "ms": 398.25908400234766,
+   "ms": 532.7224590000696,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 1,
@@ -819,7 +973,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 410.01020901603624,
+   "ms": 540.3946659935173,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 1,
@@ -832,7 +986,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 281.0374580149073,
+   "ms": 388.0632080254145,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 1,
@@ -845,7 +999,7 @@
    "planted": 1,
    "leaks": 0,
    "leaked": [],
-   "ms": 362.369333015522,
+   "ms": 498.8595000177156,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 1,
@@ -858,7 +1012,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 386.35454198811203,
+   "ms": 534.7870000114199,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 1,
@@ -871,9 +1025,9 @@
    "planted": 2,
    "leaks": 1,
    "leaked": [
-    "Suni... (76% ink)"
+    "Suni... (100% ink)"
    ],
-   "ms": 352.05058299470693,
+   "ms": 478.72516699135303,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0,
@@ -888,7 +1042,7 @@
    "leaked": [
     "12/0... (80% ink)"
    ],
-   "ms": 424.3918339780066,
+   "ms": 598.821666004369,
    "outcome": "boxed",
    "masked": 6,
    "label_rule": 4,
@@ -905,12 +1059,12 @@
     "14 T... (100% ink)",
     "ABCP... (100% ink)"
    ],
-   "ms": 462.1613750059623,
+   "ms": 819.3559999926947,
    "outcome": "boxed",
    "masked": 3,
    "label_rule": 2,
    "unsure": 7,
-   "content": 24
+   "content": 23
   },
   {
    "group": "hard A",
@@ -923,7 +1077,7 @@
     "9876... (100% ink)",
     "ABCP... (100% ink)"
    ],
-   "ms": 433.25404200004414,
+   "ms": 660.6719580013305,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 2,
@@ -936,7 +1090,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 565.4992919880897,
+   "ms": 820.0776250159834,
    "outcome": "boxed",
    "masked": 7,
    "label_rule": 4,
@@ -951,7 +1105,7 @@
    "leaked": [
     "Rame... (100% ink)"
    ],
-   "ms": 632.6709589920938,
+   "ms": 1099.5892499922775,
    "outcome": "boxed",
    "masked": 3,
    "label_rule": 2,
@@ -966,7 +1120,7 @@
    "leaked": [
     "12/0... (100% ink)"
    ],
-   "ms": 648.6154170124792,
+   "ms": 902.4474170000758,
    "outcome": "boxed",
    "masked": 5,
    "label_rule": 4,
@@ -984,7 +1138,7 @@
     "14 T... (100% ink)",
     "ABCP... (100% ink)"
    ],
-   "ms": 827.6372499822173,
+   "ms": 1165.9635409887414,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 1,
@@ -997,7 +1151,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 819.2440420098137,
+   "ms": 1156.394250021549,
    "outcome": "blocked",
    "reason": "personal data still found after sanitising",
    "unsure": 11,
@@ -1009,7 +1163,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 679.2100829770789,
+   "ms": 930.4542079917155,
    "outcome": "boxed",
    "masked": 7,
    "label_rule": 4,
@@ -1022,7 +1176,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 594.356500019785,
+   "ms": 799.5324579824228,
    "outcome": "boxed",
    "masked": 7,
    "label_rule": 4,
@@ -1035,7 +1189,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 652.8693749860395,
+   "ms": 938.5985000117216,
    "outcome": "boxed",
    "masked": 5,
    "label_rule": 4,
@@ -1048,7 +1202,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 632.6110840018373,
+   "ms": 955.9482080221642,
    "outcome": "boxed",
    "masked": 6,
    "label_rule": 4,
@@ -1061,7 +1215,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 587.2247089864686,
+   "ms": 824.3862919916864,
    "outcome": "boxed",
    "masked": 7,
    "label_rule": 4,
@@ -1077,7 +1231,7 @@
     "Arju... (100% ink)",
     "Lata... (100% ink)"
    ],
-   "ms": 465.33599999384023,
+   "ms": 675.2940000151284,
    "outcome": "boxed",
    "masked": 5,
    "label_rule": 2,
@@ -1092,7 +1246,7 @@
    "leaked": [
     "9 Sa... (100% ink)"
    ],
-   "ms": 471.06616699602455,
+   "ms": 696.3397919898853,
    "outcome": "boxed",
    "masked": 6,
    "label_rule": 3,
@@ -1108,7 +1262,7 @@
     "05/1... (100% ink)",
     "9 Sa... (100% ink)"
    ],
-   "ms": 466.93204101757146,
+   "ms": 704.2235000117216,
    "outcome": "boxed",
    "masked": 5,
    "label_rule": 3,
@@ -1121,10 +1275,10 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 672.9476670152508,
+   "ms": 1097.095208009705,
    "outcome": "boxed",
-   "masked": 6,
-   "label_rule": 4,
+   "masked": 7,
+   "label_rule": 5,
    "unsure": 3,
    "content": 25
   },
@@ -1134,7 +1288,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 866.690708004171,
+   "ms": 1282.9732919926755,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0,
@@ -1147,7 +1301,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 667.4786249932367,
+   "ms": 925.7442080124747,
    "outcome": "boxed",
    "masked": 7,
    "label_rule": 4,
@@ -1165,7 +1319,7 @@
     "9123... (100% ink)",
     "arju... (100% ink)"
    ],
-   "ms": 892.0472500030883,
+   "ms": 1260.978916019667,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 2,
@@ -1184,7 +1338,7 @@
     "9123... (100% ink)",
     "arju... (100% ink)"
    ],
-   "ms": 1113.1865410134196,
+   "ms": 1192.846375022782,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0,
@@ -1197,7 +1351,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 661.9530839961953,
+   "ms": 933.636417001253,
    "outcome": "boxed",
    "masked": 7,
    "label_rule": 4,
@@ -1210,7 +1364,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 665.4481250152458,
+   "ms": 861.30933300592,
    "outcome": "boxed",
    "masked": 7,
    "label_rule": 4,
@@ -1225,7 +1379,7 @@
    "leaked": [
     "05/1... (100% ink)"
    ],
-   "ms": 777.1766250079963,
+   "ms": 1051.1232920107432,
    "outcome": "boxed",
    "masked": 6,
    "label_rule": 4,
@@ -1238,7 +1392,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 687.5627909903415,
+   "ms": 964.113666996127,
    "outcome": "boxed",
    "masked": 7,
    "label_rule": 5,
@@ -1251,7 +1405,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 597.1582499914803,
+   "ms": 894.2456250078976,
    "outcome": "boxed",
    "masked": 7,
    "label_rule": 4,
@@ -1266,7 +1420,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 439.64966700877994,
+   "ms": 604.4229160179384,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -1277,7 +1431,7 @@
    "planted": 3,
    "leaks": 0,
    "leaked": [],
-   "ms": 476.3444999989588,
+   "ms": 644.6184999949764,
    "outcome": "boxed",
    "masked": 3,
    "label_rule": 0
@@ -1288,7 +1442,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 495.2533330069855,
+   "ms": 646.348999987822,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -1299,7 +1453,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 433.06458299048245,
+   "ms": 564.9686249962542,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -1310,7 +1464,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 430.7124170009047,
+   "ms": 568.2141249999404,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -1321,7 +1475,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 322.8871250175871,
+   "ms": 451.2729999842122,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -1332,7 +1486,7 @@
    "planted": 2,
    "leaks": 0,
    "leaked": [],
-   "ms": 350.91145799378864,
+   "ms": 467.3581249953713,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -1343,7 +1497,7 @@
    "planted": 4,
    "leaks": 0,
    "leaked": [],
-   "ms": 408.3222079789266,
+   "ms": 592.10691699991,
    "outcome": "boxed",
    "masked": 4,
    "label_rule": 0
@@ -1354,7 +1508,7 @@
    "planted": 1,
    "leaks": 0,
    "leaked": [],
-   "ms": 396.6648330097087,
+   "ms": 520.9247919847257,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0
@@ -1365,7 +1519,7 @@
    "planted": 0,
    "leaks": 0,
    "leaked": [],
-   "ms": 374.68300000182353,
+   "ms": 520.2294579939917,
    "outcome": "boxed",
    "masked": 0,
    "label_rule": 0
@@ -1380,7 +1534,7 @@
     "Rame... (100% ink)",
     "14 T... (100% ink)"
    ],
-   "ms": 460.03495901823044,
+   "ms": 635.4082500038203,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0
@@ -1393,7 +1547,7 @@
    "leaked": [
     "Sure... (100% ink)"
    ],
-   "ms": 368.41212498256937,
+   "ms": 500.644541985821,
    "outcome": "boxed",
    "masked": 0,
    "label_rule": 0
@@ -1406,7 +1560,7 @@
    "leaked": [
     "Kavi... (100% ink)"
    ],
-   "ms": 401.1815419944469,
+   "ms": 533.9415830094367,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0
@@ -1419,7 +1573,7 @@
    "leaked": [
     "Roha... (100% ink)"
    ],
-   "ms": 301.03158301790245,
+   "ms": 412.8450409916695,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0
@@ -1432,7 +1586,7 @@
    "leaked": [
     "22 E... (100% ink)"
    ],
-   "ms": 369.6090839803219,
+   "ms": 511.83433301048353,
    "outcome": "boxed",
    "masked": 0,
    "label_rule": 0
@@ -1445,7 +1599,7 @@
    "leaked": [
     "meen... (100% ink)"
    ],
-   "ms": 395.2175000158604,
+   "ms": 539.9496250029188,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0
@@ -1456,9 +1610,9 @@
    "planted": 2,
    "leaks": 1,
    "leaked": [
-    "Suni... (76% ink)"
+    "Suni... (100% ink)"
    ],
-   "ms": 348.3790419995785,
+   "ms": 481.96183299296536,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0
@@ -1474,7 +1628,7 @@
     "12/0... (100% ink)",
     "14 T... (100% ink)"
    ],
-   "ms": 391.8620829936117,
+   "ms": 566.5213339962065,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -1491,7 +1645,7 @@
     "14 T... (100% ink)",
     "ABCP... (100% ink)"
    ],
-   "ms": 459.1067079745699,
+   "ms": 818.7013340066187,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0
@@ -1509,7 +1663,7 @@
     "9876... (100% ink)",
     "ABCP... (100% ink)"
    ],
-   "ms": 444.4214999966789,
+   "ms": 678.8052920019254,
    "outcome": "boxed",
    "masked": 0,
    "label_rule": 0
@@ -1524,7 +1678,7 @@
     "Rame... (100% ink)",
     "14 T... (100% ink)"
    ],
-   "ms": 522.4157079937868,
+   "ms": 779.9757499888074,
    "outcome": "boxed",
    "masked": 3,
    "label_rule": 0
@@ -1538,7 +1692,7 @@
     "Rame... (100% ink)",
     "14 T... (100% ink)"
    ],
-   "ms": 607.8911669901572,
+   "ms": 1123.740082985023,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0
@@ -1555,7 +1709,7 @@
     "14 T... (100% ink)",
     "9876... (100% ink)"
    ],
-   "ms": 715.9732499858364,
+   "ms": 981.2212499964517,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0
@@ -1572,7 +1726,7 @@
     "14 T... (100% ink)",
     "ABCP... (100% ink)"
    ],
-   "ms": 845.4034999886062,
+   "ms": 1177.7706669818144,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0
@@ -1590,7 +1744,7 @@
     "9876... (100% ink)",
     "ABCP... (100% ink)"
    ],
-   "ms": 833.9347919973079,
+   "ms": 1172.7591250091791,
    "outcome": "boxed",
    "masked": 0,
    "label_rule": 0
@@ -1605,7 +1759,7 @@
     "Rame... (100% ink)",
     "14 T... (100% ink)"
    ],
-   "ms": 694.1362909856252,
+   "ms": 946.5187920141034,
    "outcome": "boxed",
    "masked": 3,
    "label_rule": 0
@@ -1620,7 +1774,7 @@
     "Rame... (100% ink)",
     "14 T... (100% ink)"
    ],
-   "ms": 555.7620839972515,
+   "ms": 761.4227080193814,
    "outcome": "boxed",
    "masked": 3,
    "label_rule": 0
@@ -1637,7 +1791,7 @@
     "9876... (100% ink)",
     "ABCP... (100% ink)"
    ],
-   "ms": 731.536084000254,
+   "ms": 1019.7557079955004,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0
@@ -1653,7 +1807,7 @@
     "14 T... (100% ink)",
     "ABCP... (100% ink)"
    ],
-   "ms": 671.5408749878407,
+   "ms": 954.8717080033384,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -1668,7 +1822,7 @@
     "Rame... (100% ink)",
     "14 T... (100% ink)"
    ],
-   "ms": 560.3234589798376,
+   "ms": 796.3065420044586,
    "outcome": "boxed",
    "masked": 3,
    "label_rule": 0
@@ -1683,7 +1837,7 @@
     "Lata... (100% ink)",
     "9 Sa... (100% ink)"
    ],
-   "ms": 482.9642499971669,
+   "ms": 698.1294169963803,
    "outcome": "boxed",
    "masked": 3,
    "label_rule": 0
@@ -1698,7 +1852,7 @@
     "Lata... (100% ink)",
     "9 Sa... (100% ink)"
    ],
-   "ms": 465.1571660069749,
+   "ms": 695.0429170101415,
    "outcome": "boxed",
    "masked": 3,
    "label_rule": 0
@@ -1714,7 +1868,7 @@
     "05/1... (100% ink)",
     "9 Sa... (100% ink)"
    ],
-   "ms": 466.7035409947857,
+   "ms": 700.6743329984602,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -1723,12 +1877,14 @@
    "group": "hard B",
    "name": "blur_2.5",
    "planted": 6,
-   "leaks": 2,
+   "leaks": 4,
    "leaked": [
     "Arju... (100% ink)",
-    "9 Sa... (59% ink)"
+    "Lata... (100% ink)",
+    "05/1... (100% ink)",
+    "9 Sa... (100% ink)"
    ],
-   "ms": 609.5414159935899,
+   "ms": 1058.8660829816945,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -1739,7 +1895,7 @@
    "planted": 6,
    "leaks": 0,
    "leaked": [],
-   "ms": 864.0472500119358,
+   "ms": 1275.6051670003217,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0
@@ -1754,7 +1910,7 @@
     "Lata... (100% ink)",
     "9 Sa... (100% ink)"
    ],
-   "ms": 645.5818749964237,
+   "ms": 913.7294170213863,
    "outcome": "boxed",
    "masked": 3,
    "label_rule": 0
@@ -1772,7 +1928,7 @@
     "9123... (100% ink)",
     "arju... (100% ink)"
    ],
-   "ms": 895.6665419973433,
+   "ms": 1256.8650000030175,
    "outcome": "boxed",
    "masked": 0,
    "label_rule": 0
@@ -1789,7 +1945,7 @@
     "9123... (100% ink)",
     "arju... (100% ink)"
    ],
-   "ms": 862.9734999849461,
+   "ms": 1191.8497090227902,
    "outcome": "boxed",
    "masked": 1,
    "label_rule": 0
@@ -1804,7 +1960,7 @@
     "Lata... (100% ink)",
     "9 Sa... (100% ink)"
    ],
-   "ms": 664.5797500095796,
+   "ms": 927.9557499976363,
    "outcome": "boxed",
    "masked": 3,
    "label_rule": 0
@@ -1816,10 +1972,10 @@
    "leaks": 3,
    "leaked": [
     "Arju... (100% ink)",
-    "Lata... (90% ink)",
-    "9 Sa... (79% ink)"
+    "Lata... (100% ink)",
+    "9 Sa... (100% ink)"
    ],
-   "ms": 606.5601670125034,
+   "ms": 850.5663750111125,
    "outcome": "boxed",
    "masked": 3,
    "label_rule": 0
@@ -1835,7 +1991,7 @@
     "05/1... (100% ink)",
     "9 Sa... (100% ink)"
    ],
-   "ms": 837.6234589959495,
+   "ms": 1114.348292001523,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -1851,7 +2007,7 @@
     "05/1... (100% ink)",
     "9 Sa... (100% ink)"
    ],
-   "ms": 697.8189999936149,
+   "ms": 967.4222920148168,
    "outcome": "boxed",
    "masked": 2,
    "label_rule": 0
@@ -1863,10 +2019,10 @@
    "leaks": 3,
    "leaked": [
     "Arju... (100% ink)",
-    "Lata... (90% ink)",
-    "9 Sa... (78% ink)"
+    "Lata... (100% ink)",
+    "9 Sa... (100% ink)"
    ],
-   "ms": 550.6343329907395,
+   "ms": 834.9759590055328,
    "outcome": "boxed",
    "masked": 3,
    "label_rule": 0

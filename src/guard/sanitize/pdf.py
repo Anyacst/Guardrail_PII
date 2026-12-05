@@ -40,6 +40,7 @@ from typing import TYPE_CHECKING, Any
 from PIL import Image
 
 from guard.extract.image import OcrConfig
+from guard.extract.unspace import unspace
 from guard.sanitize.common import (
     FACE_MIN_IMAGE_PX,
     SanitizeError,
@@ -128,6 +129,12 @@ def _merge_rects(rects: list, pymupdf) -> list:
     return out
 
 
+def _unspace(text: str, cmap: list) -> tuple[str, list]:
+    """Join letter-spaced runs (comb-box form fields); the character map follows."""
+    joined, index = unspace(text)
+    return (text, cmap) if index is None else (joined, [cmap[i] for i in index])
+
+
 def _covered_by(r, boxes) -> bool:
     c = _center(r)
     return any(_inside(c, b) for b in boxes)
@@ -206,7 +213,7 @@ class _Sanitizer:
     def strip_alt_text(self, doc) -> None:
         """Remove ActualText and alt text (dictionaries and marked content in streams)."""
         stripped = 0
-        for xref in range(1, doc.xref_length()):
+        for xref in _live_xrefs(doc):
             for key in ("ActualText", "Alt"):
                 if doc.xref_get_key(xref, key)[0] != "null":
                     doc.xref_set_key(xref, key, "null")
@@ -325,9 +332,13 @@ class _Sanitizer:
             self.removed["hidden_layer_art"] += len(plan.hidden_art)
         return chars
 
-    def page_text(self, page, chars, text: list[str], cmap: list) -> None:
+    def page_text(
+        self, page, chars, text: list[str], cmap: list, keep=("visible", "ocr_layer")
+    ) -> None:
         """Append the page's visible text, and one (page, rect) or None per character."""
         raw = page.get_text("rawdict")
+        brk = ""  # line or block break owed before the next character
+        last = None  # (baseline y, right edge x) of the last character written
         for block in raw["blocks"]:
             if block.get("type") != 0:
                 continue
@@ -343,19 +354,38 @@ class _Sanitizer:
                         key = (round(ch["origin"][0], 1), round(ch["origin"][1], 1), c)
                         found = chars.get(key)
                         state, bbox = found.pop(0) if found else ("visible", ch["bbox"])
-                        if state in ("visible", "ocr_layer"):
-                            text.append(c)
-                            cmap.append((page.number, bbox))
-                            wrote = True
+                        if state not in keep:
+                            continue
+                        if brk:
+                            # Letters drawn one by one (comb-box form fields) arrive as
+                            # separate blocks on one baseline: keep them on one line.
+                            y, x = ch["origin"][1], ch["origin"][0]
+                            size = ch["bbox"][3] - ch["bbox"][1]
+                            same = (
+                                last is not None
+                                and abs(y - last[0]) < 1.0
+                                and last[1] - 0.5 <= x < last[1] + 2 * size
+                            )
+                            for b in " " if same else brk:
+                                text.append(b)
+                                cmap.append(None)
+                            brk = ""
+                        text.append(c)
+                        cmap.append((page.number, bbox))
+                        last = (ch["origin"][1], ch["bbox"][2])
+                        wrote = True
                 if wrote:
-                    text.append("\n")
-                    cmap.append(None)
-            text.append("\n")
-            cmap.append(None)
+                    brk = "\n"
+            if brk:
+                brk = "\n\n"
+        if brk or text:
+            text.append("\n\n")
+            cmap.extend([None, None])
 
     def mask_text(self, text: str, cmap: list, plans: dict[int, _PagePlan]) -> None:
         if not text.strip():
             return
+        text, cmap = _unspace(text, cmap)
         m = self.guard.mask(text, self.session, source="document")
         add_warnings(self.warnings, m.receipt.warnings)
         for ent, name in zip(m.entities, m.placeholders, strict=True):
@@ -369,6 +399,43 @@ class _Sanitizer:
                 for r in _merge_rects(by_page[pno], self.pymupdf):
                     plans[pno].pii.append((r, label))
                     label = ""  # the placeholder is drawn once, in the first box
+
+    def late_sweep(self, doc) -> None:
+        """Values learned after the text pass (OCR of images and scanned pages) are swept back
+        over the text layer, so every copy of a value in the vault is covered."""
+        from guard.masking.sweep import label_type, sweep
+
+        known = [(label_type(p), v) for p, v in self.guard.vault.items(self.session).items()]
+        if not known:
+            return
+        plans = {page.number: _PagePlan() for page in doc}
+        text: list[str] = []
+        cmap: list = []
+        counted = Counter(self.removed)  # re-classifying must not count removals twice
+        for page in doc:
+            chars = self.classify(page, plans[page.number])
+            # Covered too: text over an image guard covered whole now lies under guard's own
+            # box, and a value learned late must still go from the text layer.
+            self.page_text(page, chars, text, cmap, ("visible", "ocr_layer", "covered"))
+        self.removed = counted
+        joined, cmap = _unspace("".join(text), cmap)
+        for ent in sweep(joined, known, []):
+            name = self.guard.placeholders.placeholder_for(self.session, ent)
+            self.masked[ent.type] += 1
+            by_page: dict[int, list] = defaultdict(list)
+            for k in range(ent.start, ent.end):
+                if cmap[k] is not None:
+                    by_page[cmap[k][0]].append(cmap[k][1])
+            label = name
+            for pno in sorted(by_page):
+                for r in _merge_rects(by_page[pno], self.pymupdf):
+                    plans[pno].pii.append((r, label))
+                    label = ""
+        for page in doc:
+            plan = plans[page.number]
+            if plan.pii:
+                plan.remove = []  # hidden text went in the first pass
+                self.apply_text(page, plan)
 
     def apply_text(self, page, plan: _PagePlan) -> None:
         pymupdf = self.pymupdf
@@ -581,7 +648,7 @@ class _Sanitizer:
     # --- step 7: document-level cleanup -------------------------------------------------------
 
     def strip_jpeg_metadata(self, doc) -> None:
-        for xref in range(1, doc.xref_length()):
+        for xref in _live_xrefs(doc):
             if doc.xref_get_key(xref, "Subtype")[1] != "/Image":
                 continue
             if "DCTDecode" not in doc.xref_get_key(xref, "Filter")[1]:
@@ -640,7 +707,7 @@ class _Sanitizer:
         leaks["form_fields"] += len(reader.get_fields() or {})
 
         doc = self.pymupdf.open(stream=out, filetype="pdf")
-        for xref in range(1, doc.xref_length()):
+        for xref in _live_xrefs(doc):
             obj = doc.xref_object(xref, compressed=True)
             if "/ActualText" in obj or "/JavaScript" in obj or "/EmbeddedFile" in obj:
                 leaks["hidden_objects"] += 1
@@ -653,6 +720,17 @@ class _Sanitizer:
 
 
 _NULL_KEY = re.compile(r"/[A-Za-z]+ ?null\b")
+
+
+def _live_xrefs(doc):
+    """Object numbers that can be loaded: a damaged file can list objects that are missing
+    (an object that cannot be loaded cannot be shown either)."""
+    for xref in range(1, doc.xref_length()):
+        try:
+            doc.xref_object(xref, compressed=True)
+        except Exception:  # noqa: BLE001 - pymupdf raises its own format errors
+            continue
+        yield xref
 
 
 def _drop_keys(doc, xref: int, keys: tuple[str, ...]) -> None:
@@ -668,7 +746,7 @@ def _drop_keys(doc, xref: int, keys: tuple[str, ...]) -> None:
 def _content_xrefs(doc) -> set[int]:
     """Page content streams and form XObjects (both can hold marked content)."""
     xrefs = {x for page in doc for x in page.get_contents()}
-    for xref in range(1, doc.xref_length()):
+    for xref in _live_xrefs(doc):
         if doc.xref_get_key(xref, "Subtype")[1] == "/Form" and doc.xref_is_stream(xref):
             xrefs.add(xref)
     return xrefs
@@ -776,6 +854,7 @@ def sanitize_pdf(
         form_pages = {pno for pno, _, _ in forms}
         pages = [n for n, p in plans.items() if p.has_text_or_art or n in form_pages]
         s.verify_pages(doc, plans, pages)
+    s.late_sweep(doc)
 
     s.cleanup(doc)
     pages = doc.page_count

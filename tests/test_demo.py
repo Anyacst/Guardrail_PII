@@ -123,3 +123,58 @@ def test_demo_file_mode_shows_the_sanitised_copy_and_answers_offline(app):
     assert "&lt;PAN_1&gt;" in page  # the demo AI saw the placeholder in the sanitised copy
     assert f"Placeholders I can see in it: {PAN}" in page  # restored for the user
     assert "PNG image" in page
+
+
+# --- phase 22: attacker check ----------------------------------------------------------------
+
+
+@pytest.mark.skipif(shutil.which("tesseract") is None, reason="needs tesseract")
+@pytest.mark.usefixtures("faces")
+def test_demo_attacker_check_offline_finds_nothing(app):
+    from test_file_mode import receipt_png
+
+    app.radio(key="send_mode").set_value("Sanitised file").run()
+    app.file_uploader(key="doc_file").upload("receipt.png", receipt_png(), "image/png").run()
+    app.button(key="audit_file").click().run()
+    assert not app.exception and not app.error
+    assert any("Your personal data is hidden" in s.value for s in app.success)
+    assert "PASSED" in _page_text(app)
+
+
+def test_demo_attacker_check_in_text_mode(app):
+    app.file_uploader(key="doc_file").upload(
+        "note.txt", b"PAN ABCPE1234F, mobile 9876543210", "text/plain"
+    ).run()
+    app.button(key="audit_text").click().run()
+    assert not app.exception and not app.error
+    assert any("found 0 of 2 real values" in s.value for s in app.success)
+
+
+# --- v2 file check tab -----------------------------------------------------------------------
+
+
+@pytest.mark.skipif(shutil.which("tesseract") is None, reason="needs tesseract")
+@pytest.mark.usefixtures("faces")
+def test_file_check_tab_shows_copy_vault_and_offline_attack(app):
+    from test_file_mode import PAN, receipt_png
+
+    app.file_uploader(key="check_file").upload("receipt.png", receipt_png(), "image/png").run()
+    assert not app.exception and not app.error
+    assert len(app.get("image")) >= 2  # original and sanitised copy
+    vault = app.dataframe[0].value
+    assert PAN in set(vault["Real value"]) and "<PAN_1>" in set(vault["Placeholder"])
+    app.radio(key="check_attacker").set_value("Demo AI (offline, no key)").run()
+    app.button(key="check_attack").click().run()
+    assert not app.exception and not app.error
+    assert any("personal data is hidden from it" in s.value for s in app.success)
+
+
+def test_file_check_tab_gemini_needs_consent(app):
+    app.file_uploader(key="check_file").upload(
+        "note.txt", b"PAN ABCPE1234F, mobile 9876543210", "text/plain"
+    ).run()
+    assert not app.exception and not app.error
+    assert app.button(key="check_attack").disabled  # Gemini chosen, box not ticked
+    app.radio(key="check_attacker").set_value("Demo AI (offline, no key)").run()
+    app.button(key="check_attack").click().run()
+    assert any("found 0 of 2 real values" in s.value for s in app.success)

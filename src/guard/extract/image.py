@@ -41,12 +41,46 @@ class ImageResult:
     id_card: str | None = None  # why it was blocked, or None
 
 
+def flatten(image: Image.Image) -> Image.Image:
+    """RGB as a viewer shows it: transparent pixels over white. `convert("RGB")` alone drops
+    the alpha channel, and a PNG whose text or QR code is drawn only in alpha turns blank."""
+    has_alpha = image.mode in ("RGBA", "LA", "PA") or (
+        image.mode == "P" and "transparency" in image.info
+    )
+    if not has_alpha:
+        return image.convert("RGB")
+    rgba = image.convert("RGBA")
+    return Image.alpha_composite(Image.new("RGBA", rgba.size, "white"), rgba).convert("RGB")
+
+
 def ocr(image: Image.Image, config: OcrConfig) -> str:
     import pytesseract
 
     return pytesseract.image_to_string(
-        image.convert("RGB"), lang=config.resolved_languages(), config=config.tesseract_config()
+        flatten(image), lang=config.resolved_languages(), config=config.tesseract_config()
     )
+
+
+SPARSE_SIDE = 1600  # long side for the second ID-card pass
+CARD_TEXT_MAX = 400  # less OCR text than this, or a face or QR code: worth a second look
+
+
+def ocr_sparse(image: Image.Image, config: OcrConfig) -> str:
+    """Second OCR pass for ID-card detection: grey, contrast stretched, upscaled, sparse-text
+    mode. Photos of cards with guilloche backgrounds lose their titles in the first pass."""
+    import pytesseract
+    from PIL import ImageOps
+
+    grey = ImageOps.autocontrast(flatten(image).convert("L"), cutoff=2)
+    if max(grey.size) < SPARSE_SIDE:
+        k = SPARSE_SIDE / max(grey.size)
+        grey = grey.resize((round(grey.width * k), round(grey.height * k)), Image.LANCZOS)
+    cfg = f"--psm 11 {config.tesseract_config()}".strip()
+    return pytesseract.image_to_string(grey, lang=config.resolved_languages(), config=cfg)
+
+
+def card_like(text: str, qr: list[str] | int, faces: int | None) -> bool:
+    return bool(faces) or bool(qr) or len(text.strip()) < CARD_TEXT_MAX
 
 
 def read_qr(image: Image.Image) -> list[str]:
@@ -55,7 +89,7 @@ def read_qr(image: Image.Image) -> list[str]:
     import cv2
     import numpy as np
 
-    arr = np.array(image.convert("RGB"))
+    arr = np.array(flatten(image))
     det = cv2.QRCodeDetector()
     found: list[str] = []
     ok, payloads, _, _ = det.detectAndDecodeMulti(arr)
@@ -119,6 +153,8 @@ def analyze_image(image: Image.Image, config: OcrConfig, do_ocr: bool = True) ->
     if do_ocr:
         res.text = ocr(image, config)
     res.id_card = id_card_reason(res.text, res.qr, size=image.size)
+    if res.id_card is None and do_ocr and card_like(res.text, res.qr, None):
+        res.id_card = id_card_reason(ocr_sparse(image, config), res.qr, size=image.size)
     return res
 
 

@@ -279,3 +279,69 @@ def test_unsure_ocr_fallback_can_be_switched_off(opts):
     opts.low_conf_fallback = False
     r = sanitize_image(Guard({**CFG, "mode": "lite"}), encode(tiny_image()), options=opts)
     assert "images_low_ocr_confidence" not in r.removed
+
+
+# --- transparency (found with a downloaded grey+alpha QR code PNG) --------------------------
+
+
+def test_qr_drawn_only_in_alpha_is_covered(opts):
+    cv2 = pytest.importorskip("cv2")
+    qr = cv2.QRCodeEncoder.create().encode("upi://pay?pa=priya@okhdfc&pn=Test")
+    qr = cv2.resize(qr, (qr.shape[1] * 8, qr.shape[0] * 8), interpolation=cv2.INTER_NEAREST)
+    # Grey+alpha, every pixel the same grey: the code exists only in the alpha channel.
+    alpha = Image.new("L", (600, 400), 0)
+    alpha.paste(Image.fromarray(255 - qr), (40, 40))
+    img = Image.merge("LA", (Image.new("L", (600, 400), 0), alpha))
+    r = sanitize_image(Guard(CFG), encode(img), options=opts)
+    assert r.removed["qr_codes"] == 1
+    out = Image.open(io.BytesIO(r.data))
+    assert out.mode == "RGBA"
+    assert read_qr(out) == [] and read_qr(out.convert("RGB")) == []  # both ways of viewing it
+
+
+def test_black_text_on_transparent_background_is_read(opts):
+    img = text_image([f"PAN {PAN}", f"Mobile {PHONE}"], mode="RGBA", bg=(0, 0, 0, 0))
+    r = sanitize_image(Guard(CFG), encode(img), options=opts)
+    assert r.masked.get("PAN") == 1 and r.masked.get("PHONE") == 1
+    out = Image.open(io.BytesIO(r.data))
+    for view in (out, out.convert("RGB")):  # alpha honoured, and alpha dropped
+        text = ocr(view, OCR).replace(" ", "")
+        assert PAN not in text and PHONE not in text
+
+
+def test_comb_box_fields_are_read_and_covered(opts):
+    """One letter per printed box: the box sides hide the letters from Tesseract."""
+    img = Image.new("RGB", (1100, 260), "white")
+    d = ImageDraw.Draw(img)
+    font = ImageFont.load_default(size=30)
+    for row, (label, value) in enumerate([("PAN", PAN), ("Mobile", PHONE)]):
+        y = 40 + row * 100
+        d.text((20, y + 8), label, fill="black", font=font)
+        for i, ch in enumerate(value):
+            x = 200 + i * 50
+            d.rectangle((x, y, x + 44, y + 50), outline="black", width=2)
+            d.text((x + 12, y + 8), ch, fill="black", font=font)
+    r = sanitize_image(Guard(CFG), encode(img), options=opts)
+    assert r.masked == {"PAN": 1, "PHONE": 1}
+    out = Image.open(io.BytesIO(r.data))
+    from guard.sanitize.images import ocr_words, words_to_text
+
+    text = words_to_text(ocr_words(out, OCR))[0].replace(" ", "")
+    assert PAN not in text and PHONE not in text
+
+
+def test_plain_text_image_gets_no_second_pass():
+    from guard.sanitize.images import without_box_lines
+
+    assert without_box_lines(text_image(["Name Priya Sharma", "Phone 9876543210"])) is None
+
+
+def test_label_rule_tolerates_one_ocr_slip_in_long_labels():
+    from guard.sanitize.common import find_labels
+    from guard.sanitize.images import Word
+
+    def words(*texts):
+        return [Word(t, (i * 50, 0, i * 50 + 40, 20), (1, 1, 1)) for i, t in enumerate(texts)]
+
+    assert [h[2] for h in find_labels(words("Date", "of", "Barth:", "05/11/2001"))] == ["DOB"]
+    assert find_labels(words("Contract:", "2024", "lease")) == []  # one-word labels: exact only

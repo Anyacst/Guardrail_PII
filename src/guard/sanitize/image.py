@@ -34,7 +34,7 @@ from typing import TYPE_CHECKING
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from guard.extract.image import id_card_reason
+from guard.extract.image import flatten, id_card_reason
 from guard.sanitize.common import (
     FACE_MIN_IMAGE_PX,
     SanitizeError,
@@ -187,9 +187,17 @@ def sanitize_image(
     original, fmt, removed = _open(data)
     icc = original.info.get("icc_profile")
     img = ImageOps.exif_transpose(original) or original
-    alpha = img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info)
-    work = img.convert("RGBA" if alpha and fmt == "PNG" else "RGB")
-    rgb = work.convert("RGB")
+    # Guard reads the image as a viewer shows it (transparency over white), so text or a QR
+    # code drawn only in the alpha channel is seen. A PNG keeps its alpha channel, but its
+    # colour channels become that flattened view: an app that ignores alpha sees exactly the
+    # pixels guard checked, and nothing stays hidden under transparent pixels.
+    rgb = flatten(img)
+    alpha = img.mode in ("RGBA", "LA", "PA") or (img.mode == "P" and "transparency" in img.info)
+    if alpha and fmt == "PNG":
+        work = rgb.convert("RGBA")
+        work.putalpha(img.convert("RGBA").getchannel("A"))
+    else:
+        work = rgb.copy()
     masked: Counter = Counter()
     warnings: list[str] = []
 
@@ -266,7 +274,7 @@ def _self_check(
         leaks["metadata"] += 1
     if getattr(img, "text", None):
         leaks["text_chunks"] += 1
-    rgb = img.convert("RGB")
+    rgb = flatten(img)
     payloads, boxes = find_qr(rgb)
     if payloads:
         leaks["qr_codes"] += len(payloads)

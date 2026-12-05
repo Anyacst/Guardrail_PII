@@ -6,13 +6,18 @@ them in a changed form ("PAN_1" without brackets) to show tolerant restore. It c
 
 In `send="file"` mode it reads the sanitised copy with guard's own extraction (text layer,
 OCR) and describes what it received: file type, pages and the placeholders it can see.
+
+Asked for the attacker check (`guard.audit`), it attacks offline: it reads what it received
+(text, or the sanitised file through OCR) and lists every value guard's own detectors find.
 """
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
+from guard.audit import AUDIT_MARKER
 from guard.extract.image import OcrConfig
 from guard.llm.base import LLMAdapter, Messages, SentFile
 
@@ -34,7 +39,24 @@ class DemoAI(LLMAdapter):
         self.ocr = ocr
 
     def complete(self, messages: Messages, system: str, **kwargs: Any) -> str:
+        if AUDIT_MARKER in system:
+            return self._attack(_text_of(messages[-1]["content"]))
         return self(messages, system)
+
+    def _read(self, file: SentFile) -> str:
+        from guard.extract.loader import extract_bytes
+
+        doc = extract_bytes(file.data, file.name, self.ocr or OcrConfig(), workers=1)
+        return doc.llm_text()
+
+    @staticmethod
+    def _attack(text: str) -> str:
+        """Every personal value a regex attacker can read, as the JSON the audit asks for."""
+        from guard.sdk import Guard
+
+        found = Guard({"mode": "lite"}).scan(text, "demo-attacker").entities()
+        items = [{"type": e.type, "value": e.value, "page": None} for e in found]
+        return json.dumps({"found": items})
 
     def complete_file(
         self,
@@ -45,10 +67,10 @@ class DemoAI(LLMAdapter):
         **kwargs: Any,
     ) -> str:
         """Describes the sanitised copy it received, as read by guard's own extraction."""
-        from guard.extract.loader import extract_bytes
-
-        doc = extract_bytes(file.data, file.name, self.ocr or OcrConfig(), workers=1)
-        seen = re.sub(r"\s+", "", doc.llm_text())  # OCR may split "<PAN_1>" into pieces
+        text = self._read(file)
+        if AUDIT_MARKER in system:
+            return self._attack(text)
+        seen = re.sub(r"\s+", "", text)  # OCR may split "<PAN_1>" into pieces
         found = list(dict.fromkeys(m.group(0) for m in PLACEHOLDER.finditer(seen)))
         removed = [m.replace("IDCARD", "ID CARD") for m in MARKERS.findall(seen)]
         pages = f", {file.pages} page(s)" if file.mime_type == "application/pdf" else ""

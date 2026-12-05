@@ -25,6 +25,7 @@ from guard.extract.document import Document
 from guard.extract.image import OcrConfig
 from guard.extract.loader import extract_bytes
 from guard.extract.pdf import Progress
+from guard.extract.unspace import unspace_text
 from guard.masking.placeholder import PLACEHOLDER_RE
 
 if TYPE_CHECKING:
@@ -135,7 +136,8 @@ def prepare_document(
     doc = extract_bytes(data, name, ocr, cfg.workers, progress)
 
     # raises GuardBlocked if policy blocks; an injection inside the file only warns
-    masked = guard.mask(doc.llm_text(), session, source="document")
+    # Letter-spaced form fields ("R A M E S H") are joined so the detectors can read them.
+    masked = guard.mask(unspace_text(doc.llm_text()), session, source="document")
     receipt = copy.deepcopy(masked.receipt)
     # PII in hidden parts is not sent, but counted so the receipt shows what the file held.
     hidden = guard.scan(doc.hidden_text(), session) if doc.hidden_text() else None

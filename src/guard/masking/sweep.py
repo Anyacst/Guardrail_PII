@@ -57,7 +57,7 @@ def sweep(text: str, known: list[tuple[str, str]], taken: list[Entity]) -> list[
     detected. Only those values get a regex search, so the usual case stays one pass.
     """
     norm, offsets = fold(text)
-    low = norm.lower()
+    low = " ".join(norm.lower().split())  # a value may wrap onto the next line
     squashed_digits = re.sub(r"(?<=\d)[ -](?=\d)", "", norm)
     squashed_codes = re.sub(r"[ -]", "", norm).upper()
 

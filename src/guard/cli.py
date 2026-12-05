@@ -1,6 +1,7 @@
 """Command line: `guard scan FILE` and `guard mask FILE` (text, PDF, DOCX or image; `-` = stdin),
 `guard redact FILE` (sanitised copy of a PDF, JPG or PNG), `guard ask FILE QUESTION` (ask an LLM
-about a file through guard)."""
+about a file through guard), `guard audit FILE` (can an LLM find personal data in what is
+sent?)."""
 
 from __future__ import annotations
 
@@ -54,6 +55,16 @@ def main(argv: list[str] | None = None) -> int:
     ask.add_argument("--llm", choices=list(LLMS), default="gemini", help="AI provider")
     ask.add_argument("--model", help="model name (required for openai)")
 
+    aud = sub.add_parser(
+        "audit", help="attacker check: can an LLM find personal data in what guard sends?"
+    )
+    aud.add_argument("file", help="PDF, DOCX, image or text file")
+    aud.add_argument("--send", choices=["text", "file"], default="file",
+                     help="test the masked text or the sanitised file (default)")  # fmt: skip
+    aud.add_argument("--llm", choices=list(LLMS), default="gemini", help="AI provider")
+    aud.add_argument("--model", help="model name (required for openai)")
+    aud.add_argument("--json", action="store_true", help="print the counts as JSON")
+
     sub.add_parser("demo", help="open the Streamlit demo (needs the `demo` extra)")
 
     args = parser.parse_args(argv)
@@ -66,6 +77,8 @@ def main(argv: list[str] | None = None) -> int:
         return _redact(guard, args.file, args.output, args.images)
     if args.command == "ask":
         return _ask(guard, args.file, args.question, args.send, args.llm, args.model)
+    if args.command == "audit":
+        return _audit(guard, args.file, args.send, args.llm, args.model, args.json)
     is_file_doc = args.file != "-" and Path(args.file).suffix.lower() not in TEXT_TYPES
 
     try:
@@ -208,6 +221,39 @@ def _ask(guard: Guard, file: str, question: str, send: str, llm: str, model: str
     print(result.text)
     print(result.receipt.to_text(), file=sys.stderr)
     return 0
+
+
+def _audit(guard: Guard, file: str, send: str, llm: str, model: str | None, as_json: bool) -> int:
+    """Exit 0 if the LLM found no personal data, 4 if it did; counts only, never values."""
+    from guard.audit import audit
+    from guard.llm.base import FileLimitError, LLMRefusal
+    from guard.sanitize import SanitizeError
+
+    if not Path(file).is_file():
+        print(f"guard: no such file: {file}", file=sys.stderr)
+        return 2
+    try:
+        client = _make_client(llm)
+    except ImportError:
+        module, extra = LLMS[llm]
+        print(f"guard: {llm} needs {module}: pip install 'guard-pii[{extra}]'", file=sys.stderr)
+        return 1
+    except Exception as exc:  # noqa: BLE001 - e.g. no API key in the environment
+        print(f"guard: could not start {llm}: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+    try:
+        result = audit(guard, file, client, model, send=send)
+    except GuardBlocked as exc:
+        print(f"guard: {exc}", file=sys.stderr)
+        return 2
+    except (SanitizeError, FileLimitError, LLMRefusal, NotImplementedError, ValueError) as exc:
+        print(f"guard: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:  # noqa: BLE001 - provider or network error
+        print(f"guard: AI call failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(result.as_dict(), indent=1) if as_json else result.to_text())
+    return 0 if result.passed else 4
 
 
 def _run_demo() -> int:
