@@ -19,6 +19,20 @@ from PIL import ExifTags, Image
 class OcrConfig:
     languages: str = "eng+hin"
     tessdata_dir: str | None = None
+    engine: str = "auto"  # "auto", "apple" or "tesseract" (phase 24)
+
+    def use_apple(self) -> bool:
+        """Apple Vision for this OCR call. "apple" without Vision raises: the caller asked for
+        it, and a silent switch would change what gets covered."""
+        from guard.extract import apple_ocr
+
+        if self.engine == "tesseract":
+            return False
+        if self.engine == "apple":
+            if not apple_ocr.available():
+                raise RuntimeError("ocr_engine 'apple' needs macOS and the apple-ocr extra")
+            return True
+        return apple_ocr.available()
 
     def resolved_languages(self) -> str:
         """Drop languages whose data files are missing instead of failing."""
@@ -54,6 +68,10 @@ def flatten(image: Image.Image) -> Image.Image:
 
 
 def ocr(image: Image.Image, config: OcrConfig) -> str:
+    if config.use_apple():
+        from guard.extract.apple_ocr import read_text
+
+        return read_text(flatten(image))
     import pytesseract
 
     return pytesseract.image_to_string(
@@ -67,7 +85,10 @@ CARD_TEXT_MAX = 400  # less OCR text than this, or a face or QR code: worth a se
 
 def ocr_sparse(image: Image.Image, config: OcrConfig) -> str:
     """Second OCR pass for ID-card detection: grey, contrast stretched, upscaled, sparse-text
-    mode. Photos of cards with guilloche backgrounds lose their titles in the first pass."""
+    mode. Photos of cards with guilloche backgrounds lose their titles in the first pass.
+    Apple Vision reads them in its one pass: the same reading is returned."""
+    if config.use_apple():
+        return ocr(image, config)
     import pytesseract
     from PIL import ImageOps
 

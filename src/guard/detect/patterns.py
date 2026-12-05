@@ -315,9 +315,10 @@ _MOBILE = re.compile(
     r"(?<![\d+])((?:(?:\+|00)91[ -]?|91[ -]|0)?)"
     r"([6-9]\d{4}[ .-]?\d{5}|[6-9]\d{2}[ .-]?\d{3}[ .-]?\d{4})(?!\d)"
 )
-# Any other grouping ("9876 543 210", OCR's "9 8 7 6 5 4 3 2 1 0"): only with a phone label.
+# Any other grouping ("9876 543 210", OCR's "9 8 7 6 5 4 3 2 1 0", a number wrapped onto the
+# next line of a narrow PDF column): only with a phone label.
 _MOBILE_LOOSE = re.compile(
-    r"(?<![\d+])((?:(?:\+|00)91[ .-]{0,2}|0)?)([6-9](?:[ .-]{1,2}\d|\d){9})(?!\d)"
+    r"(?<![\d+])((?:(?:\+|00)91[ .-]{0,2}|0)?)([6-9](?:(?:[ .-]{1,2}|\r?\n)\d|\d){9})(?!\d)"
 )
 _LANDLINE = re.compile(
     r"(?<![\d+])((?:\+|00)91[ -]?\(?0?|\(?0)(\d{2,4})\)?[ -]?(\d{3,4})[ -]?(\d{4})(?!\d)"

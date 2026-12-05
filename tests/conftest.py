@@ -1,3 +1,4 @@
+import os
 import re
 
 import pytest
@@ -55,3 +56,13 @@ def pan_rail() -> RegexRail:
 @pytest.fixture
 def card_rail() -> RegexRail:
     return RegexRail("card", r"\b\d{4} \d{4} \d{4} \d{4}\b", "CARD")
+
+
+@pytest.fixture(autouse=True)
+def _ocr_engine(monkeypatch):
+    """`GUARD_TEST_OCR=tesseract uv run pytest` runs the suite with Tesseract on a Mac too
+    (phase 24): `ocr_engine: auto` then finds no Apple Vision."""
+    if os.environ.get("GUARD_TEST_OCR") == "tesseract":
+        from guard.extract import apple_ocr
+
+        monkeypatch.setattr(apple_ocr, "available", lambda: False)

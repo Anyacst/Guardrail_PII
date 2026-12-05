@@ -276,8 +276,11 @@ def test_unsure_ocr_covers_the_whole_image(opts):
 
 
 def test_unsure_ocr_fallback_can_be_switched_off(opts):
+    """Tesseract: Apple Vision misreads the tiny label, the self-check finds the date and the
+    image is refused (fail closed), which hides the switch this test is about."""
     opts.low_conf_fallback = False
-    r = sanitize_image(Guard({**CFG, "mode": "lite"}), encode(tiny_image()), options=opts)
+    g = Guard({**CFG, "mode": "lite", "ocr_engine": "tesseract"})
+    r = sanitize_image(g, encode(tiny_image()), options=opts)
     assert "images_low_ocr_confidence" not in r.removed
 
 

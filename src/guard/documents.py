@@ -132,7 +132,7 @@ def prepare_document(
         return cached
 
     cfg = guard.config
-    ocr = OcrConfig(languages=cfg.ocr_languages, tessdata_dir=cfg.tessdata_dir)
+    ocr = OcrConfig(cfg.ocr_languages, cfg.tessdata_dir, cfg.ocr_engine)
     doc = extract_bytes(data, name, ocr, cfg.workers, progress)
 
     # raises GuardBlocked if policy blocks; an injection inside the file only warns

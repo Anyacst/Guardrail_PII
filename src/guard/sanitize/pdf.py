@@ -13,7 +13,7 @@ Steps:
    consistent; each value is redacted and its placeholder drawn in its place.
 4. Images (including scanned pages): QR codes and faces blacked out, ID-card images blanked
    whole, OCR words holding personal data covered by placeholder boxes, JPEG EXIF/XMP removed.
-5. Form values are drawn back as masked text.
+5. Form values are drawn back as masked text, each masked after its field name ("dob: ...").
 6. Pages with text or drawings are rendered and OCRed, catching what the text layer hides:
    fonts whose glyphs differ from their text ("glyph tricks") and outlined text.
 7. Remove attachments, JavaScript, metadata, XMP, thumbnails, bookmarks, page labels, tags,
@@ -114,6 +114,15 @@ def _inside(pt, r) -> bool:
     return r[0] <= pt[0] <= r[2] and r[1] <= pt[1] <= r[3]
 
 
+def _field_label(name: str) -> str:
+    """A form field's name as words: "dateOfBirth", "date_of_birth", "form1[0].DOB[0]" ->
+    "date of birth", "dob". Empty when it has no letters."""
+    last = re.split(r"[.]", re.sub(r"\[\d+\]", "", name))[-1]
+    words = re.sub(r"([a-z])([A-Z])", r"\1 \2", last)
+    words = re.sub(r"[^A-Za-z]+", " ", words).strip().casefold()
+    return words if len(words) >= 2 else ""
+
+
 def _merge_rects(rects: list, pymupdf) -> list:
     """Join character boxes into one box per line run."""
     out: list = []
@@ -177,7 +186,6 @@ class _Sanitizer:
         # page font called "helv" with a lying ToUnicode map would otherwise garble them.
         self.font = self.pymupdf.Font("helv")
         self.font_name = "GuardF" + secrets.token_hex(4)
-        self._font_pages: set[int] = set()
         self._labels: list[tuple[Any, str, tuple]] = []
 
     # --- setup ----------------------------------------------------------------------------
@@ -226,8 +234,9 @@ class _Sanitizer:
         if stripped:
             self.removed["alt_text"] += stripped
 
-    def strip_interactive(self, doc) -> list[tuple[int, Any, str]]:
-        """Remove comments, links and widgets; return form values (page, rect, value)."""
+    def strip_interactive(self, doc) -> list[tuple[int, Any, str, str]]:
+        """Remove comments, links and widgets; return form values (page, rect, value, field
+        name)."""
         pymupdf = self.pymupdf
         text_fields = {
             pymupdf.PDF_WIDGET_TYPE_TEXT,
@@ -243,7 +252,8 @@ class _Sanitizer:
                 if w.field_type in text_fields and value not in (None, "", "Off"):
                     if isinstance(value, (list, tuple)):
                         value = ", ".join(map(str, value))
-                    forms.append((page.number, pymupdf.Rect(w.rect), str(value)))
+                    name = w.field_label or w.field_name or ""
+                    forms.append((page.number, pymupdf.Rect(w.rect), str(value), name))
             while (w := page.first_widget) is not None:
                 page.delete_widget(w)
             while (a := page.first_annot) is not None:
@@ -467,9 +477,10 @@ class _Sanitizer:
             self._labels.append((self.pymupdf.Rect(rect), label, color))
 
     def _use_font(self, page) -> None:
-        if page.number not in self._font_pages:
+        # Asked of the page, not remembered: a later redaction pass drops the font from the
+        # page's resources when no text uses it any more (found in the phase-24 sweep).
+        if not any(f[4] == self.font_name for f in page.get_fonts()):
             page.insert_font(fontname=self.font_name, fontbuffer=self.font.buffer)
-            self._font_pages.add(page.number)
 
     def _apply(self, page, **kwargs) -> None:
         """Apply the page's redactions, then draw the pending labels on top."""
@@ -486,8 +497,10 @@ class _Sanitizer:
 
     # --- step 4: images -------------------------------------------------------------------
 
-    def render_images(self, doc) -> list[tuple[int, Any, Image.Image, int]]:
-        """(page, clip rect, rendered image, native pixel width) for each placed image."""
+    def image_jobs(self, doc) -> list[tuple[int, Any, int, int]]:
+        """(page, clip rect, render dpi, native pixel size) for each placed image. Rendering
+        waits for `image_boxes`, a few at a time: a 150-page scan rendered up front at 300 dpi
+        held about 4 GB."""
         pymupdf = self.pymupdf
         jobs = []
         for page in doc:
@@ -498,55 +511,62 @@ class _Sanitizer:
                     continue
                 native = info["width"] / max(full.width / 72, 1e-3)
                 dpi = int(min(max(native, 72), self.opts.max_image_dpi))
-                pix = page.get_pixmap(clip=clip, dpi=dpi, alpha=False)
-                img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
-                jobs.append((page.number, clip, img, min(info["width"], info["height"])))
+                jobs.append((page.number, clip, dpi, min(info["width"], info["height"])))
         return jobs
 
-    def image_boxes(self, jobs, plans: dict[int, _PagePlan]) -> None:
-        pymupdf = self.pymupdf
+    def image_boxes(self, doc, jobs, plans: dict[int, _PagePlan]) -> None:
         drop = self.opts.images == "drop"
-
-        def run(job) -> ImageScan | None:
-            _, _, img, _ = job
-            return None if drop else scan_image(img, self.ocr, self.faces)
-
-        with ThreadPoolExecutor(max_workers=self.opts.workers) as pool:
-            scans = list(pool.map(run, jobs))
-
-        for (pno, clip, img, native_px), res in zip(jobs, scans, strict=True):
-            plan = plans[pno]
-            whole = None
+        step = max(1, self.opts.workers * 2)  # bounded memory, as in verify_pages
+        for start in range(0, len(jobs), step):
+            part = jobs[start : start + step]
             if drop:
-                whole = ("[IMAGE]", "images_dropped")
-            elif res is None or res.error:
-                whole = ("[IMAGE]", "images_failed")
-            elif res.id_card:
-                whole = ("[ID CARD]", "id_card_images")
-            elif self.opts.low_conf_fallback and low_confidence(res.words):
-                whole = ("[IMAGE]", "images_low_ocr_confidence")
-            elif self.faces is None and native_px >= FACE_MIN_IMAGE_PX:
-                whole = ("[IMAGE]", "images_dropped_no_face_model")
-            if whole:
-                plan.boxes.append((clip, whole[0], "dark"))
-                self.removed[whole[1]] += 1
-                continue
-            sx, sy = clip.width / img.width, clip.height / img.height
+                scans: list[ImageScan | None] = [None] * len(part)
+            else:
+                imgs = []
+                for pno, clip, dpi, _ in part:
+                    pix = doc[pno].get_pixmap(clip=clip, dpi=dpi, alpha=False)
+                    imgs.append(Image.frombytes("RGB", (pix.width, pix.height), pix.samples))
+                    del pix
+                with ThreadPoolExecutor(max_workers=self.opts.workers) as pool:
+                    scans = list(pool.map(lambda im: scan_image(im, self.ocr, self.faces), imgs))
+                del imgs
+            for (pno, clip, _, native_px), res in zip(part, scans, strict=True):
+                self._image_result(plans[pno], clip, native_px, res, drop)
 
-            def to_page(b, sx=sx, sy=sy, clip=clip):
-                r = pymupdf.Rect(clip.x0 + b[0] * sx, clip.y0 + b[1] * sy,
-                                 clip.x0 + b[2] * sx, clip.y0 + b[3] * sy)  # fmt: skip
-                return r & clip
+    def _image_result(self, plan: _PagePlan, clip, native_px: int, res, drop: bool) -> None:
+        """Boxes for one scanned image: the whole image, or its QR codes, faces and values."""
+        pymupdf = self.pymupdf
+        whole = None
+        if drop:
+            whole = ("[IMAGE]", "images_dropped")
+        elif res is None or res.error:
+            whole = ("[IMAGE]", "images_failed")
+        elif res.id_card:
+            whole = ("[ID CARD]", "id_card_images")
+        elif self.opts.low_conf_fallback and low_confidence(res.words):
+            whole = ("[IMAGE]", "images_low_ocr_confidence")
+        elif self.faces is None and native_px >= FACE_MIN_IMAGE_PX:
+            whole = ("[IMAGE]", "images_dropped_no_face_model")
+        if whole:
+            plan.boxes.append((clip, whole[0], "dark"))
+            self.removed[whole[1]] += 1
+            return
+        sx, sy = clip.width / res.size[0], clip.height / res.size[1]
 
-            for b in res.qr_boxes:
-                plan.boxes.append((to_page(b), "[QR]", "dark"))
-                self.removed["qr_codes"] += 1
-            for b in res.faces:
-                plan.boxes.append((to_page(b), "[FACE]", "dark"))
-                self.removed["faces"] += 1
-            for r, label in self.mask_words(res.words, to_page, self.opts.label_rule):
-                plan.boxes.append((r, label, "light"))
-                self.removed["image_text_values"] += 1
+        def to_page(b, sx=sx, sy=sy, clip=clip):
+            r = pymupdf.Rect(clip.x0 + b[0] * sx, clip.y0 + b[1] * sy,
+                             clip.x0 + b[2] * sx, clip.y0 + b[3] * sy)  # fmt: skip
+            return r & clip
+
+        for b in res.qr_boxes:
+            plan.boxes.append((to_page(b), "[QR]", "dark"))
+            self.removed["qr_codes"] += 1
+        for b in res.faces:
+            plan.boxes.append((to_page(b), "[FACE]", "dark"))
+            self.removed["faces"] += 1
+        for r, label in self.mask_words(res.words, to_page, self.opts.label_rule):
+            plan.boxes.append((r, label, "light"))
+            self.removed["image_text_values"] += 1
 
     def mask_words(self, words: list[Word], to_page, labels: bool = False) -> list[tuple[Any, str]]:
         """Run the detectors on OCR words; return page boxes with their placeholders. `labels`
@@ -587,27 +607,31 @@ class _Sanitizer:
     # --- step 5: forms ----------------------------------------------------------------------
 
     def draw_forms(self, doc, forms, plans: dict[int, _PagePlan]) -> None:
-        for pno, rect, value in forms:
-            masked = self.guard.mask(value, self.session, source="document")
+        for pno, rect, value, name in forms:
+            # The field's name is the value's label: a bare "14/07/1993" is no date of birth,
+            # "dob: 14/07/1993" is. Only the value is drawn back.
+            label = _field_label(name)
+            text = f"{label}: {value}" if label else value
+            masked = self.guard.mask(text, self.session, source="document")
             add_warnings(self.warnings, masked.receipt.warnings)
             for e in masked.entities:
                 self.masked[e.type] += 1
+            shown = masked.text
+            if label and shown.startswith(label + ": "):
+                shown = shown[len(label) + 2 :]
             page = doc[pno]
             plans[pno].drawn.append(rect)
             self._use_font(page)
             try:
-                masked.text.encode("latin-1")
+                shown.encode("latin-1")
                 size = min(rect.height * 0.7, 11.0)
                 while (
                     size >= 4
-                    and page.insert_textbox(
-                        rect, masked.text, fontname=self.font_name, fontsize=size
-                    )
-                    < 0
+                    and page.insert_textbox(rect, shown, fontname=self.font_name, fontsize=size) < 0
                 ):
                     size -= 1
             except UnicodeEncodeError:  # Helvetica cannot draw it; HTML boxes can (shaped)
-                page.insert_htmlbox(rect, html.escape(masked.text))
+                page.insert_htmlbox(rect, html.escape(shown))
 
     # --- step 6: page OCR -----------------------------------------------------------------
 
@@ -621,7 +645,7 @@ class _Sanitizer:
                 pix = doc[pno].get_pixmap(dpi=dpi, alpha=False)
                 imgs.append(Image.frombytes("RGB", (pix.width, pix.height), pix.samples))
             with ThreadPoolExecutor(max_workers=self.opts.workers) as pool:
-                found = list(pool.map(lambda im: ocr_words(im, self.ocr), imgs))
+                found = list(pool.map(lambda im: ocr_words(im, self.ocr, second_pass=False), imgs))
             for pno, words in zip(chunk, found, strict=True):
                 page = doc[pno]
                 scale = 72 / dpi
@@ -845,13 +869,13 @@ def sanitize_pdf(
     for page in doc:
         s.apply_text(page, plans[page.number])
 
-    s.image_boxes(s.render_images(doc), plans)
+    s.image_boxes(doc, s.image_jobs(doc), plans)
     for page in doc:
         s.apply_boxes(page, plans[page.number])
     s.draw_forms(doc, forms, plans)
 
     if opts.verify_ocr:
-        form_pages = {pno for pno, _, _ in forms}
+        form_pages = {pno for pno, *_ in forms}
         pages = [n for n, p in plans.items() if p.has_text_or_art or n in form_pages]
         s.verify_pages(doc, plans, pages)
     s.late_sweep(doc)

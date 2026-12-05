@@ -14,7 +14,13 @@ from guard.extract.image import OcrConfig
 from guard.extract.unspace import unspace, unspace_text
 from guard.masking.placeholder import PLACEHOLDER_RE
 from guard.masking.sweep import label_type, sweep
-from guard.sanitize.images import FaceDetector, Word, words_to_text
+from guard.sanitize.images import (
+    NEW_LINE_BLOCK,
+    SECOND_BLOCK,
+    FaceDetector,
+    Word,
+    words_to_text,
+)
 
 if TYPE_CHECKING:
     from guard.sdk import Guard
@@ -40,6 +46,10 @@ LABELS: dict[str, tuple[str, ...]] = {
         "mob no", "contact", "contact no", "contact number", "tel", "telephone", "ph",
     ),
     "DOB": ("dob", "d.o.b", "date of birth", "birth date"),
+    # Phase 23: OCR misreads emails ("k.nair88@@examplemail in"), so the pattern misses them.
+    "EMAIL": ("email", "e-mail", "email id", "email address", "mail id"),
+    "PAN": ("pan", "pan no", "pan number", "pan card no"),
+    "AADHAAR": ("aadhaar", "aadhaar no", "aadhaar number", "aadhar", "aadhar no", "uid"),
     "ADDRESS": (
         "address", "addr", "permanent address", "residential address", "present address",
         "current address",
@@ -92,7 +102,7 @@ def check_options(guard: Guard, opts: SanitizeOptions) -> None:
 
 def ocr_config(guard: Guard, opts: SanitizeOptions) -> OcrConfig:
     cfg = guard.config
-    return opts.ocr or OcrConfig(languages=cfg.ocr_languages, tessdata_dir=cfg.tessdata_dir)
+    return opts.ocr or OcrConfig(cfg.ocr_languages, cfg.tessdata_dir, cfg.ocr_engine)
 
 
 def load_face_detector(opts: SanitizeOptions) -> FaceDetector | None:
@@ -117,27 +127,33 @@ def _norm(token: str) -> str:
     return t.strip(_SEPARATORS).rstrip(".").strip(_QUOTES)
 
 
-def _one_edit(a: str, b: str) -> bool:
-    """At most one inserted, deleted or changed character."""
-    if abs(len(a) - len(b)) > 1:
-        return False
-    i = 0
-    while i < min(len(a), len(b)) and a[i] == b[i]:
-        i += 1
-    return a[i + 1 :] == b[i + 1 :] or a[i + 1 :] == b[i:] or a[i:] == b[i + 1 :]
+def _edits(a: str, b: str) -> int:
+    """Levenshtein distance (labels are short)."""
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
 
 
 def _matches(words: list[str], tokens: tuple[str, ...]) -> bool:
-    """A label as OCR read it: exact, or, in a label of 2+ words, one word of 4+ letters one
-    character off ("Date of Barth"). Single-word labels must be exact ("Contract" is not
-    "contact"). The label still needs its separator."""
-    off = [i for i, (w, t) in enumerate(zip(words, tokens, strict=True)) if w != t]
+    """A label as OCR read it: exact, or, in a label of 2+ words, one word off: 1 character in
+    words of 4 letters, 2 in longer ones ("Date of Barth", "Date of beth"). Single-word labels
+    must be exact ("Contract" is not "contact"), dots aside ("DO.B" is "d.o.b"). The label
+    still needs its separator."""
+    off = [
+        i
+        for i, (w, t) in enumerate(zip(words, tokens, strict=True))
+        if w.replace(".", "") != t.replace(".", "")
+    ]
     if not off:
         return True
     if len(tokens) < 2 or len(off) > 1:
         return False
     w, t = words[off[0]], tokens[off[0]]
-    return len(t) >= 4 and _one_edit(w, t)
+    return len(t) >= 4 and _edits(w, t) <= (1 if len(t) == 4 else 2)
 
 
 def _ends_with_separator(token: str) -> bool:
@@ -209,11 +225,47 @@ def label_values(words: list[Word], covered: set[int]) -> list[tuple[list[int], 
             run.append(k)
         if run:
             out.append((run, etype))
+        elif value_start == stop or words[min(value_start, len(words) - 1)].line != line:
+            # nothing after the label on its OCR line: OCR put the value on a line of its own
+            # (sparse reading, uneven light); take the words to its right on the same row
+            row = _same_row(words, value_start - 1, covered, [lab[0] for lab in labels])
+            if row:
+                out.append((row, etype))
     return [(r, t) for r, t in out if any(c.isalnum() for k in r for c in words[k].text)]
 
 
+def _same_row(
+    words: list[Word], last: int, covered: set[int], label_starts: list[int]
+) -> list[int]:
+    """Words right of word `last` whose boxes share its row (more than half its height),
+    up to the next label on that row."""
+    x0, y0, x1, y1 = words[last].box
+    h = max(1, y1 - y0)
+    cand = []
+    for k, w in enumerate(words):
+        bx = w.box
+        overlap = min(y1, bx[3]) - max(y0, bx[1])
+        if k != last and bx[0] >= x1 - 2 and overlap > 0.5 * min(h, bx[3] - bx[1]):
+            cand.append(k)
+    cand.sort(key=lambda k: words[k].box[0])
+    row = []
+    for k in cand:
+        if k in label_starts:
+            break
+        if k not in covered:
+            row.append(k)
+    return row
+
+
 def low_confidence(words: list[Word]) -> bool:
-    """True when OCR is unsure of enough of the text that missed values are likely."""
+    """True when OCR is unsure of enough of the text that missed values are likely. Judged on
+    the first reading and on second-reading lines where the first read nothing (text it
+    missed); second readings of lines the first pass read are left out, their noise would cover
+    clean images whole. When the first reading found next to nothing, all words are judged."""
+    first = [w for w in words if w.line[0] < SECOND_BLOCK or w.line[0] >= NEW_LINE_BLOCK]
+    read = [w for w in first if w.line[0] < SECOND_BLOCK]
+    if sum(1 for w in read if w.conf >= 60 and sum(c.isalnum() for c in w.text) >= 3) >= 5:
+        words = first
     content = [w for w in words if sum(c.isalnum() for c in w.text) >= 2]
     unsure = [w for w in content if w.conf < LOW_WORD_CONF]
     return len(unsure) >= LOW_CONF_MIN_WORDS and len(unsure) >= LOW_CONF_SHARE * len(content)

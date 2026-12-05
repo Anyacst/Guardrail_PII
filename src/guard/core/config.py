@@ -66,6 +66,8 @@ class GuardConfig(BaseModel):
     output_leak: Action = Action.MASK
     ocr_languages: str = "eng+hin"
     tessdata_dir: str | None = None
+    # "auto": Apple Vision on macOS with the apple-ocr extra, else Tesseract (phase 24)
+    ocr_engine: Literal["auto", "apple", "tesseract"] = "auto"
 
     def action_for(self, entity_type: str, value: str | None = None) -> Action:
         """Policy for one entity: allow-listed values pass, else the per-type action."""

@@ -30,6 +30,9 @@ sanitize = [
 gemini = [
     "google-genai>=1.0",
 ]
+apple-ocr = [  # Apple Vision OCR (phase 24); macOS only, Tesseract elsewhere
+    "pyobjc-framework-Vision>=10; sys_platform == 'darwin'",
+]
 
 [project.scripts]
 guard = "guard.cli:main"

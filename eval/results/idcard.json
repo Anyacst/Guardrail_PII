@@ -1,9 +1,9 @@
 {
  "summary": {
   "A:cards detected": {
-   "new": 68.33333333333333,
-   "with_face": 71.66666666666667,
-   "old": 25.0
+   "new": 93.33333333333333,
+   "with_face": 100.0,
+   "old": 36.666666666666664
   },
   "A:other images flagged (false positives)": {
    "new": 0.0,
@@ -19,22 +19,22 @@
    "old": 40.0
   },
   "A:cards blur 2": {
-   "new": 73.33333333333333,
-   "old": 20.0
+   "new": 93.33333333333333,
+   "old": 33.333333333333336
   },
   "A:cards blur 3": {
-   "new": 13.333333333333334,
-   "old": 0.0
+   "new": 93.33333333333333,
+   "old": 33.333333333333336
   },
   "B:cards detected": {
-   "new": 68.33333333333333,
-   "with_face": 73.33333333333333,
-   "old": 28.333333333333332
+   "new": 91.66666666666667,
+   "with_face": 98.33333333333333,
+   "old": 36.666666666666664
   },
   "B:other images flagged (false positives)": {
    "new": 0.0,
    "with_face": 0.0,
-   "old": 5.555555555555555
+   "old": 11.11111111111111
   },
   "B:cards blur 0": {
    "new": 93.33333333333333,
@@ -45,51 +45,51 @@
    "old": 40.0
   },
   "B:cards blur 2": {
-   "new": 73.33333333333333,
+   "new": 93.33333333333333,
    "old": 33.333333333333336
   },
   "B:cards blur 3": {
-   "new": 13.333333333333334,
-   "old": 0.0
+   "new": 86.66666666666667,
+   "old": 33.333333333333336
   }
  },
  "sweep": [
   {
    "medium": 3,
    "split": "A",
-   "detected": 42,
+   "detected": 56,
    "cards": 60,
-   "false_pos": 9,
+   "false_pos": 12,
    "others": 32
   },
   {
    "medium": 3,
    "split": "B",
-   "detected": 41,
+   "detected": 55,
    "cards": 60,
-   "false_pos": 8,
+   "false_pos": 12,
    "others": 36
   },
   {
    "medium": 4,
    "split": "A",
-   "detected": 42,
+   "detected": 56,
    "cards": 60,
-   "false_pos": 6,
+   "false_pos": 8,
    "others": 32
   },
   {
    "medium": 4,
    "split": "B",
-   "detected": 41,
+   "detected": 55,
    "cards": 60,
-   "false_pos": 8,
+   "false_pos": 12,
    "others": 36
   },
   {
    "medium": 5,
    "split": "A",
-   "detected": 41,
+   "detected": 56,
    "cards": 60,
    "false_pos": 0,
    "others": 32
@@ -97,7 +97,7 @@
   {
    "medium": 5,
    "split": "B",
-   "detected": 41,
+   "detected": 55,
    "cards": 60,
    "false_pos": 3,
    "others": 36
@@ -105,7 +105,7 @@
   {
    "medium": 6,
    "split": "A",
-   "detected": 41,
+   "detected": 56,
    "cards": 60,
    "false_pos": 0,
    "others": 32
@@ -113,7 +113,7 @@
   {
    "medium": 6,
    "split": "B",
-   "detected": 41,
+   "detected": 55,
    "cards": 60,
    "false_pos": 0,
    "others": 36
@@ -121,7 +121,7 @@
   {
    "medium": 7,
    "split": "A",
-   "detected": 40,
+   "detected": 56,
    "cards": 60,
    "false_pos": 0,
    "others": 32
@@ -129,7 +129,7 @@
   {
    "medium": 7,
    "split": "B",
-   "detected": 40,
+   "detected": 55,
    "cards": 60,
    "false_pos": 0,
    "others": 36
@@ -137,7 +137,7 @@
   {
    "medium": 8,
    "split": "A",
-   "detected": 40,
+   "detected": 56,
    "cards": 60,
    "false_pos": 0,
    "others": 32
@@ -145,7 +145,7 @@
   {
    "medium": 8,
    "split": "B",
-   "detected": 40,
+   "detected": 54,
    "cards": 60,
    "false_pos": 0,
    "others": 36
@@ -153,7 +153,7 @@
   {
    "medium": 9,
    "split": "A",
-   "detected": 35,
+   "detected": 48,
    "cards": 60,
    "false_pos": 0,
    "others": 32
@@ -161,7 +161,7 @@
   {
    "medium": 9,
    "split": "B",
-   "detected": 36,
+   "detected": 48,
    "cards": 60,
    "false_pos": 0,
    "others": 36
@@ -193,8 +193,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": true,
-   "ocr_ms": 518.8840830232948,
-   "score_ms": 101.6722500207834,
+   "ocr_ms": 502.925792010501,
+   "score_ms": 75.0890830240678,
    "new_ok": true,
    "newf_ok": true
   },
@@ -223,8 +223,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": true,
-   "ocr_ms": 512.3978750198148,
-   "score_ms": 114.3352499930188,
+   "ocr_ms": 468.36666701710783,
+   "score_ms": 64.83633301104419,
    "new_ok": true,
    "newf_ok": true
   },
@@ -252,8 +252,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": true,
-   "ocr_ms": 580.6664999981876,
-   "score_ms": 5.543999985093251,
+   "ocr_ms": 523.5117919801269,
+   "score_ms": 4.397417011205107,
    "new_ok": true,
    "newf_ok": true
   },
@@ -268,20 +268,23 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "aadhaar",
+   "band": "high",
+   "score": 9.0,
    "evidence": [
+    "issuer",
+    "id:aadhaar",
+    "field:dob",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
-   "old": false,
-   "ocr_ms": 485.9853330126498,
-   "score_ms": 65.623875008896,
-   "new_ok": false,
-   "newf_ok": false
+   "newf": true,
+   "newf_type": "aadhaar",
+   "old": true,
+   "ocr_ms": 596.6167909791693,
+   "score_ms": 4.839250002987683,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "A/aadhaar_back.png",
@@ -311,8 +314,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": true,
-   "ocr_ms": 312.82370901317336,
-   "score_ms": 12.01912501710467,
+   "ocr_ms": 101.57649999018759,
+   "score_ms": 8.386041008634493,
    "new_ok": true,
    "newf_ok": true
   },
@@ -344,8 +347,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": true,
-   "ocr_ms": 303.7964159739204,
-   "score_ms": 13.521124987164512,
+   "ocr_ms": 149.76441700127907,
+   "score_ms": 8.070750016486272,
    "new_ok": true,
    "newf_ok": true
   },
@@ -356,6 +359,38 @@
    "faces": 0,
    "name": "aadhaar_back",
    "blur": 2,
+   "size": [
+    856,
+    540
+   ],
+   "new": true,
+   "new_type": "aadhaar",
+   "band": "high",
+   "score": 13.0,
+   "evidence": [
+    "title",
+    "keyword",
+    "id:aadhaar",
+    "field:relation",
+    "field:address",
+    "field:pin",
+    "shape"
+   ],
+   "newf": true,
+   "newf_type": "aadhaar",
+   "old": false,
+   "ocr_ms": 219.10866699181497,
+   "score_ms": 8.786791993770748,
+   "new_ok": true,
+   "newf_ok": true
+  },
+  {
+   "file": "A/aadhaar_back.png",
+   "split": "A",
+   "expected": "aadhaar",
+   "faces": 0,
+   "name": "aadhaar_back",
+   "blur": 3,
    "size": [
     856,
     540
@@ -375,37 +410,10 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": false,
-   "ocr_ms": 458.3658750052564,
-   "score_ms": 11.768917000154033,
+   "ocr_ms": 230.15104199294,
+   "score_ms": 8.26145798782818,
    "new_ok": true,
    "newf_ok": true
-  },
-  {
-   "file": "A/aadhaar_back.png",
-   "split": "A",
-   "expected": "aadhaar",
-   "faces": 0,
-   "name": "aadhaar_back",
-   "blur": 3,
-   "size": [
-    856,
-    540
-   ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 4.0,
-   "evidence": [
-    "id:aadhaar",
-    "shape"
-   ],
-   "newf": false,
-   "newf_type": null,
-   "old": false,
-   "ocr_ms": 631.1555420106743,
-   "score_ms": 11.482917005196214,
-   "new_ok": false,
-   "newf_ok": false
   },
   {
    "file": "A/e_aadhaar.png",
@@ -429,8 +437,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": false,
-   "ocr_ms": 689.7384159965441,
-   "score_ms": 56.14554198109545,
+   "ocr_ms": 267.26041597430594,
+   "score_ms": 33.9103750011418,
    "new_ok": true,
    "newf_ok": true
   },
@@ -456,8 +464,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": false,
-   "ocr_ms": 795.7642909896094,
-   "score_ms": 49.37774999416433,
+   "ocr_ms": 301.3438330090139,
+   "score_ms": 35.46137499506585,
    "new_ok": true,
    "newf_ok": true
   },
@@ -483,8 +491,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": false,
-   "ocr_ms": 1459.9667500006035,
-   "score_ms": 53.13062499044463,
+   "ocr_ms": 342.596416012384,
+   "score_ms": 33.79079099977389,
    "new_ok": true,
    "newf_ok": true
   },
@@ -501,17 +509,17 @@
    ],
    "new": true,
    "new_type": "aadhaar",
-   "band": "medium",
-   "score": 6.0,
+   "band": "high",
+   "score": 8.0,
    "evidence": [
     "title",
-    "field:pin"
+    "id:aadhaar"
    ],
    "newf": true,
    "newf_type": "aadhaar",
    "old": false,
-   "ocr_ms": 1756.2238330137916,
-   "score_ms": 30.43654200155288,
+   "ocr_ms": 399.1963750158902,
+   "score_ms": 34.78308298508637,
    "new_ok": true,
    "newf_ok": true
   },
@@ -543,8 +551,8 @@
    "newf": true,
    "newf_type": "pan",
    "old": true,
-   "ocr_ms": 377.59941699914634,
-   "score_ms": 16.400499996962026,
+   "ocr_ms": 404.0043340064585,
+   "score_ms": 9.36241602175869,
    "new_ok": true,
    "newf_ok": true
   },
@@ -576,8 +584,8 @@
    "newf": true,
    "newf_type": "pan",
    "old": true,
-   "ocr_ms": 409.7242499992717,
-   "score_ms": 16.714833007426932,
+   "ocr_ms": 296.9089589896612,
+   "score_ms": 9.854957985226065,
    "new_ok": true,
    "newf_ok": true
   },
@@ -592,22 +600,27 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 5.0,
+   "new": true,
+   "new_type": "pan",
+   "band": "high",
+   "score": 18.0,
    "evidence": [
+    "title",
+    "issuer",
+    "keyword",
     "id:pan",
     "field:name",
+    "field:father",
+    "field:dob",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
-   "old": false,
-   "ocr_ms": 310.4844169865828,
-   "score_ms": 2.1572499827016145,
-   "new_ok": false,
-   "newf_ok": false
+   "newf": true,
+   "newf_type": "pan",
+   "old": true,
+   "ocr_ms": 250.26595799135976,
+   "score_ms": 10.2123329997994,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "A/pan.png",
@@ -620,21 +633,27 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 4.0,
+   "new": true,
+   "new_type": "pan",
+   "band": "high",
+   "score": 18.0,
    "evidence": [
+    "title",
+    "issuer",
+    "keyword",
     "id:pan",
+    "field:name",
+    "field:father",
+    "field:dob",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
-   "old": false,
-   "ocr_ms": 572.50466698315,
-   "score_ms": 7.416792010189965,
-   "new_ok": false,
-   "newf_ok": false
+   "newf": true,
+   "newf_type": "pan",
+   "old": true,
+   "ocr_ms": 177.06175000057556,
+   "score_ms": 10.033333004685119,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "A/passport_data.png",
@@ -650,19 +669,21 @@
    "new": true,
    "new_type": "passport",
    "band": "high",
-   "score": 10.0,
+   "score": 18.0,
    "evidence": [
     "title",
     "keyword",
+    "id:passport_no",
     "field:surname",
     "field:dob",
+    "mrz",
     "shape"
    ],
    "newf": true,
    "newf_type": "passport",
    "old": true,
-   "ocr_ms": 755.4778750054538,
-   "score_ms": 16.47108400356956,
+   "ocr_ms": 201.17666700389236,
+   "score_ms": 12.571166997076944,
    "new_ok": true,
    "newf_ok": true
   },
@@ -680,19 +701,21 @@
    "new": true,
    "new_type": "passport",
    "band": "high",
-   "score": 10.0,
+   "score": 18.0,
    "evidence": [
     "title",
     "keyword",
+    "id:passport_no",
     "field:surname",
     "field:dob",
+    "mrz",
     "shape"
    ],
    "newf": true,
    "newf_type": "passport",
    "old": true,
-   "ocr_ms": 671.2371660105418,
-   "score_ms": 19.809916004305705,
+   "ocr_ms": 222.80775001854636,
+   "score_ms": 13.075208000373095,
    "new_ok": true,
    "newf_ok": true
   },
@@ -710,19 +733,19 @@
    "new": true,
    "new_type": "passport",
    "band": "high",
-   "score": 10.0,
+   "score": 11.0,
    "evidence": [
     "title",
     "keyword",
-    "field:surname",
+    "id:passport_no",
     "field:dob",
     "shape"
    ],
    "newf": true,
    "newf_type": "passport",
    "old": true,
-   "ocr_ms": 814.45083298604,
-   "score_ms": 22.553458984475583,
+   "ocr_ms": 275.08370802388526,
+   "score_ms": 12.960541993379593,
    "new_ok": true,
    "newf_ok": true
   },
@@ -737,20 +760,23 @@
     880,
     620
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "passport",
+   "band": "high",
+   "score": 9.0,
    "evidence": [
+    "title",
+    "keyword",
+    "field:dob",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
-   "old": false,
-   "ocr_ms": 732.6087499968708,
-   "score_ms": 3.8019999919924885,
-   "new_ok": false,
-   "newf_ok": false
+   "newf": true,
+   "newf_type": "passport",
+   "old": true,
+   "ocr_ms": 322.74937501642853,
+   "score_ms": 12.613875005627051,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "A/passport_address.png",
@@ -776,8 +802,8 @@
    "newf": true,
    "newf_type": "passport",
    "old": false,
-   "ocr_ms": 432.0888750080485,
-   "score_ms": 17.66545799910091,
+   "ocr_ms": 316.76820799475536,
+   "score_ms": 10.24412500555627,
    "new_ok": true,
    "newf_ok": true
   },
@@ -805,8 +831,8 @@
    "newf": true,
    "newf_type": "passport",
    "old": false,
-   "ocr_ms": 467.80549999675713,
-   "score_ms": 16.41812501475215,
+   "ocr_ms": 301.346584019484,
+   "score_ms": 10.310042009223253,
    "new_ok": true,
    "newf_ok": true
   },
@@ -821,21 +847,23 @@
     880,
     620
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 2.0,
+   "new": true,
+   "new_type": "passport",
+   "band": "high",
+   "score": 8.0,
    "evidence": [
-    "field:address",
-    "field:pin"
+    "title",
+    "field:mother",
+    "field:spouse",
+    "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "passport",
    "old": false,
-   "ocr_ms": 361.3555420015473,
-   "score_ms": 12.699708982836455,
-   "new_ok": false,
-   "newf_ok": false
+   "ocr_ms": 251.8997080042027,
+   "score_ms": 10.203582991380244,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "A/passport_address.png",
@@ -848,21 +876,23 @@
     880,
     620
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 2.0,
+   "new": true,
+   "new_type": "passport",
+   "band": "high",
+   "score": 8.0,
    "evidence": [
-    "field:address",
-    "field:pin"
+    "title",
+    "field:mother",
+    "field:spouse",
+    "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "passport",
    "old": false,
-   "ocr_ms": 873.8995839958079,
-   "score_ms": 8.153750008204952,
-   "new_ok": false,
-   "newf_ok": false
+   "ocr_ms": 206.80504100164399,
+   "score_ms": 9.885917010251433,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "A/driving_licence.png",
@@ -892,8 +922,8 @@
    "newf": true,
    "newf_type": "driving_licence",
    "old": true,
-   "ocr_ms": 477.2616660047788,
-   "score_ms": 31.88066600705497,
+   "ocr_ms": 216.12483300850727,
+   "score_ms": 11.599749996094033,
    "new_ok": true,
    "newf_ok": true
   },
@@ -925,8 +955,8 @@
    "newf": true,
    "newf_type": "driving_licence",
    "old": true,
-   "ocr_ms": 480.52729200571775,
-   "score_ms": 50.68458299501799,
+   "ocr_ms": 221.2103749916423,
+   "score_ms": 12.273875006940216,
    "new_ok": true,
    "newf_ok": true
   },
@@ -944,21 +974,22 @@
    "new": true,
    "new_type": "driving_licence",
    "band": "high",
-   "score": 17.0,
+   "score": 18.0,
    "evidence": [
     "title",
     "issuer",
     "keyword",
     "id:dl",
+    "field:dob",
+    "field:validity",
     "field:relation",
-    "field:blood",
     "shape"
    ],
    "newf": true,
    "newf_type": "driving_licence",
-   "old": false,
-   "ocr_ms": 791.9375000055879,
-   "score_ms": 24.197999999159947,
+   "old": true,
+   "ocr_ms": 214.09904200118035,
+   "score_ms": 11.681666976073757,
    "new_ok": true,
    "newf_ok": true
   },
@@ -973,20 +1004,27 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "driving_licence",
+   "band": "high",
+   "score": 18.0,
    "evidence": [
+    "title",
+    "issuer",
+    "keyword",
+    "id:dl",
+    "field:dob",
+    "field:relation",
+    "field:blood",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
-   "old": false,
-   "ocr_ms": 1006.7068749922328,
-   "score_ms": 22.26491700275801,
-   "new_ok": false,
-   "newf_ok": false
+   "newf": true,
+   "newf_type": "driving_licence",
+   "old": true,
+   "ocr_ms": 232.0280419953633,
+   "score_ms": 12.002750008832663,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "A/voter_id.png",
@@ -1015,8 +1053,8 @@
    "newf": true,
    "newf_type": "voter_id",
    "old": true,
-   "ocr_ms": 404.5104580000043,
-   "score_ms": 26.70729099190794,
+   "ocr_ms": 228.86116700829007,
+   "score_ms": 9.868583001662046,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1047,8 +1085,8 @@
    "newf": true,
    "newf_type": "voter_id",
    "old": true,
-   "ocr_ms": 474.8474999796599,
-   "score_ms": 23.70774999144487,
+   "ocr_ms": 208.21325000724755,
+   "score_ms": 9.951000014552847,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1079,8 +1117,8 @@
    "newf": true,
    "newf_type": "voter_id",
    "old": true,
-   "ocr_ms": 710.8396249823272,
-   "score_ms": 18.238582997582853,
+   "ocr_ms": 204.68491700012237,
+   "score_ms": 10.159166005905718,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1095,22 +1133,26 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 5.0,
+   "new": true,
+   "new_type": "voter_id",
+   "band": "high",
+   "score": 14.0,
    "evidence": [
+    "title",
+    "keyword",
     "id:epic",
     "field:name",
+    "field:relation",
+    "field:dob",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
-   "old": false,
-   "ocr_ms": 521.4356250071432,
-   "score_ms": 3.2657920091878623,
-   "new_ok": false,
-   "newf_ok": false
+   "newf": true,
+   "newf_type": "voter_id",
+   "old": true,
+   "ocr_ms": 187.220708001405,
+   "score_ms": 10.306415992090479,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "A/transgender_id.png",
@@ -1139,8 +1181,8 @@
    "newf": true,
    "newf_type": "transgender_id",
    "old": false,
-   "ocr_ms": 479.18429199489765,
-   "score_ms": 21.542374975979328,
+   "ocr_ms": 205.19558299565688,
+   "score_ms": 10.720666003180668,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1171,8 +1213,8 @@
    "newf": true,
    "newf_type": "transgender_id",
    "old": false,
-   "ocr_ms": 401.8072500184644,
-   "score_ms": 18.305584002519026,
+   "ocr_ms": 193.6112499970477,
+   "score_ms": 11.048749991459772,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1203,8 +1245,8 @@
    "newf": true,
    "newf_type": "transgender_id",
    "old": false,
-   "ocr_ms": 543.7637090217322,
-   "score_ms": 22.30233300360851,
+   "ocr_ms": 186.10679198172875,
+   "score_ms": 10.703459003707394,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1219,20 +1261,26 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "transgender_id",
+   "band": "high",
+   "score": 16.0,
    "evidence": [
+    "title",
+    "issuer",
+    "keyword",
+    "id:tg_card",
+    "field:name",
+    "field:gender",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "transgender_id",
    "old": false,
-   "ocr_ms": 840.596291993279,
-   "score_ms": 9.858167002676055,
-   "new_ok": false,
-   "newf_ok": false
+   "ocr_ms": 201.00404199911281,
+   "score_ms": 11.01237500552088,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "A/jan_aadhaar.png",
@@ -1261,8 +1309,8 @@
    "newf": true,
    "newf_type": "jan_aadhaar",
    "old": false,
-   "ocr_ms": 399.43154199863784,
-   "score_ms": 15.905500011285767,
+   "ocr_ms": 197.55562499631196,
+   "score_ms": 7.821959006832913,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1293,8 +1341,8 @@
    "newf": true,
    "newf_type": "jan_aadhaar",
    "old": false,
-   "ocr_ms": 389.78162498096935,
-   "score_ms": 12.159792007878423,
+   "ocr_ms": 195.23358400329016,
+   "score_ms": 8.410125010414049,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1325,8 +1373,8 @@
    "newf": true,
    "newf_type": "jan_aadhaar",
    "old": false,
-   "ocr_ms": 502.76654199115,
-   "score_ms": 23.945292021380737,
+   "ocr_ms": 190.5126250057947,
+   "score_ms": 8.435833995463327,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1341,20 +1389,26 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "jan_aadhaar",
+   "band": "high",
+   "score": 16.0,
    "evidence": [
+    "title",
+    "issuer",
+    "keyword",
+    "id:family_id",
+    "field:head",
+    "field:address",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "jan_aadhaar",
    "old": false,
-   "ocr_ms": 743.8364160188939,
-   "score_ms": 13.890375004848465,
-   "new_ok": false,
-   "newf_ok": false
+   "ocr_ms": 185.38266597897746,
+   "score_ms": 7.951415987918153,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "A/echs.png",
@@ -1384,8 +1438,8 @@
    "newf": true,
    "newf_type": "echs",
    "old": false,
-   "ocr_ms": 437.8393750230316,
-   "score_ms": 21.08216698979959,
+   "ocr_ms": 216.30829200148582,
+   "score_ms": 8.952458010753617,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1417,8 +1471,8 @@
    "newf": true,
    "newf_type": "echs",
    "old": false,
-   "ocr_ms": 430.11099999421276,
-   "score_ms": 17.423749988665804,
+   "ocr_ms": 195.65208302810788,
+   "score_ms": 9.295459021814167,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1433,20 +1487,27 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "echs",
+   "band": "high",
+   "score": 17.0,
    "evidence": [
+    "title",
+    "issuer",
+    "keyword",
+    "id:echs_card",
+    "field:name",
+    "field:relation",
+    "field:polyclinic",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "echs",
    "old": false,
-   "ocr_ms": 331.2554170261137,
-   "score_ms": 0.20795900491066277,
-   "new_ok": false,
-   "newf_ok": false
+   "ocr_ms": 199.3199580174405,
+   "score_ms": 8.9261659886688,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "A/echs.png",
@@ -1459,20 +1520,27 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "echs",
+   "band": "high",
+   "score": 17.0,
    "evidence": [
+    "title",
+    "issuer",
+    "keyword",
+    "id:echs_card",
+    "field:name",
+    "field:relation",
+    "field:polyclinic",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "echs",
    "old": false,
-   "ocr_ms": 834.8094170214608,
-   "score_ms": 7.484415982617065,
-   "new_ok": false,
-   "newf_ok": false
+   "ocr_ms": 200.18529199296609,
+   "score_ms": 8.767332998104393,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "A/cghs.png",
@@ -1501,8 +1569,8 @@
    "newf": true,
    "newf_type": "cghs",
    "old": false,
-   "ocr_ms": 374.0669999970123,
-   "score_ms": 22.09041698370129,
+   "ocr_ms": 202.42075002170168,
+   "score_ms": 9.518375009065494,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1533,8 +1601,8 @@
    "newf": true,
    "newf_type": "cghs",
    "old": false,
-   "ocr_ms": 397.92116699391045,
-   "score_ms": 15.320000005885959,
+   "ocr_ms": 193.44179198378697,
+   "score_ms": 9.147708013188094,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1552,9 +1620,10 @@
    "new": true,
    "new_type": "cghs",
    "band": "high",
-   "score": 11.0,
+   "score": 15.0,
    "evidence": [
     "title",
+    "issuer",
     "id:ben_id",
     "field:name",
     "field:blood",
@@ -1564,8 +1633,8 @@
    "newf": true,
    "newf_type": "cghs",
    "old": false,
-   "ocr_ms": 504.40091599011794,
-   "score_ms": 13.007708999793977,
+   "ocr_ms": 208.83474999573082,
+   "score_ms": 9.703124989755452,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1580,20 +1649,26 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "cghs",
+   "band": "high",
+   "score": 15.0,
    "evidence": [
+    "title",
+    "issuer",
+    "id:ben_id",
+    "field:name",
+    "field:blood",
+    "field:valid",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "cghs",
    "old": false,
-   "ocr_ms": 264.8571250028908,
-   "score_ms": 0.5231249961070716,
-   "new_ok": false,
-   "newf_ok": false
+   "ocr_ms": 206.04883300256915,
+   "score_ms": 8.8410830067005,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "A/central_ppo.png",
@@ -1622,8 +1697,8 @@
    "newf": true,
    "newf_type": "central_ppo",
    "old": false,
-   "ocr_ms": 637.962292006705,
-   "score_ms": 31.412375014042482,
+   "ocr_ms": 227.60295899934135,
+   "score_ms": 23.068708018399775,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1654,8 +1729,8 @@
    "newf": true,
    "newf_type": "central_ppo",
    "old": false,
-   "ocr_ms": 587.8055409993976,
-   "score_ms": 40.20470901741646,
+   "ocr_ms": 256.6026659915224,
+   "score_ms": 23.478499992052093,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1686,8 +1761,8 @@
    "newf": true,
    "newf_type": "central_ppo",
    "old": false,
-   "ocr_ms": 924.1549999860581,
-   "score_ms": 43.717791995732114,
+   "ocr_ms": 289.46416699909605,
+   "score_ms": 23.955917014973238,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1705,17 +1780,21 @@
    "new": true,
    "new_type": "central_ppo",
    "band": "high",
-   "score": 11.0,
+   "score": 16.0,
    "evidence": [
     "title",
     "issuer",
-    "keyword"
+    "keyword",
+    "id:ppo",
+    "field:name",
+    "field:dob",
+    "field:retirement"
    ],
    "newf": true,
    "newf_type": "central_ppo",
    "old": false,
-   "ocr_ms": 1545.6905419996474,
-   "score_ms": 30.010249989572912,
+   "ocr_ms": 322.361375001492,
+   "score_ms": 24.229209026088938,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1746,8 +1825,8 @@
    "newf": true,
    "newf_type": "certificate_of_identity",
    "old": false,
-   "ocr_ms": 416.6275830066297,
-   "score_ms": 17.546917020808905,
+   "ocr_ms": 352.0418329862878,
+   "score_ms": 17.83641701331362,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1778,8 +1857,8 @@
    "newf": true,
    "newf_type": "certificate_of_identity",
    "old": false,
-   "ocr_ms": 484.23704199376516,
-   "score_ms": 17.767749988706782,
+   "ocr_ms": 250.31904099159874,
+   "score_ms": 16.949792014202103,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1810,8 +1889,8 @@
    "newf": true,
    "newf_type": "certificate_of_identity",
    "old": false,
-   "ocr_ms": 572.234582999954,
-   "score_ms": 21.579874999588355,
+   "ocr_ms": 229.96158301248215,
+   "score_ms": 10.152500006370246,
    "new_ok": true,
    "newf_ok": true
   },
@@ -1826,20 +1905,26 @@
     880,
     620
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "certificate_of_identity",
+   "band": "high",
+   "score": 15.0,
    "evidence": [
+    "title",
+    "issuer",
+    "id:ic_number",
+    "field:name",
+    "field:birthplace",
+    "field:issue",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "certificate_of_identity",
    "old": false,
-   "ocr_ms": 310.9429999894928,
-   "score_ms": 0.3469589864835143,
-   "new_ok": false,
-   "newf_ok": false
+   "ocr_ms": 175.9026250219904,
+   "score_ms": 9.946625010343269,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "A/generic_govt_id.png",
@@ -1865,8 +1950,8 @@
    "newf": true,
    "newf_type": "generic_govt_id",
    "old": false,
-   "ocr_ms": 434.14758300059475,
-   "score_ms": 23.223500000312924,
+   "ocr_ms": 145.55625000502914,
+   "score_ms": 8.717542019439861,
    "new_ok": false,
    "newf_ok": true
   },
@@ -1894,8 +1979,8 @@
    "newf": true,
    "newf_type": "generic_govt_id",
    "old": false,
-   "ocr_ms": 429.43120800191537,
-   "score_ms": 15.251083008479327,
+   "ocr_ms": 185.70108301355503,
+   "score_ms": 8.330959011800587,
    "new_ok": false,
    "newf_ok": true
   },
@@ -1913,17 +1998,20 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 1.0,
+   "score": 5.0,
    "evidence": [
+    "keyword",
+    "field:name",
+    "field:dob",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "generic_govt_id",
    "old": false,
-   "ocr_ms": 270.3079170023557,
-   "score_ms": 0.45941700227558613,
+   "ocr_ms": 179.50900000869296,
+   "score_ms": 8.211040985770524,
    "new_ok": false,
-   "newf_ok": false
+   "newf_ok": true
   },
   {
    "file": "A/generic_govt_id.png",
@@ -1939,17 +2027,20 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 1.0,
+   "score": 5.0,
    "evidence": [
+    "keyword",
+    "field:name",
+    "field:dob",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "generic_govt_id",
    "old": false,
-   "ocr_ms": 323.5991249966901,
-   "score_ms": 1.0021670022979379,
+   "ocr_ms": 212.54737497656606,
+   "score_ms": 8.458708005491644,
    "new_ok": false,
-   "newf_ok": false
+   "newf_ok": true
   },
   {
    "file": "A/invoice.png",
@@ -1973,8 +2064,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 399.13779200287536,
-   "score_ms": 4.0087500237859786,
+   "ocr_ms": 203.6374579765834,
+   "score_ms": 2.721625001868233,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2000,8 +2091,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 424.29312501917593,
-   "score_ms": 3.530459012836218,
+   "ocr_ms": 196.57266698777676,
+   "score_ms": 3.0293329909909517,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2027,8 +2118,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 543.211040989263,
-   "score_ms": 3.5372500133235008,
+   "ocr_ms": 185.41333300527185,
+   "score_ms": 2.692499983822927,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2046,15 +2137,16 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 1.0,
+   "score": 0.0,
    "evidence": [
-    "shape"
+    "shape",
+    "negative"
    ],
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 270.8314580086153,
-   "score_ms": 0.8061669941525906,
+   "ocr_ms": 174.1876250016503,
+   "score_ms": 2.7247079997323453,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2082,8 +2174,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 389.7227919951547,
-   "score_ms": 12.229207990458235,
+   "ocr_ms": 203.2682920107618,
+   "score_ms": 8.47570801852271,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2111,8 +2203,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 326.600625005085,
-   "score_ms": 14.749791997019202,
+   "ocr_ms": 206.99516701279208,
+   "score_ms": 8.314041013363749,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2130,17 +2222,18 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 4.0,
+   "score": 5.0,
    "evidence": [
     "keyword",
     "field:name",
+    "field:dob",
     "shape"
    ],
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 436.1284590268042,
-   "score_ms": 10.838249989319593,
+   "ocr_ms": 217.39712500129826,
+   "score_ms": 8.279125002445653,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2158,15 +2251,18 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 1.0,
+   "score": 5.0,
    "evidence": [
+    "keyword",
+    "field:name",
+    "field:dob",
     "shape"
    ],
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 252.52825001371093,
-   "score_ms": 0.3407909825909883,
+   "ocr_ms": 218.65820899256505,
+   "score_ms": 8.03458399605006,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2192,8 +2288,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 281.3122920051683,
-   "score_ms": 7.390250015305355,
+   "ocr_ms": 190.0096249883063,
+   "score_ms": 3.5090000019408762,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2219,8 +2315,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 262.6071250124369,
-   "score_ms": 4.241665999870747,
+   "ocr_ms": 164.13929100963287,
+   "score_ms": 3.3152919786516577,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2246,8 +2342,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 326.4951250166632,
-   "score_ms": 5.811667011585087,
+   "ocr_ms": 153.89437502017245,
+   "score_ms": 3.2516249921172857,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2272,8 +2368,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 414.3249999906402,
-   "score_ms": 3.328791994135827,
+   "ocr_ms": 171.02224999689497,
+   "score_ms": 3.6028750182595104,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2301,8 +2397,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 321.59820798551664,
-   "score_ms": 14.519582997309044,
+   "ocr_ms": 213.89979199739173,
+   "score_ms": 8.238541980972514,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2330,8 +2426,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 350.9406659868546,
-   "score_ms": 11.548959009815007,
+   "ocr_ms": 233.58783399453387,
+   "score_ms": 7.838207995519042,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2359,8 +2455,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 501.047791010933,
-   "score_ms": 14.821124990703538,
+   "ocr_ms": 252.89720902219415,
+   "score_ms": 8.335208985954523,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2378,15 +2474,18 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 1.0,
+   "score": 3.0,
    "evidence": [
-    "shape"
+    "keyword",
+    "id:aadhaar",
+    "shape",
+    "negative"
    ],
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 245.6153329985682,
-   "score_ms": 0.4059170023538172,
+   "ocr_ms": 218.1632500141859,
+   "score_ms": 7.780250016367063,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2411,8 +2510,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 721.2390830100048,
-   "score_ms": 47.03216699999757,
+   "ocr_ms": 260.43850000132807,
+   "score_ms": 26.668041973607615,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2437,8 +2536,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 758.3987090038136,
-   "score_ms": 41.57120900345035,
+   "ocr_ms": 280.107250000583,
+   "score_ms": 27.72787498543039,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2463,8 +2562,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 1729.5828339993022,
-   "score_ms": 34.51104098348878,
+   "ocr_ms": 312.402709008893,
+   "score_ms": 27.181250014109537,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2489,8 +2588,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 1825.6642909836955,
-   "score_ms": 13.436040986562148,
+   "ocr_ms": 382.5626250181813,
+   "score_ms": 26.583208004012704,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2517,8 +2616,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": false,
-   "ocr_ms": 743.1838330230676,
-   "score_ms": 36.54470801120624,
+   "ocr_ms": 374.9597920104861,
+   "score_ms": 25.682417006464675,
    "new_ok": false,
    "newf_ok": false
   },
@@ -2545,8 +2644,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": false,
-   "ocr_ms": 761.7956659814809,
-   "score_ms": 34.66129198204726,
+   "ocr_ms": 349.3885830102954,
+   "score_ms": 25.592958001652732,
    "new_ok": false,
    "newf_ok": false
   },
@@ -2573,8 +2672,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": false,
-   "ocr_ms": 2142.794666986447,
-   "score_ms": 42.05558300600387,
+   "ocr_ms": 347.9232089885045,
+   "score_ms": 25.531999999657273,
    "new_ok": false,
    "newf_ok": false
   },
@@ -2589,20 +2688,22 @@
     900,
     1273
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 0.0,
+   "new": true,
+   "new_type": "aadhaar",
+   "band": "medium",
+   "score": 7.0,
    "evidence": [
+    "issuer",
+    "id:aadhaar",
     "negative"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "aadhaar",
    "old": false,
-   "ocr_ms": 2228.7050840095617,
-   "score_ms": 16.61666700965725,
-   "new_ok": true,
-   "newf_ok": true
+   "ocr_ms": 335.46070801094174,
+   "score_ms": 26.714000006904826,
+   "new_ok": false,
+   "newf_ok": false
   },
   {
    "file": "A/employee_badge.png",
@@ -2626,8 +2727,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 369.3265829933807,
-   "score_ms": 13.144750002538785,
+   "ocr_ms": 358.9092920010444,
+   "score_ms": 7.324375008465722,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2653,8 +2754,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 398.350625007879,
-   "score_ms": 12.363332993118092,
+   "ocr_ms": 266.82237500790507,
+   "score_ms": 7.631290995050222,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2672,15 +2773,16 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 1.0,
+   "score": 0.0,
    "evidence": [
-    "shape"
+    "shape",
+    "negative"
    ],
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 323.6756670230534,
-   "score_ms": 0.8295409788843244,
+   "ocr_ms": 212.60304099996574,
+   "score_ms": 7.62987500638701,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2698,15 +2800,16 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 1.0,
+   "score": 0.0,
    "evidence": [
-    "shape"
+    "shape",
+    "negative"
    ],
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 600.6376250006724,
-   "score_ms": 11.265208013355732,
+   "ocr_ms": 172.3601670237258,
+   "score_ms": 7.726500014541671,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2733,8 +2836,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 374.0402080002241,
-   "score_ms": 14.503208978567272,
+   "ocr_ms": 171.61854199366644,
+   "score_ms": 8.026666997466236,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2761,8 +2864,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 445.5785420141183,
-   "score_ms": 16.456957993796095,
+   "ocr_ms": 192.5164589774795,
+   "score_ms": 7.841916987672448,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2789,8 +2892,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 640.6092079996597,
-   "score_ms": 13.390458974754438,
+   "ocr_ms": 206.97579099214636,
+   "score_ms": 8.149542001774535,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2808,15 +2911,17 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 1.0,
+   "score": 4.0,
    "evidence": [
-    "shape"
+    "issuer",
+    "shape",
+    "negative"
    ],
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 777.801084012026,
-   "score_ms": 15.53829200565815,
+   "ocr_ms": 207.06470898585394,
+   "score_ms": 7.822000014130026,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2844,8 +2949,8 @@
    "newf": false,
    "newf_type": null,
    "old": true,
-   "ocr_ms": 403.06041701114736,
-   "score_ms": 11.934999987715855,
+   "ocr_ms": 208.34387498325668,
+   "score_ms": 7.1048749960027635,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2873,8 +2978,8 @@
    "newf": false,
    "newf_type": null,
    "old": true,
-   "ocr_ms": 426.2262909905985,
-   "score_ms": 12.505749997217208,
+   "ocr_ms": 213.0261669808533,
+   "score_ms": 7.059458002913743,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2902,8 +3007,8 @@
    "newf": false,
    "newf_type": null,
    "old": true,
-   "ocr_ms": 526.6861249983776,
-   "score_ms": 12.213542009703815,
+   "ocr_ms": 210.9755419951398,
+   "score_ms": 7.0230419805739075,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2921,15 +3026,18 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 1.0,
+   "score": 4.0,
    "evidence": [
-    "shape"
+    "issuer",
+    "field:dob",
+    "shape",
+    "negative"
    ],
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 812.0777920121327,
-   "score_ms": 26.11425000941381,
+   "ocr_ms": 210.99512500222772,
+   "score_ms": 7.170458004111424,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2958,8 +3066,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": true,
-   "ocr_ms": 414.96595900389366,
-   "score_ms": 12.214250018587336,
+   "ocr_ms": 214.91304101073183,
+   "score_ms": 5.235166026977822,
    "new_ok": true,
    "newf_ok": true
   },
@@ -2988,8 +3096,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": true,
-   "ocr_ms": 419.5718750124797,
-   "score_ms": 13.096791983116418,
+   "ocr_ms": 203.0420409864746,
+   "score_ms": 5.507207999471575,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3018,8 +3126,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": true,
-   "ocr_ms": 484.5345409994479,
-   "score_ms": 8.570541016524658,
+   "ocr_ms": 206.30462502595037,
+   "score_ms": 5.451834003906697,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3034,20 +3142,24 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "aadhaar",
+   "band": "high",
+   "score": 10.0,
    "evidence": [
+    "issuer",
+    "id:aadhaar",
+    "field:dob",
+    "field:gender",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
-   "old": false,
-   "ocr_ms": 289.87800001050346,
-   "score_ms": 0.6189169944263995,
-   "new_ok": false,
-   "newf_ok": false
+   "newf": true,
+   "newf_type": "aadhaar",
+   "old": true,
+   "ocr_ms": 207.141374994535,
+   "score_ms": 5.974708998110145,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "B/aadhaar_back.png",
@@ -3077,8 +3189,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": true,
-   "ocr_ms": 394.7713749948889,
-   "score_ms": 17.19537499593571,
+   "ocr_ms": 220.85758298635483,
+   "score_ms": 8.137291995808482,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3110,8 +3222,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": true,
-   "ocr_ms": 477.8587500040885,
-   "score_ms": 19.170583982486278,
+   "ocr_ms": 226.26029202365316,
+   "score_ms": 8.329583011800423,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3142,8 +3254,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": false,
-   "ocr_ms": 653.8203340023756,
-   "score_ms": 16.897791996598244,
+   "ocr_ms": 229.8527499951888,
+   "score_ms": 8.412458002567291,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3158,20 +3270,25 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "aadhaar",
+   "band": "high",
+   "score": 12.0,
    "evidence": [
+    "title",
+    "keyword",
+    "id:aadhaar",
+    "field:address",
+    "field:pin",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "aadhaar",
    "old": false,
-   "ocr_ms": 888.7508749903645,
-   "score_ms": 14.394792000530288,
-   "new_ok": false,
-   "newf_ok": false
+   "ocr_ms": 232.2750829916913,
+   "score_ms": 8.395791985094547,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "B/e_aadhaar.png",
@@ -3195,8 +3312,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": false,
-   "ocr_ms": 816.6242089937441,
-   "score_ms": 67.63637499534525,
+   "ocr_ms": 270.37916699191555,
+   "score_ms": 35.069875011686236,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3222,8 +3339,8 @@
    "newf": true,
    "newf_type": "aadhaar",
    "old": false,
-   "ocr_ms": 778.6544169939589,
-   "score_ms": 54.68141700839624,
+   "ocr_ms": 307.9715420026332,
+   "score_ms": 35.949541023001075,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3238,20 +3355,21 @@
     900,
     1273
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 5.0,
+   "new": true,
+   "new_type": "aadhaar",
+   "band": "high",
+   "score": 8.0,
    "evidence": [
-    "title"
+    "title",
+    "id:aadhaar"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "aadhaar",
    "old": false,
-   "ocr_ms": 1242.496291990392,
-   "score_ms": 62.10908299544826,
-   "new_ok": false,
-   "newf_ok": false
+   "ocr_ms": 357.44587500812486,
+   "score_ms": 35.237542004324496,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "B/e_aadhaar.png",
@@ -3274,8 +3392,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 1756.3592910009902,
-   "score_ms": 30.068499996559694,
+   "ocr_ms": 410.6108749983832,
+   "score_ms": 32.32795899384655,
    "new_ok": false,
    "newf_ok": false
   },
@@ -3307,8 +3425,8 @@
    "newf": true,
    "newf_type": "pan",
    "old": true,
-   "ocr_ms": 401.6737500205636,
-   "score_ms": 17.872750002425164,
+   "ocr_ms": 391.80633300566114,
+   "score_ms": 10.129999980563298,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3340,8 +3458,8 @@
    "newf": true,
    "newf_type": "pan",
    "old": true,
-   "ocr_ms": 366.2392089900095,
-   "score_ms": 18.756582983769476,
+   "ocr_ms": 282.06070899614133,
+   "score_ms": 10.170958004891872,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3359,19 +3477,22 @@
    "new": true,
    "new_type": "pan",
    "band": "high",
-   "score": 15.0,
+   "score": 18.0,
    "evidence": [
     "title",
     "issuer",
     "keyword",
     "id:pan",
+    "field:name",
+    "field:father",
+    "field:dob",
     "shape"
    ],
    "newf": true,
    "newf_type": "pan",
    "old": true,
-   "ocr_ms": 396.1763750121463,
-   "score_ms": 14.036707987543195,
+   "ocr_ms": 230.8024590020068,
+   "score_ms": 10.337542014895007,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3386,20 +3507,27 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "pan",
+   "band": "high",
+   "score": 18.0,
    "evidence": [
+    "title",
+    "issuer",
+    "keyword",
+    "id:pan",
+    "field:name",
+    "field:father",
+    "field:dob",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
-   "old": false,
-   "ocr_ms": 300.99362501641735,
-   "score_ms": 0.8838329813443124,
-   "new_ok": false,
-   "newf_ok": false
+   "newf": true,
+   "newf_type": "pan",
+   "old": true,
+   "ocr_ms": 192.32283398741856,
+   "score_ms": 10.864582989597693,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "B/passport_data.png",
@@ -3428,8 +3556,8 @@
    "newf": true,
    "newf_type": "passport",
    "old": true,
-   "ocr_ms": 653.6143329867627,
-   "score_ms": 29.344458016566932,
+   "ocr_ms": 207.60179197532125,
+   "score_ms": 11.958874994888902,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3447,19 +3575,21 @@
    "new": true,
    "new_type": "passport",
    "band": "high",
-   "score": 10.0,
+   "score": 18.0,
    "evidence": [
     "title",
     "keyword",
+    "id:passport_no",
     "field:surname",
     "field:dob",
+    "mrz",
     "shape"
    ],
    "newf": true,
    "newf_type": "passport",
    "old": true,
-   "ocr_ms": 599.096207995899,
-   "score_ms": 16.398250008933246,
+   "ocr_ms": 250.28125001699664,
+   "score_ms": 13.405082980170846,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3470,6 +3600,37 @@
    "faces": 1,
    "name": "passport_data",
    "blur": 2,
+   "size": [
+    880,
+    620
+   ],
+   "new": true,
+   "new_type": "passport",
+   "band": "high",
+   "score": 12.0,
+   "evidence": [
+    "title",
+    "keyword",
+    "id:passport_no",
+    "field:surname",
+    "field:dob",
+    "shape"
+   ],
+   "newf": true,
+   "newf_type": "passport",
+   "old": true,
+   "ocr_ms": 292.93116700137034,
+   "score_ms": 13.149916980182752,
+   "new_ok": true,
+   "newf_ok": true
+  },
+  {
+   "file": "B/passport_data.png",
+   "split": "B",
+   "expected": "passport",
+   "faces": 1,
+   "name": "passport_data",
+   "blur": 3,
    "size": [
     880,
     620
@@ -3488,17 +3649,104 @@
    "newf": true,
    "newf_type": "passport",
    "old": true,
-   "ocr_ms": 712.5159589922987,
-   "score_ms": 17.95995800057426,
+   "ocr_ms": 312.2405419999268,
+   "score_ms": 12.180874997284263,
    "new_ok": true,
    "newf_ok": true
   },
   {
-   "file": "B/passport_data.png",
+   "file": "B/passport_address.png",
    "split": "B",
    "expected": "passport",
-   "faces": 1,
-   "name": "passport_data",
+   "faces": 0,
+   "name": "passport_address",
+   "blur": 0,
+   "size": [
+    880,
+    620
+   ],
+   "new": true,
+   "new_type": "passport",
+   "band": "high",
+   "score": 8.0,
+   "evidence": [
+    "title",
+    "field:mother",
+    "field:spouse",
+    "shape"
+   ],
+   "newf": true,
+   "newf_type": "passport",
+   "old": false,
+   "ocr_ms": 320.0806660170201,
+   "score_ms": 9.731957979965955,
+   "new_ok": true,
+   "newf_ok": true
+  },
+  {
+   "file": "B/passport_address.png",
+   "split": "B",
+   "expected": "passport",
+   "faces": 0,
+   "name": "passport_address",
+   "blur": 1,
+   "size": [
+    880,
+    620
+   ],
+   "new": true,
+   "new_type": "passport",
+   "band": "high",
+   "score": 8.0,
+   "evidence": [
+    "title",
+    "field:mother",
+    "field:spouse",
+    "shape"
+   ],
+   "newf": true,
+   "newf_type": "passport",
+   "old": false,
+   "ocr_ms": 300.0099170021713,
+   "score_ms": 10.19570798962377,
+   "new_ok": true,
+   "newf_ok": true
+  },
+  {
+   "file": "B/passport_address.png",
+   "split": "B",
+   "expected": "passport",
+   "faces": 0,
+   "name": "passport_address",
+   "blur": 2,
+   "size": [
+    880,
+    620
+   ],
+   "new": true,
+   "new_type": "passport",
+   "band": "high",
+   "score": 8.0,
+   "evidence": [
+    "title",
+    "field:mother",
+    "field:spouse",
+    "shape"
+   ],
+   "newf": true,
+   "newf_type": "passport",
+   "old": false,
+   "ocr_ms": 242.66587500460446,
+   "score_ms": 9.618083015084267,
+   "new_ok": true,
+   "newf_ok": true
+  },
+  {
+   "file": "B/passport_address.png",
+   "split": "B",
+   "expected": "passport",
+   "faces": 0,
+   "name": "passport_address",
    "blur": 3,
    "size": [
     880,
@@ -3507,129 +3755,19 @@
    "new": true,
    "new_type": "passport",
    "band": "medium",
-   "score": 6.0,
-   "evidence": [
-    "title",
-    "shape"
-   ],
-   "newf": true,
-   "newf_type": "passport",
-   "old": false,
-   "ocr_ms": 970.5792079912499,
-   "score_ms": 17.650041001616046,
-   "new_ok": true,
-   "newf_ok": true
-  },
-  {
-   "file": "B/passport_address.png",
-   "split": "B",
-   "expected": "passport",
-   "faces": 0,
-   "name": "passport_address",
-   "blur": 0,
-   "size": [
-    880,
-    620
-   ],
-   "new": true,
-   "new_type": "passport",
-   "band": "high",
-   "score": 8.0,
+   "score": 7.0,
    "evidence": [
     "title",
     "field:mother",
-    "field:spouse",
     "shape"
    ],
    "newf": true,
    "newf_type": "passport",
    "old": false,
-   "ocr_ms": 341.35308300028555,
-   "score_ms": 13.08045900077559,
+   "ocr_ms": 235.8194169937633,
+   "score_ms": 10.239333001663908,
    "new_ok": true,
    "newf_ok": true
-  },
-  {
-   "file": "B/passport_address.png",
-   "split": "B",
-   "expected": "passport",
-   "faces": 0,
-   "name": "passport_address",
-   "blur": 1,
-   "size": [
-    880,
-    620
-   ],
-   "new": true,
-   "new_type": "passport",
-   "band": "high",
-   "score": 8.0,
-   "evidence": [
-    "title",
-    "field:mother",
-    "field:spouse",
-    "shape"
-   ],
-   "newf": true,
-   "newf_type": "passport",
-   "old": false,
-   "ocr_ms": 339.6564160066191,
-   "score_ms": 12.83204200444743,
-   "new_ok": true,
-   "newf_ok": true
-  },
-  {
-   "file": "B/passport_address.png",
-   "split": "B",
-   "expected": "passport",
-   "faces": 0,
-   "name": "passport_address",
-   "blur": 2,
-   "size": [
-    880,
-    620
-   ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 2.0,
-   "evidence": [
-    "field:address",
-    "field:pin"
-   ],
-   "newf": false,
-   "newf_type": null,
-   "old": false,
-   "ocr_ms": 463.03120799711905,
-   "score_ms": 7.477167004253715,
-   "new_ok": false,
-   "newf_ok": false
-  },
-  {
-   "file": "B/passport_address.png",
-   "split": "B",
-   "expected": "passport",
-   "faces": 0,
-   "name": "passport_address",
-   "blur": 3,
-   "size": [
-    880,
-    620
-   ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
-   "evidence": [
-    "shape"
-   ],
-   "newf": false,
-   "newf_type": null,
-   "old": false,
-   "ocr_ms": 753.1363750167657,
-   "score_ms": 12.83412499469705,
-   "new_ok": false,
-   "newf_ok": false
   },
   {
    "file": "B/driving_licence.png",
@@ -3638,6 +3776,105 @@
    "faces": 1,
    "name": "driving_licence",
    "blur": 0,
+   "size": [
+    856,
+    540
+   ],
+   "new": true,
+   "new_type": "driving_licence",
+   "band": "high",
+   "score": 18.0,
+   "evidence": [
+    "title",
+    "issuer",
+    "keyword",
+    "id:dl",
+    "field:dob",
+    "field:validity",
+    "field:relation",
+    "shape"
+   ],
+   "newf": true,
+   "newf_type": "driving_licence",
+   "old": true,
+   "ocr_ms": 208.13333400292322,
+   "score_ms": 12.415875011356547,
+   "new_ok": true,
+   "newf_ok": true
+  },
+  {
+   "file": "B/driving_licence.png",
+   "split": "B",
+   "expected": "driving_licence",
+   "faces": 1,
+   "name": "driving_licence",
+   "blur": 1,
+   "size": [
+    856,
+    540
+   ],
+   "new": true,
+   "new_type": "driving_licence",
+   "band": "high",
+   "score": 18.0,
+   "evidence": [
+    "title",
+    "issuer",
+    "keyword",
+    "id:dl",
+    "field:dob",
+    "field:validity",
+    "field:relation",
+    "shape"
+   ],
+   "newf": true,
+   "newf_type": "driving_licence",
+   "old": true,
+   "ocr_ms": 201.19758299551904,
+   "score_ms": 12.847874982981011,
+   "new_ok": true,
+   "newf_ok": true
+  },
+  {
+   "file": "B/driving_licence.png",
+   "split": "B",
+   "expected": "driving_licence",
+   "faces": 1,
+   "name": "driving_licence",
+   "blur": 2,
+   "size": [
+    856,
+    540
+   ],
+   "new": true,
+   "new_type": "driving_licence",
+   "band": "high",
+   "score": 18.0,
+   "evidence": [
+    "title",
+    "issuer",
+    "keyword",
+    "id:dl",
+    "field:dob",
+    "field:validity",
+    "field:relation",
+    "shape"
+   ],
+   "newf": true,
+   "newf_type": "driving_licence",
+   "old": true,
+   "ocr_ms": 223.03533300873823,
+   "score_ms": 12.3707500169985,
+   "new_ok": true,
+   "newf_ok": true
+  },
+  {
+   "file": "B/driving_licence.png",
+   "split": "B",
+   "expected": "driving_licence",
+   "faces": 1,
+   "name": "driving_licence",
+   "blur": 3,
    "size": [
     856,
     540
@@ -3658,100 +3895,10 @@
    "newf": true,
    "newf_type": "driving_licence",
    "old": true,
-   "ocr_ms": 427.7005000039935,
-   "score_ms": 28.119708003941923,
+   "ocr_ms": 249.50279100448824,
+   "score_ms": 12.69616698846221,
    "new_ok": true,
    "newf_ok": true
-  },
-  {
-   "file": "B/driving_licence.png",
-   "split": "B",
-   "expected": "driving_licence",
-   "faces": 1,
-   "name": "driving_licence",
-   "blur": 1,
-   "size": [
-    856,
-    540
-   ],
-   "new": true,
-   "new_type": "driving_licence",
-   "band": "high",
-   "score": 15.0,
-   "evidence": [
-    "title",
-    "issuer",
-    "keyword",
-    "field:dob",
-    "field:validity",
-    "field:relation",
-    "shape"
-   ],
-   "newf": true,
-   "newf_type": "driving_licence",
-   "old": true,
-   "ocr_ms": 408.4667089919094,
-   "score_ms": 17.461667011957616,
-   "new_ok": true,
-   "newf_ok": true
-  },
-  {
-   "file": "B/driving_licence.png",
-   "split": "B",
-   "expected": "driving_licence",
-   "faces": 1,
-   "name": "driving_licence",
-   "blur": 2,
-   "size": [
-    856,
-    540
-   ],
-   "new": true,
-   "new_type": "driving_licence",
-   "band": "high",
-   "score": 15.0,
-   "evidence": [
-    "title",
-    "issuer",
-    "keyword",
-    "field:dob",
-    "field:validity",
-    "field:blood",
-    "shape"
-   ],
-   "newf": true,
-   "newf_type": "driving_licence",
-   "old": true,
-   "ocr_ms": 463.29275000607595,
-   "score_ms": 22.019916999852285,
-   "new_ok": true,
-   "newf_ok": true
-  },
-  {
-   "file": "B/driving_licence.png",
-   "split": "B",
-   "expected": "driving_licence",
-   "faces": 1,
-   "name": "driving_licence",
-   "blur": 3,
-   "size": [
-    856,
-    540
-   ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
-   "evidence": [
-    "shape"
-   ],
-   "newf": false,
-   "newf_type": null,
-   "old": false,
-   "ocr_ms": 770.8476659900043,
-   "score_ms": 9.713417006423697,
-   "new_ok": false,
-   "newf_ok": false
   },
   {
    "file": "B/voter_id.png",
@@ -3780,8 +3927,8 @@
    "newf": true,
    "newf_type": "voter_id",
    "old": true,
-   "ocr_ms": 341.62087499862537,
-   "score_ms": 26.626500010024756,
+   "ocr_ms": 187.28529100189917,
+   "score_ms": 11.047375010093674,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3812,8 +3959,8 @@
    "newf": true,
    "newf_type": "voter_id",
    "old": true,
-   "ocr_ms": 450.8814159780741,
-   "score_ms": 13.011041010031477,
+   "ocr_ms": 223.86966599151492,
+   "score_ms": 10.240499977953732,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3831,20 +3978,21 @@
    "new": true,
    "new_type": "voter_id",
    "band": "high",
-   "score": 13.0,
+   "score": 14.0,
    "evidence": [
     "title",
     "keyword",
     "id:epic",
     "field:name",
-    "field:dob",
+    "field:relation",
+    "field:gender",
     "shape"
    ],
    "newf": true,
    "newf_type": "voter_id",
    "old": true,
-   "ocr_ms": 444.48791700415313,
-   "score_ms": 9.959707997040823,
+   "ocr_ms": 226.62820800906047,
+   "score_ms": 10.862166993319988,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3859,20 +4007,26 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "voter_id",
+   "band": "high",
+   "score": 14.0,
    "evidence": [
+    "title",
+    "keyword",
+    "id:epic",
+    "field:name",
+    "field:relation",
+    "field:gender",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
-   "old": false,
-   "ocr_ms": 250.8734590082895,
-   "score_ms": 0.2854169870261103,
-   "new_ok": false,
-   "newf_ok": false
+   "newf": true,
+   "newf_type": "voter_id",
+   "old": true,
+   "ocr_ms": 209.57329098018818,
+   "score_ms": 10.666332993423566,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "B/transgender_id.png",
@@ -3901,8 +4055,8 @@
    "newf": true,
    "newf_type": "transgender_id",
    "old": false,
-   "ocr_ms": 344.78933399077505,
-   "score_ms": 29.362417000811547,
+   "ocr_ms": 235.05829100031406,
+   "score_ms": 11.366874998202547,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3933,8 +4087,8 @@
    "newf": true,
    "newf_type": "transgender_id",
    "old": false,
-   "ocr_ms": 342.28629199787974,
-   "score_ms": 17.49749999726191,
+   "ocr_ms": 214.42566701443866,
+   "score_ms": 10.688000009395182,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3952,18 +4106,21 @@
    "new": true,
    "new_type": "transgender_id",
    "band": "high",
-   "score": 12.0,
+   "score": 16.0,
    "evidence": [
     "title",
     "issuer",
     "keyword",
+    "id:tg_card",
+    "field:name",
+    "field:gender",
     "shape"
    ],
    "newf": true,
    "newf_type": "transgender_id",
    "old": false,
-   "ocr_ms": 380.1407919963822,
-   "score_ms": 10.076542006572708,
+   "ocr_ms": 213.07433300535195,
+   "score_ms": 10.868624987779185,
    "new_ok": true,
    "newf_ok": true
   },
@@ -3978,21 +4135,26 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 3.0,
+   "new": true,
+   "new_type": "transgender_id",
+   "band": "high",
+   "score": 16.0,
    "evidence": [
+    "title",
+    "issuer",
+    "keyword",
     "id:tg_card",
+    "field:name",
+    "field:gender",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "transgender_id",
    "old": false,
-   "ocr_ms": 719.8385419906117,
-   "score_ms": 12.77370800380595,
-   "new_ok": false,
-   "newf_ok": false
+   "ocr_ms": 211.71741699799895,
+   "score_ms": 11.078458977863193,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "B/jan_aadhaar.png",
@@ -4021,8 +4183,8 @@
    "newf": true,
    "newf_type": "jan_aadhaar",
    "old": false,
-   "ocr_ms": 313.857957982691,
-   "score_ms": 11.176208005053923,
+   "ocr_ms": 199.98683300218545,
+   "score_ms": 7.834832998923957,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4053,8 +4215,8 @@
    "newf": true,
    "newf_type": "jan_aadhaar",
    "old": false,
-   "ocr_ms": 310.0412499916274,
-   "score_ms": 10.483124991878867,
+   "ocr_ms": 201.44508298835717,
+   "score_ms": 8.217124996008351,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4085,8 +4247,8 @@
    "newf": true,
    "newf_type": "jan_aadhaar",
    "old": false,
-   "ocr_ms": 409.08970800228417,
-   "score_ms": 11.267666995991021,
+   "ocr_ms": 173.85529199964367,
+   "score_ms": 8.139958983520046,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4101,20 +4263,25 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "jan_aadhaar",
+   "band": "high",
+   "score": 14.0,
    "evidence": [
+    "title",
+    "issuer",
+    "keyword",
+    "field:head",
+    "field:address",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "jan_aadhaar",
    "old": false,
-   "ocr_ms": 266.5674590098206,
-   "score_ms": 0.18395797815173864,
-   "new_ok": false,
-   "newf_ok": false
+   "ocr_ms": 190.282916999422,
+   "score_ms": 7.672292005736381,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "B/echs.png",
@@ -4144,8 +4311,8 @@
    "newf": true,
    "newf_type": "echs",
    "old": false,
-   "ocr_ms": 338.94383400911465,
-   "score_ms": 16.94954198319465,
+   "ocr_ms": 221.86545800650492,
+   "score_ms": 8.924957975978032,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4177,8 +4344,8 @@
    "newf": true,
    "newf_type": "echs",
    "old": false,
-   "ocr_ms": 344.8439589992631,
-   "score_ms": 11.537915997905657,
+   "ocr_ms": 207.64395798323676,
+   "score_ms": 9.147459000814706,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4193,20 +4360,27 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "echs",
+   "band": "high",
+   "score": 17.0,
    "evidence": [
+    "title",
+    "issuer",
+    "keyword",
+    "id:echs_card",
+    "field:name",
+    "field:relation",
+    "field:polyclinic",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "echs",
    "old": false,
-   "ocr_ms": 312.1002080151811,
-   "score_ms": 2.1277090127114207,
-   "new_ok": false,
-   "newf_ok": false
+   "ocr_ms": 210.3975840145722,
+   "score_ms": 8.945749985286966,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "B/echs.png",
@@ -4219,20 +4393,27 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "echs",
+   "band": "high",
+   "score": 17.0,
    "evidence": [
+    "title",
+    "issuer",
+    "keyword",
+    "id:echs_card",
+    "field:name",
+    "field:relation",
+    "field:polyclinic",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "echs",
    "old": false,
-   "ocr_ms": 689.0088329964783,
-   "score_ms": 8.455166011117399,
-   "new_ok": false,
-   "newf_ok": false
+   "ocr_ms": 206.46004201262258,
+   "score_ms": 9.20958400820382,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "B/cghs.png",
@@ -4261,8 +4442,8 @@
    "newf": true,
    "newf_type": "cghs",
    "old": false,
-   "ocr_ms": 326.54183299746364,
-   "score_ms": 14.954458980355412,
+   "ocr_ms": 193.38337500812486,
+   "score_ms": 9.465792012633756,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4293,8 +4474,8 @@
    "newf": true,
    "newf_type": "cghs",
    "old": false,
-   "ocr_ms": 331.41924999654293,
-   "score_ms": 13.869082991732284,
+   "ocr_ms": 192.4249999865424,
+   "score_ms": 9.18770898715593,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4312,19 +4493,21 @@
    "new": true,
    "new_type": "cghs",
    "band": "high",
-   "score": 13.0,
+   "score": 15.0,
    "evidence": [
     "title",
     "issuer",
     "id:ben_id",
     "field:name",
+    "field:blood",
+    "field:valid",
     "shape"
    ],
    "newf": true,
    "newf_type": "cghs",
    "old": false,
-   "ocr_ms": 441.3994589995127,
-   "score_ms": 10.288082994520664,
+   "ocr_ms": 214.45066601154394,
+   "score_ms": 9.679292008513585,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4339,20 +4522,26 @@
     856,
     540
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "cghs",
+   "band": "high",
+   "score": 15.0,
    "evidence": [
+    "title",
+    "issuer",
+    "id:ben_id",
+    "field:name",
+    "field:blood",
+    "field:valid",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "cghs",
    "old": false,
-   "ocr_ms": 640.1801249885466,
-   "score_ms": 10.624165995977819,
-   "new_ok": false,
-   "newf_ok": false
+   "ocr_ms": 200.1559580094181,
+   "score_ms": 8.945916983066127,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "B/central_ppo.png",
@@ -4381,8 +4570,8 @@
    "newf": true,
    "newf_type": "central_ppo",
    "old": false,
-   "ocr_ms": 557.7605419966858,
-   "score_ms": 35.84962501190603,
+   "ocr_ms": 250.6985829968471,
+   "score_ms": 22.907874983502552,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4413,8 +4602,8 @@
    "newf": true,
    "newf_type": "central_ppo",
    "old": false,
-   "ocr_ms": 525.7172500132583,
-   "score_ms": 35.44825001154095,
+   "ocr_ms": 257.0577079895884,
+   "score_ms": 22.855999995954335,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4445,8 +4634,8 @@
    "newf": true,
    "newf_type": "central_ppo",
    "old": false,
-   "ocr_ms": 628.1591669830959,
-   "score_ms": 30.054167000344023,
+   "ocr_ms": 279.00237499852665,
+   "score_ms": 23.18829100113362,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4464,18 +4653,20 @@
    "new": true,
    "new_type": "central_ppo",
    "band": "high",
-   "score": 12.0,
+   "score": 14.0,
    "evidence": [
     "title",
     "issuer",
     "keyword",
-    "field:name"
+    "field:name",
+    "field:dob",
+    "field:retirement"
    ],
    "newf": true,
    "newf_type": "central_ppo",
    "old": false,
-   "ocr_ms": 1266.1155829846393,
-   "score_ms": 29.796124988934025,
+   "ocr_ms": 322.2316660103388,
+   "score_ms": 24.240250000730157,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4506,8 +4697,8 @@
    "newf": true,
    "newf_type": "certificate_of_identity",
    "old": false,
-   "ocr_ms": 364.5204159838613,
-   "score_ms": 12.47329098987393,
+   "ocr_ms": 331.33833299507387,
+   "score_ms": 10.365208989242092,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4538,8 +4729,8 @@
    "newf": true,
    "newf_type": "certificate_of_identity",
    "old": false,
-   "ocr_ms": 378.1504170037806,
-   "score_ms": 12.127875001169741,
+   "ocr_ms": 244.50070899911225,
+   "score_ms": 10.692791984183714,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4557,18 +4748,21 @@
    "new": true,
    "new_type": "certificate_of_identity",
    "band": "high",
-   "score": 12.0,
+   "score": 15.0,
    "evidence": [
     "title",
     "issuer",
     "id:ic_number",
+    "field:name",
+    "field:birthplace",
+    "field:issue",
     "shape"
    ],
    "newf": true,
    "newf_type": "certificate_of_identity",
    "old": false,
-   "ocr_ms": 362.885374983307,
-   "score_ms": 7.284666993655264,
+   "ocr_ms": 224.73133300081827,
+   "score_ms": 10.17912500537932,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4583,20 +4777,26 @@
     880,
     620
    ],
-   "new": false,
-   "new_type": null,
-   "band": "low",
-   "score": 1.0,
+   "new": true,
+   "new_type": "certificate_of_identity",
+   "band": "high",
+   "score": 15.0,
    "evidence": [
+    "title",
+    "issuer",
+    "id:ic_number",
+    "field:name",
+    "field:birthplace",
+    "field:issue",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "certificate_of_identity",
    "old": false,
-   "ocr_ms": 274.8644579842221,
-   "score_ms": 0.37083300412632525,
-   "new_ok": false,
-   "newf_ok": false
+   "ocr_ms": 204.56291700247675,
+   "score_ms": 10.665749985491857,
+   "new_ok": true,
+   "newf_ok": true
   },
   {
    "file": "B/generic_govt_id.png",
@@ -4622,8 +4822,8 @@
    "newf": true,
    "newf_type": "generic_govt_id",
    "old": false,
-   "ocr_ms": 319.43974999012426,
-   "score_ms": 14.075750019401312,
+   "ocr_ms": 168.01700001815334,
+   "score_ms": 8.319290995132178,
    "new_ok": false,
    "newf_ok": true
   },
@@ -4651,8 +4851,8 @@
    "newf": true,
    "newf_type": "generic_govt_id",
    "old": false,
-   "ocr_ms": 365.3350000095088,
-   "score_ms": 11.012542003300041,
+   "ocr_ms": 216.08537499560043,
+   "score_ms": 8.332249999511987,
    "new_ok": false,
    "newf_ok": true
   },
@@ -4680,8 +4880,8 @@
    "newf": true,
    "newf_type": "generic_govt_id",
    "old": false,
-   "ocr_ms": 432.32162500498816,
-   "score_ms": 12.865500000771135,
+   "ocr_ms": 207.3572920053266,
+   "score_ms": 8.396500023081899,
    "new_ok": false,
    "newf_ok": true
   },
@@ -4699,17 +4899,20 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 1.0,
+   "score": 5.0,
    "evidence": [
+    "keyword",
+    "field:name",
+    "field:dob",
     "shape"
    ],
-   "newf": false,
-   "newf_type": null,
+   "newf": true,
+   "newf_type": "generic_govt_id",
    "old": false,
-   "ocr_ms": 242.37016699044034,
-   "score_ms": 0.29299999005161226,
+   "ocr_ms": 196.84445799794048,
+   "score_ms": 8.512999978847802,
    "new_ok": false,
-   "newf_ok": false
+   "newf_ok": true
   },
   {
    "file": "B/receipt.png",
@@ -4733,8 +4936,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 379.24129198654555,
-   "score_ms": 5.104250012664124,
+   "ocr_ms": 213.50541699212044,
+   "score_ms": 2.7697499899659306,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4760,8 +4963,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 346.32004200830124,
-   "score_ms": 5.6099579960573465,
+   "ocr_ms": 193.55966700823046,
+   "score_ms": 3.1122920045163482,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4787,8 +4990,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 430.0353339931462,
-   "score_ms": 3.164624999044463,
+   "ocr_ms": 189.14316600421444,
+   "score_ms": 3.2302920008078218,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4806,15 +5009,16 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 1.0,
+   "score": 0.0,
    "evidence": [
-    "shape"
+    "shape",
+    "negative"
    ],
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 293.52491701138206,
-   "score_ms": 0.2115420065820217,
+   "ocr_ms": 183.74329200014472,
+   "score_ms": 2.7987079811282456,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4840,8 +5044,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 335.01999999862164,
-   "score_ms": 9.802332991966978,
+   "ocr_ms": 202.6844590145629,
+   "score_ms": 5.790833005448803,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4867,8 +5071,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 352.7806249912828,
-   "score_ms": 11.838874983368441,
+   "ocr_ms": 210.59787497506477,
+   "score_ms": 6.472457986092195,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4894,8 +5098,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 502.95891700079665,
-   "score_ms": 12.360916996840388,
+   "ocr_ms": 208.00329200574197,
+   "score_ms": 6.2321659934241325,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4920,8 +5124,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 272.25808301591314,
-   "score_ms": 0.27395799406804144,
+   "ocr_ms": 222.03612499288283,
+   "score_ms": 5.995207990054041,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4947,8 +5151,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 448.5257080232259,
-   "score_ms": 10.178625001572073,
+   "ocr_ms": 227.13754200958647,
+   "score_ms": 4.42924999515526,
    "new_ok": true,
    "newf_ok": true
   },
@@ -4974,8 +5178,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 474.073249992216,
-   "score_ms": 10.324832983314991,
+   "ocr_ms": 216.21108299586922,
+   "score_ms": 4.83750001876615,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5001,8 +5205,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 566.1644159990828,
-   "score_ms": 7.992291008122265,
+   "ocr_ms": 216.57579200109467,
+   "score_ms": 4.490417020861059,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5020,15 +5224,16 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 1.0,
+   "score": 0.0,
    "evidence": [
-    "shape"
+    "shape",
+    "negative"
    ],
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 337.7232500060927,
-   "score_ms": 0.24699998903088272,
+   "ocr_ms": 208.25308401254006,
+   "score_ms": 5.799708014819771,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5053,8 +5258,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 373.92016701051034,
-   "score_ms": 7.555667019914836,
+   "ocr_ms": 215.256124996813,
+   "score_ms": 4.422917001647875,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5079,8 +5284,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 396.09329201630317,
-   "score_ms": 13.669209001818672,
+   "ocr_ms": 204.62454098742455,
+   "score_ms": 4.77112500811927,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5105,8 +5310,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 542.3735840013251,
-   "score_ms": 12.038416985888034,
+   "ocr_ms": 224.47074999217875,
+   "score_ms": 4.437374998815358,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5131,8 +5336,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 282.46704099001363,
-   "score_ms": 0.5721670167986304,
+   "ocr_ms": 228.66675001569092,
+   "score_ms": 4.117167001822963,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5158,8 +5363,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 417.31291700853035,
-   "score_ms": 12.517707975348458,
+   "ocr_ms": 241.60312497406267,
+   "score_ms": 6.150708009954542,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5185,8 +5390,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 427.1650419977959,
-   "score_ms": 10.161959013203159,
+   "ocr_ms": 232.52433398738503,
+   "score_ms": 5.868209002073854,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5212,8 +5417,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 530.2320840128232,
-   "score_ms": 14.021167007740587,
+   "ocr_ms": 211.7641250079032,
+   "score_ms": 6.148125015897676,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5238,8 +5443,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 719.5135420188308,
-   "score_ms": 8.050333010032773,
+   "ocr_ms": 204.02337500127032,
+   "score_ms": 6.659000006038696,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5266,8 +5471,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 403.4822920220904,
-   "score_ms": 5.66758299828507,
+   "ocr_ms": 212.37824999843724,
+   "score_ms": 2.5508749822620302,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5294,8 +5499,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 465.94520899816416,
-   "score_ms": 5.835709016537294,
+   "ocr_ms": 212.60349999647588,
+   "score_ms": 2.6428749843034893,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5322,8 +5527,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 582.6360419741832,
-   "score_ms": 5.361874995287508,
+   "ocr_ms": 206.91954201902263,
+   "score_ms": 2.392333000898361,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5341,15 +5546,16 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 1.0,
+   "score": 4.0,
    "evidence": [
+    "id:aadhaar",
     "shape"
    ],
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 361.8235000176355,
-   "score_ms": 0.7194580102805048,
+   "ocr_ms": 204.53324998379685,
+   "score_ms": 4.6442910097539425,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5375,8 +5581,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 473.827917012386,
-   "score_ms": 12.63424998614937,
+   "ocr_ms": 214.55420801066794,
+   "score_ms": 7.542375009506941,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5402,8 +5608,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 453.88562500011176,
-   "score_ms": 14.257917006034404,
+   "ocr_ms": 200.51875000353903,
+   "score_ms": 7.758959021884948,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5421,15 +5627,16 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 1.0,
+   "score": 0.0,
    "evidence": [
-    "shape"
+    "shape",
+    "negative"
    ],
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 461.59883300424553,
-   "score_ms": 2.8445839998312294,
+   "ocr_ms": 210.4147920035757,
+   "score_ms": 7.811666990164667,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5447,15 +5654,16 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 1.0,
+   "score": 0.0,
    "evidence": [
-    "shape"
+    "shape",
+    "negative"
    ],
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 819.0651659970172,
-   "score_ms": 34.786000003805384,
+   "ocr_ms": 210.25691699469462,
+   "score_ms": 7.773709017783403,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5482,8 +5690,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 447.06025000778027,
-   "score_ms": 18.118707987014204,
+   "ocr_ms": 216.42154100118205,
+   "score_ms": 7.71883298875764,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5510,8 +5718,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 520.9583749820013,
-   "score_ms": 20.900750008877367,
+   "ocr_ms": 217.580458993325,
+   "score_ms": 8.050958014791831,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5538,8 +5746,8 @@
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 662.2800420154817,
-   "score_ms": 15.698542003519833,
+   "ocr_ms": 217.68983398214914,
+   "score_ms": 7.5330419931560755,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5557,16 +5765,17 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 2.0,
+   "score": 4.0,
    "evidence": [
-    "field:service",
-    "shape"
+    "issuer",
+    "shape",
+    "negative"
    ],
    "newf": false,
    "newf_type": null,
    "old": false,
-   "ocr_ms": 828.0970420164522,
-   "score_ms": 8.891167002730072,
+   "ocr_ms": 219.68499998911284,
+   "score_ms": 8.077792008407414,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5594,8 +5803,8 @@
    "newf": false,
    "newf_type": null,
    "old": true,
-   "ocr_ms": 437.791834003292,
-   "score_ms": 13.116540998453274,
+   "ocr_ms": 212.7400829922408,
+   "score_ms": 7.477124978322536,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5623,8 +5832,8 @@
    "newf": false,
    "newf_type": null,
    "old": true,
-   "ocr_ms": 444.0113340097014,
-   "score_ms": 12.541000003693625,
+   "ocr_ms": 193.83954198565334,
+   "score_ms": 7.684957992751151,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5642,16 +5851,18 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 2.0,
+   "score": 4.0,
    "evidence": [
+    "issuer",
     "field:dob",
-    "shape"
+    "shape",
+    "negative"
    ],
    "newf": false,
    "newf_type": null,
-   "old": false,
-   "ocr_ms": 416.0192499984987,
-   "score_ms": 3.6852910125162452,
+   "old": true,
+   "ocr_ms": 192.9182920139283,
+   "score_ms": 7.73604100686498,
    "new_ok": true,
    "newf_ok": true
   },
@@ -5669,15 +5880,18 @@
    "new": false,
    "new_type": null,
    "band": "low",
-   "score": 1.0,
+   "score": 4.0,
    "evidence": [
-    "shape"
+    "issuer",
+    "field:dob",
+    "shape",
+    "negative"
    ],
    "newf": false,
    "newf_type": null,
-   "old": false,
-   "ocr_ms": 232.71333298180252,
-   "score_ms": 0.2008330193348229,
+   "old": true,
+   "ocr_ms": 186.63341598585248,
+   "score_ms": 6.763792014680803,
    "new_ok": true,
    "newf_ok": true
   }

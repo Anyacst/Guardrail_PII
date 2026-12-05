@@ -7,6 +7,7 @@ same detectors (and vault session) as for text.
 
 from __future__ import annotations
 
+import re
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -49,11 +50,17 @@ STRIP_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@.-
 
 
 def _words(
-    image: Image.Image, config: OcrConfig, block_offset: int = 0, strip: bool = False
+    image: Image.Image,
+    config: OcrConfig,
+    block_offset: int = 0,
+    strip: bool = False,
+    sparse: bool = False,
 ) -> list[Word]:
     import pytesseract
 
     cfg = config.tesseract_config()
+    if sparse:
+        cfg += " --psm 11"
     if strip:  # one line of boxed letters; leftovers of the removed rules are not letters
         cfg += f" --psm 13 -c tessedit_char_whitelist={STRIP_CHARS}"
     d = pytesseract.image_to_data(
@@ -97,6 +104,9 @@ def box_strips(image: Image.Image, words: list[Word] | None = None):
 
     grey = np.array(image.convert("L"))
     ink = cv2.threshold(grey, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
+    paper = 255
+    if ink.mean() > 127:  # light text on a dark background: the gaps looked like box sides
+        ink, paper = 255 - ink, 0
     h = ink.shape[0]
     k = max(12, int(1.5 * _text_height(words or [], ink)) + 1)
     vertical = cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones((k, 1), np.uint8))
@@ -117,7 +127,7 @@ def box_strips(image: Image.Image, words: list[Word] | None = None):
         else:
             strips.append([x0, y0, x1, y1])
     strips = [st for st in strips if st[2] - st[0] > 2 * (st[3] - st[1])]  # 3+ boxes wide
-    grey[rules > 0] = 255
+    grey[rules > 0] = paper
     return Image.fromarray(grey), [tuple(st) for st in strips]
 
 
@@ -146,18 +156,270 @@ def _inside(box: Box, area: Box) -> bool:
     return area[0] <= cx <= area[2] and area[1] <= cy <= area[3]
 
 
-def ocr_words(image: Image.Image, config: OcrConfig) -> list[Word]:
-    """Words with their boxes (`pytesseract.image_to_data`). Letters written one per box
-    (comb fields) are lost to Tesseract while the box sides are there: in an image with box
-    strips, each strip is read again without its rules and replaces the first pass there."""
+def _read(image: Image.Image, config: OcrConfig, second_pass: bool) -> list[Word]:
+    words = _words(image, config)
+    found = box_strips(image, words)
+    strips: list[Box] = []
+    if found:
+        cleaned, strips = found
+        boxed = [w for n, st in enumerate(strips) for w in _strip_words(cleaned, st, config, n)]
+        words = [w for w in words if not any(_inside(w.box, st) for st in strips)] + boxed
+    if second_pass:  # rows of letter boxes have their own reading above
+        extra = [
+            w for w in _second_pass(image, config) if not any(_inside(w.box, st) for st in strips)
+        ]
+        words += _new_lines(words, extra)
+    return words
+
+
+def _new_lines(first: list[Word], second: list[Word]) -> list[Word]:
+    """Second-pass lines that add something: lines where the first pass read nothing, and lines
+    it read differently ("Date of beth: 1407/1993" against "Date of birth: 14/07/1993"). Both
+    readings then go to the detectors; a line read the same is dropped."""
+    lines: dict[tuple, list[Word]] = {}
+    for w in second:
+        lines.setdefault(w.line, []).append(w)
+    out = []
+    for line in lines.values():
+        under = [v for v in first if any(_overlaps(w.box, v.box) for w in line)]
+        if not under:  # a line the first pass missed: its own block, judged by low_confidence
+            out += [Word(w.text, w.box, (w.line[0] + NEW_LINE_SHIFT, *w.line[1:]), w.conf)
+                    for w in line]  # fmt: skip
+        elif _letters(line) != _letters(under):
+            out += line
+    return out
+
+
+def _letters(words: list[Word]) -> str:
+    return "".join(c for w in sorted(words, key=lambda w: w.box[0]) for c in w.text if c.isalnum())
+
+
+def ocr_words(image: Image.Image, config: OcrConfig, second_pass: bool = True) -> list[Word]:
+    """Words with their boxes (`pytesseract.image_to_data`), in the image's own pixels.
+
+    - Tilted text (a phone photo, a skewed scan) is straightened first: Tesseract reads little
+      beyond a few degrees, and a value it cannot read cannot be covered.
+    - Text on its side or upside down is turned upright when the first reading is poor.
+    - Letters written one per box (comb fields) are read again with the box rules removed.
+    - `second_pass` reads a cleaned copy too (denoised, light evened out, contrast stretched,
+      upscaled, sparse mode) and adds the lines the first pass missed or read differently:
+      noise, small text and uneven light lose values in the first pass alone.
+    """
     flat = flatten(image)
-    words = _words(flat, config)
-    found = box_strips(flat, words)
+    if config.use_apple():
+        return _apple_words(flat, config)
+    angle = skew_angle(flat)
+    work, back = flat, None
+    if angle:
+        work, back = _rotated(flat, angle)
+    words = _read(work, config, second_pass)
+    if _poor(words):
+        turned = _orientation(work, config)
+        if turned:
+            work2, back2 = _rotated(
+                work, -turned
+            )  # OSD says clockwise; OpenCV turns anti-clockwise
+            words2 = _read(work2, config, second_pass)
+            if _content(words2) > _content(words):
+                words = [_moved(w, back2, work.size) for w in words2]
+    if back is not None:
+        words = [_moved(w, back, flat.size) for w in words]
+    return words
+
+
+def _apple_words(image: Image.Image, config: OcrConfig) -> list[Word]:
+    """Apple Vision words (phase 24). Vision reads tilted, turned, blurred and noisy text
+    itself, so the Tesseract repair steps are skipped. Vision's confidence does not show
+    misreads of tiny text, so a word gets confidence 0 when its line is unsure (too low or in
+    the wrong script, `apple_ocr.unsure`) and 95 otherwise; `low_confidence` then works as with
+    Tesseract. Rows of letter boxes still get their strip reading."""
+    from guard.extract.apple_ocr import read_lines, unsure
+
+    words = [
+        Word(text, box, (n, 1, 1), 0.0 if unsure(line) else 95.0)
+        for n, line in enumerate(read_lines(image))
+        for text, box in line.words
+    ]
+    found = box_strips(image, words)
     if found:
         cleaned, strips = found
         boxed = [w for n, st in enumerate(strips) for w in _strip_words(cleaned, st, config, n)]
         words = [w for w in words if not any(_inside(w.box, st) for st in strips)] + boxed
     return words
+
+
+# --- tilted and turned text ---------------------------------------------------------------------
+SKEW_MIN = 1.0  # degrees: below this Tesseract reads fine
+SKEW_MAX = 45.0
+SKEW_GAIN = 1.15  # the best angle must sharpen the row profile this much over 0 degrees
+SKEW_SIDE = 800  # the angle is searched on a copy at most this big
+SKEW_LINES = 0.6  # row ink density must vary this much (std / mean): text lines and gaps
+POOR_WORDS = 5  # fewer confident content words than this: try other orientations
+
+
+def _ink(image: Image.Image, side: int):
+    """Binary mask of the text ink, on a copy at most `side` px: pixels clearly darker (or, for
+    light text on a dark ground, lighter) than their surroundings. A local threshold, so a
+    shadow or uneven light is not taken for ink."""
+    import cv2
+    import numpy as np
+
+    g = np.asarray(image.convert("L"))
+    k = min(1.0, side / max(g.shape))
+    if k < 1:
+        size = (round(g.shape[1] * k), round(g.shape[0] * k))
+        g = cv2.resize(g, size, interpolation=cv2.INTER_AREA)
+    block = 31
+    dark = cv2.adaptiveThreshold(g, 1, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY_INV, block, 15)
+    light = cv2.adaptiveThreshold(255 - g, 1, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY_INV,
+                                  block, 15)  # fmt: skip
+    return dark if dark.mean() <= light.mean() else light
+
+
+def skew_angle(image: Image.Image) -> float:
+    """Angle (degrees, counter-clockwise) that makes text lines horizontal, or 0. Found by
+    rotating the ink and keeping the angle whose rows alternate most sharply between ink and
+    gaps (text lines). Rows are compared by ink density, so the empty corners a rotation
+    leaves do not count; a picture without text lines gives 0."""
+    import cv2
+    import numpy as np
+
+    ink = _ink(image, SKEW_SIDE).astype(np.float32)
+    if ink.sum() < 200:
+        return 0.0
+    h, w = ink.shape
+    centre = (w / 2, h / 2)
+    ones = np.ones_like(ink)
+
+    def density(a: float):
+        m = cv2.getRotationMatrix2D(centre, a, 1.0)
+        rows = cv2.warpAffine(ink, m, (w, h), flags=cv2.INTER_NEAREST).sum(axis=1)
+        cover = cv2.warpAffine(ones, m, (w, h), flags=cv2.INTER_NEAREST).sum(axis=1)
+        keep = cover > 0.5 * w * min(1.0, h / w)
+        return rows[keep] / cover[keep]
+
+    def score(a: float) -> float:
+        d = density(a)
+        return float(np.var(d)) if d.size else 0.0
+
+    flat = score(0.0)
+    angles = np.arange(-SKEW_MAX, SKEW_MAX + 0.1, 1.0)
+    best = max(angles, key=score)
+    best = max(np.arange(best - 0.8, best + 0.81, 0.2), key=score)
+    d = density(best)
+    lines = d.size > 0 and float(d.std()) >= SKEW_LINES * float(d.mean())
+    if not lines or abs(best) < SKEW_MIN or abs(best) > SKEW_MAX - 1:
+        return 0.0
+    if score(best) < SKEW_GAIN * flat:
+        return 0.0
+    cols = ink.T.sum(axis=1) / h  # text in columns (sideways): leave it to the orientation check
+    if float(np.var(cols)) > score(best):
+        return 0.0
+    return float(round(best, 1))
+
+
+def _rotated(image: Image.Image, angle: float):
+    """The image rotated by `angle` (canvas grown, white corners) and the 2x3 matrix that
+    maps its pixels back to the input."""
+    import cv2
+    import numpy as np
+
+    a = np.asarray(image.convert("RGB"))
+    h, w = a.shape[:2]
+    m = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0)
+    cos, sin = abs(m[0, 0]), abs(m[0, 1])
+    nw, nh = int(h * sin + w * cos + 0.5), int(h * cos + w * sin + 0.5)
+    m[0, 2] += nw / 2 - w / 2
+    m[1, 2] += nh / 2 - h / 2
+    out = cv2.warpAffine(a, m, (nw, nh), flags=cv2.INTER_CUBIC, borderValue=(255, 255, 255))
+    return Image.fromarray(out), cv2.invertAffineTransform(m)
+
+
+def _moved(w: Word, back, size: tuple[int, int]) -> Word:
+    """A word box from a rotated copy, as the axis-aligned box around it in the input."""
+    import numpy as np
+
+    x0, y0, x1, y1 = w.box
+    pts = np.array([[x0, y0, 1], [x1, y0, 1], [x1, y1, 1], [x0, y1, 1]], float) @ back.T
+    bx = (
+        max(0, int(pts[:, 0].min())),
+        max(0, int(pts[:, 1].min())),
+        min(size[0], int(np.ceil(pts[:, 0].max()))),
+        min(size[1], int(np.ceil(pts[:, 1].max()))),
+    )
+    return Word(w.text, bx, w.line, w.conf)
+
+
+def _content(words: list[Word]) -> int:
+    return sum(1 for w in words if w.conf >= 60 and sum(c.isalnum() for c in w.text) >= 3)
+
+
+def _poor(words: list[Word]) -> bool:
+    """Little read, or many unsure words (the same share as the low-confidence fallback in
+    `sanitize.common`): sideways text gives Tesseract's Hindi model confident-looking noise."""
+    content = [w for w in words if sum(c.isalnum() for c in w.text) >= 2]
+    unsure = [w for w in content if w.conf < 60]
+    return _content(words) < POOR_WORDS or (len(unsure) >= 3 and len(unsure) >= 0.15 * len(content))
+
+
+def _orientation(image: Image.Image, config: OcrConfig) -> int:
+    """Degrees (90, 180, 270) to turn the image upright, per Tesseract's orientation check
+    (`osd.traineddata`), or 0 when unknown."""
+    import pytesseract
+
+    try:
+        osd = pytesseract.image_to_osd(
+            image, config=f"--psm 0 -c min_characters_to_try=10 {config.tesseract_config()}"
+        )
+    except Exception:  # noqa: BLE001 - no osd data or too little text: keep as is
+        return 0
+    found = re.search(r"Rotate: (\d+)", osd)
+    turn = int(found.group(1)) if found else 0
+    return turn if turn in (90, 180, 270) else 0
+
+
+# --- second pass --------------------------------------------------------------------------------
+SECOND_BLOCK = 20_000  # line ids of second-pass words start here (no clash)
+NEW_LINE_SHIFT = 10_000  # second-pass lines where the first pass read nothing: 30_000 and up
+NEW_LINE_BLOCK = SECOND_BLOCK + NEW_LINE_SHIFT
+SECOND_SIDE = 1600  # small images are upscaled to this long side for the second pass
+
+
+def _even_light(grey: Image.Image) -> Image.Image:
+    """Divide out the background (a heavy blur of the image): shadows and uneven light from a
+    phone photo make Tesseract's page layout give up on the whole image."""
+    import cv2
+    import numpy as np
+
+    g = np.asarray(grey).astype(np.float32)
+    bg = cv2.GaussianBlur(g, (0, 0), max(15.0, max(g.shape) / 40))
+    return Image.fromarray(np.clip(g / np.maximum(bg, 1.0) * 235, 0, 255).astype(np.uint8))
+
+
+def _second_pass(image: Image.Image, config: OcrConfig) -> list[Word]:
+    from PIL import ImageFilter, ImageOps
+
+    grey = _even_light(image.convert("L").filter(ImageFilter.MedianFilter(3)))
+    grey = ImageOps.autocontrast(grey, cutoff=1)
+    k = max(1.0, SECOND_SIDE / max(grey.size))
+    if k > 1:
+        grey = grey.resize((round(grey.width * k), round(grey.height * k)), Image.LANCZOS)
+    words = _words(grey, config, SECOND_BLOCK, sparse=True)
+    if k == 1:
+        return words
+    return [
+        Word(w.text, tuple(int(v / k) for v in w.box), w.line, w.conf)  # type: ignore[arg-type]
+        for w in words
+    ]
+
+
+def _overlaps(a: Box, b: Box) -> bool:
+    ix = min(a[2], b[2]) - max(a[0], b[0])
+    iy = min(a[3], b[3]) - max(a[1], b[1])
+    if ix <= 0 or iy <= 0:
+        return False
+    small = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1])) or 1
+    return ix * iy / small > 0.3
 
 
 def words_to_text(words: list[Word]) -> tuple[str, list[int]]:
@@ -287,6 +549,10 @@ def scan_image(
         res.words = ocr_words(image, config)
         if faces is not None and min(image.size) >= MIN_FACE_PX:
             res.faces = faces.detect(image)
+        # Words inside a QR code or face are covered anyway; read from QR modules they are
+        # noise that would trip the low-confidence fallback.
+        covered = res.qr_boxes + res.faces
+        res.words = [w for w in res.words if not any(_inside(w.box, b) for b in covered)]
         text = words_to_text(res.words)[0]
         n_faces = len(res.faces) if faces is not None else None
         res.id_card = id_card_reason(text, res.qr_payloads, size=image.size, faces=n_faces)

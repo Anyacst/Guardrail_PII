@@ -21,7 +21,7 @@ Build follows the phase table in `docs/progress.md`. Do not skip ahead: each pha
 ## Commands
 
 - Environment: `uv` with **Python 3.12** (pinned in `.python-version`). The system `python3` is 3.15; do not use it for the project venv.
-- Install: `uv sync --all-extras` (extras: `standard` = transformers + torch for the names model, `anthropic`, `openai`, `gemini` = google-genai, `demo` = Streamlit, `sanitize` = PyMuPDF for sanitised PDFs). A plain `uv sync` removes the extras.
+- Install: `uv sync --all-extras` (extras: `standard` = transformers + torch for the names model, `anthropic`, `openai`, `gemini` = google-genai, `demo` = Streamlit, `sanitize` = PyMuPDF for sanitised PDFs, `apple-ocr` = Apple Vision OCR on macOS). OCR engine: `ocr_engine: auto` uses Apple Vision on a Mac, Tesseract elsewhere; `GUARD_TEST_OCR=tesseract uv run pytest` runs the tests with Tesseract. A plain `uv sync` removes the extras.
 - Tests: `uv run pytest`; a single test: `uv run pytest tests/test_masking.py::test_restore_exact`. Tests need no network; OCR tests skip without `tesseract`.
 - Lint / format: `uv run ruff check .` and `uv run ruff format .`
 - Eval: `uv run python eval/run_eval.py`; with the model and baseline: `uv run --group eval --extra standard python eval/run_eval.py --mode lite standard --baseline presidio`

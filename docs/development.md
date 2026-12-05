@@ -23,6 +23,7 @@ uv sync --extra standard      # + names/addresses model libraries (transformers,
 uv sync --extra full          # + injection classifier (extra added in Phase 9)
 uv sync --extra sanitize      # + PyMuPDF (AGPL) for sanitised PDFs (`guard redact`)
 uv sync --extra gemini        # + google-genai: Gemini adapter, send="file" (key: GEMINI_API_KEY)
+uv sync --extra apple-ocr     # + Apple Vision OCR on macOS (pyobjc); `ocr_engine: auto` then uses it
 
 # Face detector for sanitised PDFs (OpenCV YuNet, 230 KB). Without it, images of 64 px or more
 # are covered whole in sanitised PDFs.

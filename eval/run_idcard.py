@@ -29,6 +29,7 @@ ROOT = Path(__file__).parent
 DATA = ROOT / "data" / "idcards"
 RESULTS_MD = ROOT / "results" / "idcard.md"
 RESULTS_JSON = ROOT / "results" / "idcard.json"
+ENGINE = "auto"
 TESSDATA = ROOT.parent / "models" / "tessdata"
 BLUR = (0, 1, 2, 3)  # Gaussian radius in pixels
 SWEEP = (3, 4, 5, 6, 7, 8, 9)
@@ -123,8 +124,17 @@ def pct(rows: list[dict], key: str) -> float:
 
 
 def main() -> None:
+    global RESULTS_MD, RESULTS_JSON, ENGINE
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--engine", default="auto", choices=["auto", "apple", "tesseract"])
+    ENGINE = ap.parse_args().engine
+    if ENGINE == "tesseract":
+        RESULTS_MD = RESULTS_MD.with_stem("idcard_tesseract")
+        RESULTS_JSON = RESULTS_JSON.with_stem("idcard_tesseract")
     manifest = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
-    cfg = OcrConfig(tessdata_dir=str(TESSDATA) if TESSDATA.exists() else None)
+    cfg = OcrConfig(tessdata_dir=str(TESSDATA) if TESSDATA.exists() else None, engine=ENGINE)
     jobs = [(item, b) for item in manifest for b in BLUR]
     with ThreadPoolExecutor(max_workers=4) as pool:
         rows = list(pool.map(lambda j: analyse(j[0], j[1], cfg), jobs))
@@ -161,7 +171,9 @@ def write_results(rows: list[dict], sweep: list[dict]) -> None:
         "# ID-card detection (phases 15 and 21)",
         "",
         "Synthetic SPECIMEN cards (`eval/make_idcards.py`), 2 layout variants: A tunes, B reports.",
-        f"Each image at Gaussian blur 0-3, OCR `eng+hin`. Blocks at medium = {medium:g}.",
+        f"Each image at Gaussian blur 0-3, OCR: "
+        f"{'Apple Vision' if OcrConfig(engine=ENGINE).use_apple() else 'Tesseract eng+hin'} "
+        f"(`--engine {ENGINE}`). Blocks at medium = {medium:g}.",
         "Text flow: face count unknown. Sanitiser flow (`with face`): the face count comes "
         "from the generator, standing in for the face detector (tested in phase 16). The "
         "generic government ID needs a face, so it is detected only in the sanitiser flow. "

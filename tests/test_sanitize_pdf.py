@@ -243,6 +243,26 @@ def test_qr_code_is_covered(faces):
     assert leaked(r.data, [COMMENT_UPI]) == []
 
 
+def test_images_are_scanned_a_few_at_a_time(faces):
+    """Images are rendered and scanned in chunks (memory stays bounded on long scans);
+    every page's QR code is still covered on its own page."""
+    cv2 = pytest.importorskip("cv2")
+    qr = cv2.QRCodeEncoder.create().encode(f"upi://pay?pa={COMMENT_UPI}&pn=Test")
+    qr = cv2.resize(qr, (qr.shape[1] * 8, qr.shape[0] * 8), interpolation=cv2.INTER_NEAREST)
+    png = cv2.imencode(".png", qr)[1].tobytes()
+    doc = pymupdf.open()
+    for _ in range(5):
+        page = doc.new_page()
+        page.insert_text((72, 100), "Attached picture below.", fontsize=12)
+        page.insert_image(pymupdf.Rect(72, 200, 272, 400), stream=png)
+    faces.workers = 1  # chunks of 2: three rounds for five images
+    r = sanitize_pdf(Guard(CFG), doc.tobytes(), options=faces)
+    assert r.removed["qr_codes"] == 5
+    out = pymupdf.open(stream=r.data)
+    assert all("[QR]" in page.get_text() for page in out)
+    assert leaked(r.data, [COMMENT_UPI]) == []
+
+
 def test_faces_are_covered(faces, monkeypatch):
     from PIL import Image
 

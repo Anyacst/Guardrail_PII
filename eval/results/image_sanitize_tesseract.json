@@ -1,0 +1,2020 @@
+{
+ "rows": [
+  {
+   "group": "everyday",
+   "name": "receipt",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1352.258458005963,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "letter",
+   "planted": 3,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1147.050917003071,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "payment_screenshot",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1305.4341249808203,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "bank_slip",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1040.0711669935845,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "gst_invoice",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1070.3384579974227,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "small_text",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 977.048791013658,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "large_text",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1291.9479580014013,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "form",
+   "planted": 4,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1108.2233329943847,
+   "outcome": "boxed",
+   "masked": 4,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "grey_background",
+   "planted": 1,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 977.4679169931915,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "no_pii",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 947.4599590175785,
+   "outcome": "boxed",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "labelled",
+   "name": "patient_record",
+   "planted": 4,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1138.4695829765406,
+   "outcome": "boxed",
+   "masked": 4,
+   "label_rule": 3
+  },
+  {
+   "group": "labelled",
+   "name": "relation_label",
+   "planted": 1,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 956.1930839845445,
+   "outcome": "boxed",
+   "masked": 1,
+   "label_rule": 1
+  },
+  {
+   "group": "labelled",
+   "name": "dash_separator",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1062.0172919880133,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 1
+  },
+  {
+   "group": "labelled",
+   "name": "two_labels_one_line",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 706.0978749941569,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 1
+  },
+  {
+   "group": "labelled",
+   "name": "address_with_pin",
+   "planted": 1,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1385.403749998659,
+   "outcome": "boxed",
+   "masked": 1,
+   "label_rule": 1
+  },
+  {
+   "group": "labelled",
+   "name": "lowercase_labels",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1062.985458993353,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 1
+  },
+  {
+   "group": "labelled",
+   "name": "value_on_next_line",
+   "planted": 2,
+   "leaks": 1,
+   "leaked": [
+    "Suni... (100% ink)"
+   ],
+   "ms": 889.113167009782,
+   "outcome": "boxed",
+   "masked": 1,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "tiny_12px",
+   "planted": 6,
+   "leaks": 1,
+   "leaked": [
+    "12/0... (80% ink)"
+   ],
+   "ms": 1501.0611669858918,
+   "outcome": "boxed",
+   "masked": 5,
+   "label_rule": 3
+  },
+  {
+   "group": "hard A",
+   "name": "tiny_10px",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1375.863583991304,
+   "outcome": "covered whole (images_low_ocr_confidence)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "tiny_9px",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1355.2827920066193,
+   "outcome": "covered whole (images_low_ocr_confidence)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "blur_2",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2140.4142919927835,
+   "outcome": "boxed",
+   "masked": 6,
+   "label_rule": 3
+  },
+  {
+   "group": "hard A",
+   "name": "blur_3",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1844.2012919986155,
+   "outcome": "covered whole (images_low_ocr_confidence)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "font_bradley",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1797.9194999788888,
+   "outcome": "covered whole (images_low_ocr_confidence)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "font_snellroundhand",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2763.8273329939693,
+   "outcome": "covered whole (images_low_ocr_confidence)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "font_zapfino",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2030.577166005969,
+   "outcome": "covered whole (images_low_ocr_confidence)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "font_savoye",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1716.2520830170251,
+   "outcome": "covered whole (images_low_ocr_confidence)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "font_apple",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1564.488000003621,
+   "outcome": "boxed",
+   "masked": 7,
+   "label_rule": 4
+  },
+  {
+   "group": "hard A",
+   "name": "font_chalkduster",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1703.830292011844,
+   "outcome": "boxed",
+   "masked": 8,
+   "label_rule": 6
+  },
+  {
+   "group": "hard A",
+   "name": "font_noteworthy",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2255.837167002028,
+   "outcome": "boxed",
+   "masked": 7,
+   "label_rule": 5
+  },
+  {
+   "group": "hard A",
+   "name": "font_markerfelt",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1575.2523340051994,
+   "outcome": "boxed",
+   "masked": 6,
+   "label_rule": 3
+  },
+  {
+   "group": "hard B",
+   "name": "tiny_11px",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1404.5112500025425,
+   "outcome": "covered whole (images_low_ocr_confidence)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "tiny_10px",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1382.1575000183657,
+   "outcome": "covered whole (images_low_ocr_confidence)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "tiny_9px",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1405.0451669900212,
+   "outcome": "covered whole (images_low_ocr_confidence)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "blur_2.5",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2701.9335830118507,
+   "outcome": "boxed",
+   "masked": 10,
+   "label_rule": 6
+  },
+  {
+   "group": "hard B",
+   "name": "blur_3.5",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2050.6520420021843,
+   "outcome": "covered whole (images_low_ocr_confidence)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "font_bradley",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1883.5912499926053,
+   "outcome": "boxed",
+   "masked": 6,
+   "label_rule": 3
+  },
+  {
+   "group": "hard B",
+   "name": "font_snellroundhand",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2893.936125008622,
+   "outcome": "covered whole (images_low_ocr_confidence)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "font_zapfino",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2953.1559589959215,
+   "outcome": "covered whole (images_low_ocr_confidence)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "font_savoye",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 3195.233875012491,
+   "outcome": "boxed",
+   "masked": 10,
+   "label_rule": 5
+  },
+  {
+   "group": "hard B",
+   "name": "font_apple",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1495.882834016811,
+   "outcome": "boxed",
+   "masked": 6,
+   "label_rule": 3
+  },
+  {
+   "group": "hard B",
+   "name": "font_chalkduster",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1748.917207994964,
+   "outcome": "boxed",
+   "masked": 8,
+   "label_rule": 4
+  },
+  {
+   "group": "hard B",
+   "name": "font_noteworthy",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1589.7892079956364,
+   "outcome": "covered whole (images_low_ocr_confidence)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "font_markerfelt",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1532.3930839949753,
+   "outcome": "boxed",
+   "masked": 6,
+   "label_rule": 3
+  },
+  {
+   "group": "cards",
+   "name": "A/aadhaar_front.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1490.4779999924358,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/aadhaar_back.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1720.0938330206554,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/e_aadhaar.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2087.4112079909537,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/pan.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1588.905375014292,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/passport_data.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2089.762542018434,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/passport_address.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1663.281833025394,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/driving_licence.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1603.6591669835616,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/voter_id.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1613.3036249957513,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/transgender_id.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1578.5324999887962,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/jan_aadhaar.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1539.9309170024935,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/echs.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1564.8954579955898,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/cghs.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1562.3921669903211,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/central_ppo.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1945.6025840190705,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/certificate_of_identity.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1644.9495420092717,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "A/generic_govt_id.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1287.68604202196,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 2
+  },
+  {
+   "group": "cards",
+   "name": "B/aadhaar_front.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1554.2466659971979,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/aadhaar_back.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1633.3373749803286,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/e_aadhaar.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2116.2609590101056,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/pan.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1600.7501670101192,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/passport_data.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2185.482791013783,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/passport_address.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1657.9552920011338,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/driving_licence.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1655.7268330070656,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/voter_id.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1601.6614169930108,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/transgender_id.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1593.9942499971949,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/jan_aadhaar.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1544.6656249987427,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/echs.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1581.533541000681,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/cghs.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1560.4701660049614,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/central_ppo.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1955.6276669900399,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/certificate_of_identity.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1664.8180409974884,
+   "outcome": "covered whole (id_card_images)",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "cards",
+   "name": "B/generic_govt_id.png",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1252.1572499827016,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 2
+  }
+ ],
+ "sweep_rows": [
+  {
+   "group": "everyday",
+   "name": "receipt",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1082.6390000001993,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0,
+   "unsure": 0,
+   "content": 11
+  },
+  {
+   "group": "everyday",
+   "name": "letter",
+   "planted": 3,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1153.0379999894649,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0,
+   "unsure": 0,
+   "content": 20
+  },
+  {
+   "group": "everyday",
+   "name": "payment_screenshot",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1300.7011660083663,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0,
+   "unsure": 3,
+   "content": 17
+  },
+  {
+   "group": "everyday",
+   "name": "bank_slip",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1038.7930420110933,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0,
+   "unsure": 0,
+   "content": 10
+  },
+  {
+   "group": "everyday",
+   "name": "gst_invoice",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1064.9602919875178,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0,
+   "unsure": 0,
+   "content": 10
+  },
+  {
+   "group": "everyday",
+   "name": "small_text",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 980.957457999466,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0,
+   "unsure": 0,
+   "content": 14
+  },
+  {
+   "group": "everyday",
+   "name": "large_text",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1293.4980829886626,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0,
+   "unsure": 0,
+   "content": 3
+  },
+  {
+   "group": "everyday",
+   "name": "form",
+   "planted": 4,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1106.4551250019576,
+   "outcome": "boxed",
+   "masked": 4,
+   "label_rule": 0,
+   "unsure": 0,
+   "content": 12
+  },
+  {
+   "group": "everyday",
+   "name": "grey_background",
+   "planted": 1,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 976.1027909989934,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0,
+   "unsure": 1,
+   "content": 14
+  },
+  {
+   "group": "everyday",
+   "name": "no_pii",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 952.5968329980969,
+   "outcome": "boxed",
+   "masked": 0,
+   "label_rule": 0,
+   "unsure": 0,
+   "content": 11
+  },
+  {
+   "group": "labelled",
+   "name": "patient_record",
+   "planted": 4,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1139.159665995976,
+   "outcome": "boxed",
+   "masked": 4,
+   "label_rule": 3,
+   "unsure": 0,
+   "content": 19
+  },
+  {
+   "group": "labelled",
+   "name": "relation_label",
+   "planted": 1,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 956.1079999839421,
+   "outcome": "boxed",
+   "masked": 1,
+   "label_rule": 1,
+   "unsure": 0,
+   "content": 8
+  },
+  {
+   "group": "labelled",
+   "name": "dash_separator",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1062.7378750068601,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 1,
+   "unsure": 0,
+   "content": 6
+  },
+  {
+   "group": "labelled",
+   "name": "two_labels_one_line",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 696.111249999376,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 1,
+   "unsure": 0,
+   "content": 6
+  },
+  {
+   "group": "labelled",
+   "name": "address_with_pin",
+   "planted": 1,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1386.9145830103662,
+   "outcome": "boxed",
+   "masked": 1,
+   "label_rule": 1,
+   "unsure": 0,
+   "content": 8
+  },
+  {
+   "group": "labelled",
+   "name": "lowercase_labels",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1065.4044999973848,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 1,
+   "unsure": 0,
+   "content": 7
+  },
+  {
+   "group": "labelled",
+   "name": "value_on_next_line",
+   "planted": 2,
+   "leaks": 1,
+   "leaked": [
+    "Suni... (100% ink)"
+   ],
+   "ms": 889.75891697919,
+   "outcome": "boxed",
+   "masked": 1,
+   "label_rule": 0,
+   "unsure": 0,
+   "content": 5
+  },
+  {
+   "group": "hard A",
+   "name": "tiny_12px",
+   "planted": 6,
+   "leaks": 1,
+   "leaked": [
+    "12/0... (80% ink)"
+   ],
+   "ms": 1500.7740420114715,
+   "outcome": "boxed",
+   "masked": 5,
+   "label_rule": 3,
+   "unsure": 24,
+   "content": 51
+  },
+  {
+   "group": "hard A",
+   "name": "tiny_10px",
+   "planted": 6,
+   "leaks": 3,
+   "leaked": [
+    "12/0... (90% ink)",
+    "14 T... (100% ink)",
+    "ABCP... (100% ink)"
+   ],
+   "ms": 1763.4254999866243,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 2,
+   "unsure": 30,
+   "content": 46
+  },
+  {
+   "group": "hard A",
+   "name": "tiny_9px",
+   "planted": 6,
+   "leaks": 4,
+   "leaked": [
+    "12/0... (100% ink)",
+    "14 T... (100% ink)",
+    "9876... (100% ink)",
+    "ABCP... (100% ink)"
+   ],
+   "ms": 1712.5284579815343,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 2,
+   "unsure": 39,
+   "content": 47
+  },
+  {
+   "group": "hard A",
+   "name": "blur_2",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2137.009833997581,
+   "outcome": "boxed",
+   "masked": 6,
+   "label_rule": 3,
+   "unsure": 0,
+   "content": 23
+  },
+  {
+   "group": "hard A",
+   "name": "blur_3",
+   "planted": 6,
+   "leaks": 2,
+   "leaked": [
+    "Rame... (100% ink)",
+    "12/0... (0% ink)"
+   ],
+   "ms": 2812.176165985875,
+   "outcome": "boxed",
+   "masked": 5,
+   "label_rule": 2,
+   "unsure": 15,
+   "content": 44
+  },
+  {
+   "group": "hard A",
+   "name": "font_bradley",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1894.9365410080645,
+   "outcome": "boxed",
+   "masked": 9,
+   "label_rule": 6,
+   "unsure": 6,
+   "content": 30
+  },
+  {
+   "group": "hard A",
+   "name": "font_snellroundhand",
+   "planted": 6,
+   "leaks": 4,
+   "leaked": [
+    "Priy... (100% ink)",
+    "12/0... (100% ink)",
+    "14 T... (100% ink)",
+    "ABCP... (100% ink)"
+   ],
+   "ms": 3844.6354170155246,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 2,
+   "unsure": 26,
+   "content": 46
+  },
+  {
+   "group": "hard A",
+   "name": "font_zapfino",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2393.7948750099167,
+   "outcome": "blocked",
+   "reason": "personal data still found after sanitising",
+   "unsure": 25,
+   "content": 49
+  },
+  {
+   "group": "hard A",
+   "name": "font_savoye",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2338.2334589841776,
+   "outcome": "boxed",
+   "masked": 11,
+   "label_rule": 7,
+   "unsure": 9,
+   "content": 44
+  },
+  {
+   "group": "hard A",
+   "name": "font_apple",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1568.0738749797456,
+   "outcome": "boxed",
+   "masked": 7,
+   "label_rule": 4,
+   "unsure": 0,
+   "content": 26
+  },
+  {
+   "group": "hard A",
+   "name": "font_chalkduster",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1706.9698749983218,
+   "outcome": "boxed",
+   "masked": 8,
+   "label_rule": 6,
+   "unsure": 5,
+   "content": 27
+  },
+  {
+   "group": "hard A",
+   "name": "font_noteworthy",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2253.814625000814,
+   "outcome": "boxed",
+   "masked": 7,
+   "label_rule": 5,
+   "unsure": 1,
+   "content": 29
+  },
+  {
+   "group": "hard A",
+   "name": "font_markerfelt",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1574.409500026377,
+   "outcome": "boxed",
+   "masked": 6,
+   "label_rule": 3,
+   "unsure": 0,
+   "content": 23
+  },
+  {
+   "group": "hard B",
+   "name": "tiny_11px",
+   "planted": 6,
+   "leaks": 2,
+   "leaked": [
+    "Arju... (100% ink)",
+    "Lata... (100% ink)"
+   ],
+   "ms": 2091.8414589832537,
+   "outcome": "boxed",
+   "masked": 5,
+   "label_rule": 2,
+   "unsure": 35,
+   "content": 56
+  },
+  {
+   "group": "hard B",
+   "name": "tiny_10px",
+   "planted": 6,
+   "leaks": 1,
+   "leaked": [
+    "9 Sa... (100% ink)"
+   ],
+   "ms": 1728.9532499853522,
+   "outcome": "boxed",
+   "masked": 6,
+   "label_rule": 3,
+   "unsure": 38,
+   "content": 59
+  },
+  {
+   "group": "hard B",
+   "name": "tiny_9px",
+   "planted": 6,
+   "leaks": 2,
+   "leaked": [
+    "05/1... (100% ink)",
+    "9 Sa... (100% ink)"
+   ],
+   "ms": 1789.3551250163,
+   "outcome": "boxed",
+   "masked": 5,
+   "label_rule": 3,
+   "unsure": 45,
+   "content": 51
+  },
+  {
+   "group": "hard B",
+   "name": "blur_2.5",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2697.7534999896307,
+   "outcome": "boxed",
+   "masked": 10,
+   "label_rule": 6,
+   "unsure": 6,
+   "content": 33
+  },
+  {
+   "group": "hard B",
+   "name": "blur_3.5",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2524.5989999966696,
+   "outcome": "blocked",
+   "reason": "personal data still found after sanitising",
+   "unsure": 43,
+   "content": 51
+  },
+  {
+   "group": "hard B",
+   "name": "font_bradley",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1882.902124983957,
+   "outcome": "boxed",
+   "masked": 6,
+   "label_rule": 3,
+   "unsure": 1,
+   "content": 24
+  },
+  {
+   "group": "hard B",
+   "name": "font_snellroundhand",
+   "planted": 6,
+   "leaks": 2,
+   "leaked": [
+    "Lata... (100% ink)",
+    "arju... (43% ink)"
+   ],
+   "ms": 3856.7463340004906,
+   "outcome": "boxed",
+   "masked": 7,
+   "label_rule": 5,
+   "unsure": 33,
+   "content": 56
+  },
+  {
+   "group": "hard B",
+   "name": "font_zapfino",
+   "planted": 6,
+   "leaks": 5,
+   "leaked": [
+    "Arju... (100% ink)",
+    "Lata... (100% ink)",
+    "9 Sa... (99% ink)",
+    "9123... (100% ink)",
+    "arju... (100% ink)"
+   ],
+   "ms": 4238.403374998597,
+   "outcome": "boxed",
+   "masked": 1,
+   "label_rule": 0,
+   "unsure": 39,
+   "content": 72
+  },
+  {
+   "group": "hard B",
+   "name": "font_savoye",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 3139.8024589871056,
+   "outcome": "boxed",
+   "masked": 10,
+   "label_rule": 5,
+   "unsure": 7,
+   "content": 37
+  },
+  {
+   "group": "hard B",
+   "name": "font_apple",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1500.2606250054669,
+   "outcome": "boxed",
+   "masked": 6,
+   "label_rule": 3,
+   "unsure": 1,
+   "content": 24
+  },
+  {
+   "group": "hard B",
+   "name": "font_chalkduster",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1748.6216249817517,
+   "outcome": "boxed",
+   "masked": 8,
+   "label_rule": 4,
+   "unsure": 3,
+   "content": 32
+  },
+  {
+   "group": "hard B",
+   "name": "font_noteworthy",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1807.8184170008171,
+   "outcome": "boxed",
+   "masked": 10,
+   "label_rule": 6,
+   "unsure": 5,
+   "content": 36
+  },
+  {
+   "group": "hard B",
+   "name": "font_markerfelt",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1533.0028329917695,
+   "outcome": "boxed",
+   "masked": 6,
+   "label_rule": 3,
+   "unsure": 0,
+   "content": 24
+  }
+ ],
+ "phase16_rows": [
+  {
+   "group": "everyday",
+   "name": "receipt",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1083.1109579885378,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "letter",
+   "planted": 3,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1146.0384169768076,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "payment_screenshot",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1298.2129580050241,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "bank_slip",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1051.2433749972843,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "gst_invoice",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1051.5099999902304,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "small_text",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 975.4149580257945,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "large_text",
+   "planted": 2,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1292.7352499973495,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "form",
+   "planted": 4,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 1104.808417003369,
+   "outcome": "boxed",
+   "masked": 4,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "grey_background",
+   "planted": 1,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 974.1382500214968,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0
+  },
+  {
+   "group": "everyday",
+   "name": "no_pii",
+   "planted": 0,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 947.3028749926016,
+   "outcome": "boxed",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "labelled",
+   "name": "patient_record",
+   "planted": 4,
+   "leaks": 3,
+   "leaked": [
+    "Priy... (100% ink)",
+    "Rame... (100% ink)",
+    "14 T... (100% ink)"
+   ],
+   "ms": 1131.424999999581,
+   "outcome": "boxed",
+   "masked": 1,
+   "label_rule": 0
+  },
+  {
+   "group": "labelled",
+   "name": "relation_label",
+   "planted": 1,
+   "leaks": 1,
+   "leaked": [
+    "Sure... (100% ink)"
+   ],
+   "ms": 929.1953339998145,
+   "outcome": "boxed",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "labelled",
+   "name": "dash_separator",
+   "planted": 2,
+   "leaks": 1,
+   "leaked": [
+    "Kavi... (100% ink)"
+   ],
+   "ms": 1034.1248330078088,
+   "outcome": "boxed",
+   "masked": 1,
+   "label_rule": 0
+  },
+  {
+   "group": "labelled",
+   "name": "two_labels_one_line",
+   "planted": 2,
+   "leaks": 1,
+   "leaked": [
+    "Roha... (100% ink)"
+   ],
+   "ms": 714.7343750111759,
+   "outcome": "boxed",
+   "masked": 1,
+   "label_rule": 0
+  },
+  {
+   "group": "labelled",
+   "name": "address_with_pin",
+   "planted": 1,
+   "leaks": 1,
+   "leaked": [
+    "22 E... (100% ink)"
+   ],
+   "ms": 925.6668339949101,
+   "outcome": "boxed",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "labelled",
+   "name": "lowercase_labels",
+   "planted": 2,
+   "leaks": 1,
+   "leaked": [
+    "meen... (100% ink)"
+   ],
+   "ms": 952.4014579947107,
+   "outcome": "boxed",
+   "masked": 1,
+   "label_rule": 0
+  },
+  {
+   "group": "labelled",
+   "name": "value_on_next_line",
+   "planted": 2,
+   "leaks": 1,
+   "leaked": [
+    "Suni... (100% ink)"
+   ],
+   "ms": 885.1838329865132,
+   "outcome": "boxed",
+   "masked": 1,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "tiny_12px",
+   "planted": 6,
+   "leaks": 4,
+   "leaked": [
+    "Priy... (100% ink)",
+    "Rame... (100% ink)",
+    "12/0... (100% ink)",
+    "14 T... (100% ink)"
+   ],
+   "ms": 1557.1497080090921,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "tiny_10px",
+   "planted": 6,
+   "leaks": 5,
+   "leaked": [
+    "Priy... (100% ink)",
+    "Rame... (100% ink)",
+    "12/0... (100% ink)",
+    "14 T... (100% ink)",
+    "ABCP... (100% ink)"
+   ],
+   "ms": 1760.6080830155406,
+   "outcome": "boxed",
+   "masked": 1,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "tiny_9px",
+   "planted": 6,
+   "leaks": 6,
+   "leaked": [
+    "Priy... (100% ink)",
+    "Rame... (100% ink)",
+    "12/0... (100% ink)",
+    "14 T... (100% ink)",
+    "9876... (100% ink)",
+    "ABCP... (100% ink)"
+   ],
+   "ms": 1729.8187499982305,
+   "outcome": "boxed",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "blur_2",
+   "planted": 6,
+   "leaks": 3,
+   "leaked": [
+    "Priy... (100% ink)",
+    "Rame... (100% ink)",
+    "14 T... (100% ink)"
+   ],
+   "ms": 1469.605334015796,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "blur_3",
+   "planted": 6,
+   "leaks": 4,
+   "leaked": [
+    "Priy... (0% ink)",
+    "Rame... (100% ink)",
+    "12/0... (0% ink)",
+    "14 T... (100% ink)"
+   ],
+   "ms": 2900.1364590076264,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "font_bradley",
+   "planted": 6,
+   "leaks": 4,
+   "leaked": [
+    "Priy... (100% ink)",
+    "Rame... (100% ink)",
+    "14 T... (100% ink)",
+    "9876... (100% ink)"
+   ],
+   "ms": 1897.7025829954073,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "font_snellroundhand",
+   "planted": 6,
+   "leaks": 5,
+   "leaked": [
+    "Priy... (100% ink)",
+    "Rame... (100% ink)",
+    "12/0... (100% ink)",
+    "14 T... (100% ink)",
+    "ABCP... (100% ink)"
+   ],
+   "ms": 3979.829541000072,
+   "outcome": "boxed",
+   "masked": 1,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "font_zapfino",
+   "planted": 6,
+   "leaks": 6,
+   "leaked": [
+    "Priy... (100% ink)",
+    "Rame... (100% ink)",
+    "12/0... (100% ink)",
+    "14 T... (100% ink)",
+    "9876... (100% ink)",
+    "ABCP... (100% ink)"
+   ],
+   "ms": 2477.6603339996655,
+   "outcome": "boxed",
+   "masked": 0,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "font_savoye",
+   "planted": 6,
+   "leaks": 3,
+   "leaked": [
+    "Priy... (100% ink)",
+    "Rame... (100% ink)",
+    "14 T... (100% ink)"
+   ],
+   "ms": 1962.2516669915058,
+   "outcome": "boxed",
+   "masked": 4,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "font_apple",
+   "planted": 6,
+   "leaks": 3,
+   "leaked": [
+    "Priy... (100% ink)",
+    "Rame... (100% ink)",
+    "14 T... (100% ink)"
+   ],
+   "ms": 1398.0296250083484,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "font_chalkduster",
+   "planted": 6,
+   "leaks": 4,
+   "leaked": [
+    "Priy... (100% ink)",
+    "Rame... (100% ink)",
+    "14 T... (100% ink)",
+    "9876... (100% ink)"
+   ],
+   "ms": 1949.67058399925,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "font_noteworthy",
+   "planted": 6,
+   "leaks": 4,
+   "leaked": [
+    "Priy... (100% ink)",
+    "Rame... (100% ink)",
+    "14 T... (100% ink)",
+    "ABCP... (100% ink)"
+   ],
+   "ms": 1698.1407919956837,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0
+  },
+  {
+   "group": "hard A",
+   "name": "font_markerfelt",
+   "planted": 6,
+   "leaks": 3,
+   "leaked": [
+    "Priy... (100% ink)",
+    "Rame... (100% ink)",
+    "14 T... (100% ink)"
+   ],
+   "ms": 1414.474290999351,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "tiny_11px",
+   "planted": 6,
+   "leaks": 3,
+   "leaked": [
+    "Arju... (100% ink)",
+    "Lata... (100% ink)",
+    "9 Sa... (100% ink)"
+   ],
+   "ms": 1764.9677920271643,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "tiny_10px",
+   "planted": 6,
+   "leaks": 3,
+   "leaked": [
+    "Arju... (100% ink)",
+    "Lata... (100% ink)",
+    "9 Sa... (100% ink)"
+   ],
+   "ms": 1670.7774999958929,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "tiny_9px",
+   "planted": 6,
+   "leaks": 4,
+   "leaked": [
+    "Arju... (100% ink)",
+    "Lata... (100% ink)",
+    "05/1... (100% ink)",
+    "9 Sa... (100% ink)"
+   ],
+   "ms": 1755.959250003798,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "blur_2.5",
+   "planted": 6,
+   "leaks": 4,
+   "leaked": [
+    "Arju... (100% ink)",
+    "Lata... (100% ink)",
+    "05/1... (100% ink)",
+    "9 Sa... (100% ink)"
+   ],
+   "ms": 2064.784124988364,
+   "outcome": "boxed",
+   "masked": 4,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "blur_3.5",
+   "planted": 6,
+   "leaks": 0,
+   "leaked": [],
+   "ms": 2518.670707999263,
+   "outcome": "blocked",
+   "reason": "personal data still found after sanitising"
+  },
+  {
+   "group": "hard B",
+   "name": "font_bradley",
+   "planted": 6,
+   "leaks": 3,
+   "leaked": [
+    "Arju... (100% ink)",
+    "Lata... (100% ink)",
+    "9 Sa... (100% ink)"
+   ],
+   "ms": 1686.8715839809738,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "font_snellroundhand",
+   "planted": 6,
+   "leaks": 5,
+   "leaked": [
+    "Arju... (100% ink)",
+    "Lata... (100% ink)",
+    "05/1... (100% ink)",
+    "9 Sa... (100% ink)",
+    "arju... (43% ink)"
+   ],
+   "ms": 3916.1175829940476,
+   "outcome": "boxed",
+   "masked": 2,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "font_zapfino",
+   "planted": 6,
+   "leaks": 5,
+   "leaked": [
+    "Arju... (100% ink)",
+    "Lata... (100% ink)",
+    "9 Sa... (99% ink)",
+    "9123... (100% ink)",
+    "arju... (100% ink)"
+   ],
+   "ms": 4226.348916999996,
+   "outcome": "boxed",
+   "masked": 1,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "font_savoye",
+   "planted": 6,
+   "leaks": 3,
+   "leaked": [
+    "Arju... (100% ink)",
+    "Lata... (100% ink)",
+    "9 Sa... (100% ink)"
+   ],
+   "ms": 3150.740292010596,
+   "outcome": "boxed",
+   "masked": 5,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "font_apple",
+   "planted": 6,
+   "leaks": 3,
+   "leaked": [
+    "Arju... (100% ink)",
+    "Lata... (100% ink)",
+    "9 Sa... (100% ink)"
+   ],
+   "ms": 1522.940084018046,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "font_chalkduster",
+   "planted": 6,
+   "leaks": 3,
+   "leaked": [
+    "Arju... (100% ink)",
+    "Lata... (100% ink)",
+    "9 Sa... (100% ink)"
+   ],
+   "ms": 1787.5745419878513,
+   "outcome": "boxed",
+   "masked": 4,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "font_noteworthy",
+   "planted": 6,
+   "leaks": 4,
+   "leaked": [
+    "Arju... (100% ink)",
+    "Lata... (100% ink)",
+    "05/1... (100% ink)",
+    "9 Sa... (100% ink)"
+   ],
+   "ms": 1798.7098330049776,
+   "outcome": "boxed",
+   "masked": 4,
+   "label_rule": 0
+  },
+  {
+   "group": "hard B",
+   "name": "font_markerfelt",
+   "planted": 6,
+   "leaks": 3,
+   "leaked": [
+    "Arju... (100% ink)",
+    "Lata... (100% ink)",
+    "9 Sa... (100% ink)"
+   ],
+   "ms": 1454.699208989041,
+   "outcome": "boxed",
+   "masked": 3,
+   "label_rule": 0
+  }
+ ]
+}

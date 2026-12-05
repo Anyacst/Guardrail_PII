@@ -118,7 +118,33 @@ def _page_text(page, keep: str, painted: set[tuple] | None = None) -> str:
     def want(obj) -> bool:
         return obj.get("object_type") != "char" or _char_state(obj, page, boxes, painted) == keep
 
-    return page.filter(want).extract_text() or ""
+    return _directed_text(page.filter(want))
+
+
+# Sideways text: pdfplumber reads every rotated character top to bottom, so text running bottom
+# to top came out reversed ("1029384756" as "6574839201", a phone number to the detectors).
+# Each character's matrix says which way it runs: b > 0 bottom to top, b < 0 top to bottom.
+_SIDEWAYS = ((1, "btt", "ltr"), (-1, "ttb", "rtl"))
+
+
+def _turn(obj) -> int:
+    m = obj.get("matrix") or (1, 0, 0, 1, 0, 0)
+    return 1 if m[1] > 0 else -1
+
+
+def _directed_text(page) -> str:
+    def upright(obj) -> bool:
+        return obj.get("object_type") != "char" or obj.get("upright", True)
+
+    parts = [page.filter(upright).extract_text() or ""]
+    if any(not c.get("upright", True) for c in page.chars):
+        for sign, char_dir, line_dir in _SIDEWAYS:
+            side = page.filter(lambda o, s=sign: not upright(o) and _turn(o) == s)
+            if side.chars:
+                parts.append(
+                    side.extract_text(char_dir_rotated=char_dir, line_dir_rotated=line_dir) or ""
+                )
+    return "\n".join(p for p in parts if p)
 
 
 def _old_versions(data: bytes, current: str) -> list[str]:

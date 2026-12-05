@@ -1,0 +1,2032 @@
+[
+ {
+  "name": "base",
+  "group": "base",
+  "kind": "image",
+  "planted": 6,
+  "ms": 9088,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "size_9pt_150dpi",
+  "group": "text size",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2079,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "size_7pt_150dpi",
+  "group": "text size",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2898,
+  "removed": {
+   "image_text_values": 9,
+   "label_rule_values": 1
+  },
+  "masked": 9,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "size_6pt_150dpi",
+  "group": "text size",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2294,
+  "removed": {
+   "image_text_values": 8
+  },
+  "masked": 8,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "size_5pt_150dpi",
+  "group": "text size",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1596,
+  "removed": {
+   "images_low_ocr_confidence": 1
+  },
+  "masked": 0,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 0.0,
+  "result": "covered whole"
+ },
+ {
+  "name": "size_4pt_150dpi",
+  "group": "text size",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1903,
+  "removed": {
+   "images_low_ocr_confidence": 1
+  },
+  "masked": 0,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 0.8571428571428571,
+  "kept": 0.0,
+  "result": "covered whole"
+ },
+ {
+  "name": "font_tiro",
+  "group": "font",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2010,
+  "removed": {
+   "image_text_values": 8,
+   "label_rule_values": 2
+  },
+  "masked": 8,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "font_cour",
+  "group": "font",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2024,
+  "removed": {
+   "image_text_values": 7
+  },
+  "masked": 7,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "font_hebo",
+  "group": "font",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1923,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "font_tiit",
+  "group": "font",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2100,
+  "removed": {
+   "image_text_values": 9,
+   "label_rule_values": 2
+  },
+  "masked": 9,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "blur_0.8",
+  "group": "blur",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1927,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "blur_1.2",
+  "group": "blur",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1970,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "blur_1.6",
+  "group": "blur",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2033,
+  "removed": {
+   "image_text_values": 7
+  },
+  "masked": 7,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "blur_2.0",
+  "group": "blur",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2165,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "blur_2.5",
+  "group": "blur",
+  "kind": "image",
+  "planted": 6,
+  "ms": 3974,
+  "removed": {
+   "image_text_values": 10,
+   "label_rule_values": 1
+  },
+  "masked": 10,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "blur_3.0",
+  "group": "blur",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2742,
+  "removed": {
+   "images_low_ocr_confidence": 1
+  },
+  "masked": 0,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 0.0,
+  "result": "covered whole"
+ },
+ {
+  "name": "noise_15",
+  "group": "noise",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2261,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "noise_30",
+  "group": "noise",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2348,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "noise_45",
+  "group": "noise",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2537,
+  "removed": {
+   "image_text_values": 10,
+   "label_rule_values": 2
+  },
+  "masked": 10,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "noise_60",
+  "group": "noise",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2381,
+  "removed": {
+   "image_text_values": 7,
+   "label_rule_values": 1
+  },
+  "masked": 7,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "jpeg_q50",
+  "group": "jpeg",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1971,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "jpeg_q25",
+  "group": "jpeg",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1959,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "jpeg_q12",
+  "group": "jpeg",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1935,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "jpeg_q6",
+  "group": "jpeg",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1958,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "rotate_2",
+  "group": "rotation",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1961,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "rotate_5",
+  "group": "rotation",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2463,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 0.8571428571428571,
+  "result": "clean"
+ },
+ {
+  "name": "rotate_10",
+  "group": "rotation",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2343,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 0.8571428571428571,
+  "result": "clean"
+ },
+ {
+  "name": "rotate_20",
+  "group": "rotation",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2339,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "rotate_45",
+  "group": "rotation",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2938,
+  "removed": {
+   "images_low_ocr_confidence": 1
+  },
+  "masked": 0,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 0.0,
+  "result": "covered whole"
+ },
+ {
+  "name": "rotate_90",
+  "group": "rotation",
+  "kind": "image",
+  "planted": 6,
+  "ms": 3335,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "rotate_180",
+  "group": "rotation",
+  "kind": "image",
+  "planted": 6,
+  "ms": 4205,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "perspective_0.08",
+  "group": "perspective",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1976,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "perspective_0.15",
+  "group": "perspective",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1716,
+  "removed": {
+   "image_text_values": 9,
+   "label_rule_values": 1
+  },
+  "masked": 9,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "perspective_0.25",
+  "group": "perspective",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1509,
+  "removed": {
+   "images_low_ocr_confidence": 1
+  },
+  "masked": 0,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 0.0,
+  "result": "covered whole"
+ },
+ {
+  "name": "downscale_0.75",
+  "group": "resolution",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1914,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "downscale_0.55",
+  "group": "resolution",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2303,
+  "removed": {
+   "image_text_values": 9,
+   "label_rule_values": 1
+  },
+  "masked": 9,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "downscale_0.4",
+  "group": "resolution",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1733,
+  "removed": {
+   "images_low_ocr_confidence": 1
+  },
+  "masked": 0,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 0.0,
+  "result": "covered whole"
+ },
+ {
+  "name": "downscale_0.3",
+  "group": "resolution",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1999,
+  "removed": {
+   "images_low_ocr_confidence": 1
+  },
+  "masked": 0,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 0.8571428571428571,
+  "kept": 0.0,
+  "result": "covered whole"
+ },
+ {
+  "name": "contrast_ink110",
+  "group": "contrast",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1909,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "contrast_ink150",
+  "group": "contrast",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1927,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "contrast_ink180",
+  "group": "contrast",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2082,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "contrast_ink205",
+  "group": "contrast",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1750,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "background_grey",
+  "group": "background",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1922,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "background_blue",
+  "group": "background",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1912,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "background_gradient",
+  "group": "background",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1681,
+  "removed": {
+   "image_text_values": 8,
+   "label_rule_values": 2
+  },
+  "masked": 8,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "background_paper",
+  "group": "background",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2100,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "background_dark",
+  "group": "background",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2430,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "lighting_0.6",
+  "group": "lighting",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1993,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "lighting_0.4",
+  "group": "lighting",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1782,
+  "removed": {
+   "image_text_values": 9,
+   "label_rule_values": 3
+  },
+  "masked": 9,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "photo_level1",
+  "group": "phone photo",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1839,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "photo_level2",
+  "group": "phone photo",
+  "kind": "image",
+  "planted": 6,
+  "ms": 3693,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 0.8571428571428571,
+  "result": "clean"
+ },
+ {
+  "name": "photo_level3",
+  "group": "phone photo",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2072,
+  "removed": {
+   "images_low_ocr_confidence": 1
+  },
+  "masked": 0,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 0.0,
+  "result": "covered whole"
+ },
+ {
+  "name": "record_with_aadhaar",
+  "group": "wording",
+  "kind": "image",
+  "planted": 7,
+  "ms": 1998,
+  "removed": {
+   "id_card_images": 1
+  },
+  "masked": 0,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "AADHAAR",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 0.0,
+  "result": "covered whole"
+ },
+ {
+  "name": "prose_no_labels",
+  "group": "wording",
+  "kind": "image",
+  "planted": 7,
+  "ms": 1859,
+  "removed": {
+   "image_text_values": 7
+  },
+  "masked": 7,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "AADHAAR",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 0.8571428571428571,
+  "kept": 0.8571428571428571,
+  "result": "clean"
+ },
+ {
+  "name": "hinglish",
+  "group": "wording",
+  "kind": "image",
+  "planted": 7,
+  "ms": 2106,
+  "removed": {
+   "image_text_values": 7
+  },
+  "masked": 7,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "AADHAAR",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 0.7142857142857143,
+  "kept": 0.7142857142857143,
+  "result": "clean"
+ },
+ {
+  "name": "letter_spaced",
+  "group": "wording",
+  "kind": "image",
+  "planted": 6,
+  "ms": 2188,
+  "removed": {
+   "image_text_values": 7
+  },
+  "masked": 7,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "transparent_png",
+  "group": "format",
+  "kind": "image",
+  "planted": 6,
+  "ms": 1962,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "webp",
+  "group": "format",
+  "kind": "image",
+  "planted": 6,
+  "result": "refused",
+  "reason": "unsupported image format: WEBP",
+  "ms": 7
+ },
+ {
+  "name": "pdf_base",
+  "group": "pdf text",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 599,
+  "removed": {},
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_font_tiro",
+  "group": "pdf text",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 575,
+  "removed": {},
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_font_cour",
+  "group": "pdf text",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 646,
+  "removed": {},
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_size_6pt",
+  "group": "pdf text",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 1035,
+  "removed": {},
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_size_4pt",
+  "group": "pdf text",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 699,
+  "removed": {},
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 0.8571428571428571,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_size_2pt",
+  "group": "pdf text",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 415,
+  "removed": {},
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 0.0,
+  "kept": 0.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_letter_spaced",
+  "group": "pdf layout",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 746,
+  "removed": {
+   "found_by_page_ocr": 1
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_record_with_aadhaar",
+  "group": "pdf layout",
+  "kind": "pdf",
+  "planted": 7,
+  "ms": 603,
+  "removed": {},
+  "masked": 7,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "AADHAAR",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_prose_no_labels",
+  "group": "pdf layout",
+  "kind": "pdf",
+  "planted": 7,
+  "ms": 679,
+  "removed": {},
+  "masked": 7,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "AADHAAR",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 0.8571428571428571,
+  "kept": 0.8571428571428571,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_hinglish",
+  "group": "pdf layout",
+  "kind": "pdf",
+  "planted": 7,
+  "ms": 675,
+  "removed": {},
+  "masked": 7,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "AADHAAR",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 0.7142857142857143,
+  "kept": 0.7142857142857143,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_wrapped_values",
+  "group": "pdf layout",
+  "kind": "pdf",
+  "planted": 3,
+  "ms": 516,
+  "removed": {
+   "found_by_page_ocr": 2
+  },
+  "masked": 3,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_two_columns",
+  "group": "pdf layout",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 681,
+  "removed": {},
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 0.7142857142857143,
+  "kept": 0.7142857142857143,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_table",
+  "group": "pdf layout",
+  "kind": "pdf",
+  "planted": 7,
+  "ms": 656,
+  "removed": {},
+  "masked": 7,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "AADHAAR",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 0.7142857142857143,
+  "kept": 0.7142857142857143,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_text_rotated_90",
+  "group": "pdf layout",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 1568,
+  "removed": {},
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_page_rotated_90",
+  "group": "pdf layout",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 645,
+  "removed": {},
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_white_and_tiny_text",
+  "group": "pdf hidden",
+  "kind": "pdf",
+  "planted": 3,
+  "ms": 451,
+  "removed": {
+   "hidden_text": 2
+  },
+  "masked": 0,
+  "input_readable": [],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_text_under_black_box",
+  "group": "pdf hidden",
+  "kind": "pdf",
+  "planted": 1,
+  "ms": 616,
+  "removed": {
+   "covered_text": 1
+  },
+  "masked": 6,
+  "input_readable": [
+   "AADHAAR"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_annot_meta_attach_form",
+  "group": "pdf hidden",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 453,
+  "removed": {
+   "comments": 1,
+   "form_fields": 1,
+   "attachments": 1,
+   "metadata": 1
+  },
+  "masked": 1,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "AADHAAR",
+   "DOB"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_scan_clean",
+  "group": "pdf scan",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 1309,
+  "removed": {
+   "label_rule_values": 1,
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_scan_jpeg30",
+  "group": "pdf scan",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 1382,
+  "removed": {
+   "label_rule_values": 1,
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_scan_blur1.5",
+  "group": "pdf scan",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 1314,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_scan_rotated_3",
+  "group": "pdf scan",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 1367,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_scan_100dpi",
+  "group": "pdf scan",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 1180,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_scan_with_ocr_layer",
+  "group": "pdf scan",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 2019,
+  "removed": {
+   "image_text_values": 8
+  },
+  "masked": 18,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_scan_record_with_aadhaar",
+  "group": "pdf scan",
+  "kind": "pdf",
+  "planted": 7,
+  "ms": 988,
+  "removed": {
+   "id_card_images": 1
+  },
+  "masked": 0,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "AADHAAR",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 0.0,
+  "result": "covered whole"
+ },
+ {
+  "name": "pdf_photo_of_values",
+  "group": "pdf mixed",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 1544,
+  "removed": {
+   "image_text_values": 6
+  },
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ },
+ {
+  "name": "pdf_long_30_pages",
+  "group": "pdf mixed",
+  "kind": "pdf",
+  "planted": 6,
+  "ms": 22670,
+  "removed": {},
+  "masked": 6,
+  "input_readable": [
+   "PERSON",
+   "PHONE",
+   "EMAIL",
+   "PAN",
+   "DOB",
+   "ADDRESS"
+  ],
+  "readable": [],
+  "text_layer": [],
+  "visible": [],
+  "kept_in": 1.0,
+  "kept": 1.0,
+  "result": "clean"
+ }
+]
